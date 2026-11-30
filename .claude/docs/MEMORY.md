@@ -37,6 +37,7 @@ Lo que un agente o compañero necesita saber y **no** se deduce del código ni d
 
 ## Trampas conocidas
 
+- **`TRUNCATE usuario CASCADE` borra también `organo_especial`** (FK `actualizado_por`) y lo que cuelga de él. Para limpiar usuarios de prueba usa `DELETE FROM usuario` (la FK es `ON DELETE SET NULL`). Re-sembrar: `psql < db/init/002_seed_organos.sql`.
 - **No uses `key` para reiniciar una animación en un formulario**: remonta los inputs (pierde valor y foco). Usa `useAnimate`.
 - **Código pesado en `features/*/index.js`**: exportar componentes con `lazy()` si traen motion/Radix y la ruta no es de la portada, o entran al bundle público.
 - **Rate limit del login por IP:** tras Nginx hay que configurar `app.set("trust proxy", …)` o todos comparten la IP del proxy (T-061).
