@@ -13,8 +13,8 @@ Orden: primero lo de **riesgo alto**, porque fija la arquitectura y los datos (P
 
 | ID | Tarea | CU | Clase | Riesgo | Depende de | Estado |
 |---|---|---|---|---|---|---|
-| [T-001](../../odd/tasks/T-001-repo-git.md) | Repositorio Git y estructura raíz | — | P | 🟢 | — | ⬜ |
-| [T-002](../../odd/tasks/T-002-scaffold-web.md) | Scaffold `web/` (Vite, React, Tailwind, ESLint, Vitest) | — | P | 🟢 | T-001 | ⬜ |
+| [T-001](../../odd/tasks/T-001-repo-git.md) | Repositorio Git y estructura raíz | — | P | 🟢 | — | ✅ |
+| [T-002](../../odd/tasks/T-002-scaffold-web.md) | Scaffold `web/` (Vite, React, Tailwind, ESLint, Vitest) | — | P | 🟢 | T-001 | ✅ |
 | [T-003](../../odd/tasks/T-003-base-de-datos.md) | Base de datos PostGIS + pgRouting en Docker | — | G | 🔴 | T-001 | ⬜ |
 | [T-004](../../odd/tasks/T-004-scaffold-api.md) | Scaffold `api/` (Express + imagen con GDAL) | — | P | 🟢 | T-001 | ⬜ |
 | [T-005](../../odd/tasks/T-005-datos-iniciales.md) | Datos iniciales: importar KML/JSON y digitalizar faltantes | 03, 11 | G | 🔴 | T-003 | ⬜ |

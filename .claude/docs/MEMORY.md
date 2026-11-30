@@ -7,8 +7,8 @@ Lo que un agente o compañero necesita saber y **no** se deduce del código ni d
 - **Fecha:** 2026-11-30
 - **Fase PUDS:** fin de Elaboración → inicio de Construcción.
 - **Hecho:** documentación PUDS completa; contexto para agentes (AGENTS, SOUL, STEERING, MEMORY, BACKLOG, DESIGN_SYSTEM, ODD, 9 skills); 35 tareas definidas en `odd/tasks/`.
-- **Siguiente:** T-001 (repo Git + estructura) → T-002 (scaffold `web/`) → T-003 (BD en Docker).
-- **Repositorio Git:** aún no inicializado.
+- **Hecho en Construcción:** T-001 (repo, `main`/`develop`), T-002 (scaffold `web/`, rama `feat/T-002-scaffold-web`).
+- **Siguiente:** T-003 (BD en Docker, riesgo alto) y T-004 (scaffold `api/`) en paralelo → T-005 (datos) → T-006/T-007/T-008 (web).
 
 ## Decisiones (ADR ligeros)
 
@@ -31,6 +31,7 @@ Lo que un agente o compañero necesita saber y **no** se deduce del código ni d
 | D15 | 2026-11-30 | Capas de otros grupos en tablas genéricas `capa_externa` + `entidad_externa` (geometría + JSONB), separadas de las tablas propias | Los esquemas de otros grupos son heterogéneos. Así se cargan sin migraciones y se borran limpio |
 | D16 | 2026-11-30 | Paleta de la referencia `inmuebles.datahuba.com`: azul `#1D327B`, rojo `#D20A18`, celeste `#398CCB`; títulos en Fraunces (serif) y UI en Plus Jakarta Sans; app pública en oscuro por defecto | Referencia visual del equipo, coherente con los colores oficiales rojo y azul |
 | D17 | 2026-11-30 | Nuevos casos de uso **CU-12 Importar capas desde ArcMap** y **CU-13 Exportar capas para ArcMap** (paquete nuevo "Interoperabilidad") | Pedido del equipo: compatibilidad con los archivos de los otros grupos. Documentarlos en el PUDS en T-064 |
+| D18 | 2026-11-30 | **React 19 + react-leaflet 5** (no React 18 + 4 del anexo 8.1); ESLint fijado en 9 | Default razonable al hacer el scaffold; Vite instala React 19 y react-leaflet 5 es la pareja correcta. `eslint-plugin-jsx-a11y` aún no soporta ESLint 10. Confirmar con el docente si exige React 18 |
 
 ## Trampas conocidas
 
@@ -64,4 +65,4 @@ Lo que un agente o compañero necesita saber y **no** se deduce del código ni d
 
 - ¿El docente exige despliegue en un servidor real o basta Docker local para la defensa?
 - ¿Quién hace el levantamiento de campo (entradas, extintores, centros médicos) y cuándo?
-- ¿Se aceptan React 19 / react-leaflet 5, o se mantiene React 18 como dice el anexo 8.1?
+- ¿Confirma el docente React 19 / react-leaflet 5 (D18) frente al React 18 del anexo 8.1?

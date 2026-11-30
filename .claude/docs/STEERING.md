@@ -30,9 +30,9 @@ Correspondencia PUDS → código (documento §3.3):
 | Capa | Tecnología | Notas |
 |---|---|---|
 | Lenguaje | JavaScript ES2022+ (JSX), ESM | Igual que el documento. JSDoc para tipar funciones públicas de `shared/`. |
-| Cliente | React 18 + Vite | Versión exacta se fija al hacer el scaffold (T-002). |
+| Cliente | React 19 + Vite | Fijado en T-002 (D18). |
 | Estilos | Tailwind CSS v4 (`@tailwindcss/vite`) | Sin CSS-in-JS. Tokens en `@theme` de `index.css`. |
-| Mapa | Leaflet 1.9 + react-leaflet | **La versión mayor de react-leaflet debe coincidir con React** (v4 ↔ React 18, v5 ↔ React 19). |
+| Mapa | Leaflet 1.9 + react-leaflet 5 | **La versión mayor de react-leaflet debe coincidir con React** (v4 ↔ React 18, v5 ↔ React 19). |
 | Dibujo | leaflet-draw 1.0 vía hook propio `useLeafletDraw` | No usar `react-leaflet-draw` (sin mantenimiento). |
 | Ruteo | react-router | Rutas públicas y `/admin/*` protegidas. |
 | Datos servidor | TanStack Query | Caché, reintento ("Reintentar" de CU-06 A2) e invalidación tras guardar en admin. |
