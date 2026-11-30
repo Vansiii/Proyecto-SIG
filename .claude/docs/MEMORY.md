@@ -33,6 +33,7 @@ Lo que un agente o compañero necesita saber y **no** se deduce del código ni d
 | D17 | 2026-11-30 | Nuevos casos de uso **CU-12 Importar capas desde ArcMap** y **CU-13 Exportar capas para ArcMap** (paquete nuevo "Interoperabilidad") | Pedido del equipo: compatibilidad con los archivos de los otros grupos. Documentarlos en el PUDS en T-064 |
 | D18 | 2026-11-30 | **React 19 + react-leaflet 5** (no React 18 + 4 del anexo 8.1); ESLint fijado en 9 | Default razonable al hacer el scaffold; Vite instala React 19 y react-leaflet 5 es la pareja correcta. `eslint-plugin-jsx-a11y` aún no soporta ESLint 10. Confirmar con el docente si exige React 18 |
 | D19 | 2026-11-30 | Imagen `pgrouting/pgrouting:16-3.4-3.6.1` fijada; topología con `pgr_createTopology` (deprecada en ≥ 3.8) | Es lo que dice el script del PUDS y evita reescribirlo. **Antes de subir de versión de pgRouting hay que migrar a `pgr_extractVertices`** (T-040 centraliza la reconstrucción) |
+| D20 | 2026-11-30 | Los 6 órganos quedan **sin `ambiente`** hasta digitalizarlos (CU-03/T-031); no se usa el módulo cercano | Ningún órgano cae dentro de un módulo (a 102–373 m); usar el cercano cargaría superficies ajenas en CU-10. Decisión del equipo; sustituye el "o el más cercano" de T-005 S2 |
 
 ## Trampas conocidas
 
@@ -66,7 +67,6 @@ Lo que un agente o compañero necesita saber y **no** se deduce del código ni d
 
 ## Preguntas abiertas
 
-- T-005: los 6 órganos no caen dentro de ningún módulo (a 102–373 m); quedan sin `ambiente` hasta digitalizarlos. ¿Se acepta, o se usa el módulo cercano como aproximación?
 
 - ¿El docente exige despliegue en un servidor real o basta Docker local para la defensa?
 - ¿Quién hace el levantamiento de campo (entradas, extintores, centros médicos) y cuándo?
