@@ -1,0 +1,13 @@
+node_modules/
+dist/
+coverage/
+.env
+.env.*
+!.env.example
+*.local
+*.log
+*.lock
+*_viejo_*
+.claude/settings.local.json
+.DS_Store
+Thumbs.db

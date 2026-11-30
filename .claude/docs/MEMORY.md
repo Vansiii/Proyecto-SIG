@@ -1,0 +1,67 @@
+# MEMORY.md — Memoria del proyecto
+
+Lo que un agente o compañero necesita saber y **no** se deduce del código ni de la documentación. Se actualiza al cerrar cada tarea (paso 7 de ODD). Una línea por hecho; lo obsoleto se borra, no se tacha.
+
+## Estado actual
+
+- **Fecha:** 2026-11-30
+- **Fase PUDS:** fin de Elaboración → inicio de Construcción.
+- **Hecho:** documentación PUDS completa; contexto para agentes (AGENTS, SOUL, STEERING, MEMORY, BACKLOG, DESIGN_SYSTEM, ODD, 9 skills); 35 tareas definidas en `odd/tasks/`.
+- **Siguiente:** T-001 (repo Git + estructura) → T-002 (scaffold `web/`) → T-003 (BD en Docker).
+- **Repositorio Git:** aún no inicializado.
+
+## Decisiones (ADR ligeros)
+
+| # | Fecha | Decisión | Motivo |
+|---|---|---|---|
+| D1 | 2026-11-30 | Monorepo `web/` + `api/` + `db/` | El documento exige API Express y PostGIS; un solo repo mantiene trazabilidad y un solo `docker-compose`. |
+| D2 | 2026-11-30 | Cliente React + Vite + **Tailwind** (no está en el documento) | Pedido del equipo. Actualizar §4.1 del documento si el docente lo requiere. |
+| D3 | 2026-11-30 | JavaScript (no TypeScript) | Coherente con el documento (§4.1.1). JSDoc en `shared/`. |
+| D4 | 2026-11-30 | TanStack Query para datos del servidor; Context solo para auth | Reintento y caché sin código propio; invalidar capas tras guardar en admin (CU-02 paso 7). |
+| D5 | 2026-11-30 | `leaflet-draw` con hook propio, sin `react-leaflet-draw` | El wrapper no tiene mantenimiento. |
+| D6 | 2026-11-30 | Tabla `limite_campus` (Polygon 4326) y validación con `ST_Within` en BD | Recomendación §6 del documento; reemplaza la "extensión fija" del controlador. |
+| D7 | 2026-11-30 | Entrada **del campus** = `punto_interes.tipo='entrada' AND id_organo IS NULL`; entrada **del órgano** = mismo tipo con `id_organo` | El esquema no las distingue de otra forma; CU-09 A1 necesita las del campus. |
+| D8 | 2026-11-30 | Destino de la ruta = entrada del órgano más cercana al origen; si no tiene, `organo_especial.ubicacion` | CU-09 dice "la entrada del órgano". |
+| D9 | 2026-11-30 | Velocidad a pie 1,2 m/s para `tiempoMin` | El documento no la fija. |
+| D10 | 2026-11-30 | JWT en `sessionStorage`, expira 8 h | Simplicidad; el documento solo dice "lo guarda en el navegador". |
+| D11 | 2026-11-30 | **6 órganos especiales**: los 4 del documento + Tribunal de Justicia Universitaria (`tribunal_justicia`) y Contraloría Universitaria (`contraloria`). Se amplía el `CHECK` de `organo_especial.tipo` y el `tipo_ambiente` admite `otro` para ellos | Decisión del equipo: los datos existentes (KML/JSON) tienen los 6. Actualizar el documento PUDS en T-064 |
+| D12 | 2026-11-30 | Dependencias de UI: `motion`, `lucide-react`, Radix UI, `vaul`, `sonner`, `cmdk`, fuentes Fontsource | El equipo pidió una UI extraordinaria y animada; son primitivos accesibles que evitan reescribir foco, ARIA y gestos |
+| D13 | 2026-11-30 | GDAL ≥ 3.8 + p7zip dentro del contenedor `api` (imagen base `ghcr.io/osgeo/gdal:ubuntu-small-3.x` con Node 20); se llama con `execFile` | Única vía robusta para leer File GDB, Shapefile, MPK/LPK y escribir formatos ArcMap. `ogrinfo -json` requiere GDAL ≥ 3.7 (Debian bookworm trae 3.6) |
+| D14 | 2026-11-30 | **Leaflet 2D** confirmado; no se usa MapLibre 3D aunque la referencia lo use | Decisión del equipo: se mantiene el documento PUDS. El impacto visual sale del estilo, el vidrio y el movimiento |
+| D15 | 2026-11-30 | Capas de otros grupos en tablas genéricas `capa_externa` + `entidad_externa` (geometría + JSONB), separadas de las tablas propias | Los esquemas de otros grupos son heterogéneos. Así se cargan sin migraciones y se borran limpio |
+| D16 | 2026-11-30 | Paleta de la referencia `inmuebles.datahuba.com`: azul `#1D327B`, rojo `#D20A18`, celeste `#398CCB`; títulos en Fraunces (serif) y UI en Plus Jakarta Sans; app pública en oscuro por defecto | Referencia visual del equipo, coherente con los colores oficiales rojo y azul |
+| D17 | 2026-11-30 | Nuevos casos de uso **CU-12 Importar capas desde ArcMap** y **CU-13 Exportar capas para ArcMap** (paquete nuevo "Interoperabilidad") | Pedido del equipo: compatibilidad con los archivos de los otros grupos. Documentarlos en el PUDS en T-064 |
+
+## Trampas conocidas
+
+- **Orden de coordenadas:** GeoJSON/PostGIS = `[lng, lat]`; Leaflet = `[lat, lng]`. Error clásico: el mapa aparece en el océano Índico (lat/lng invertidos).
+- **`pgr_createTopology` está deprecada** en pgRouting reciente (≥ 3.8) y se elimina en 4.x. El script del documento la usa. Fijar la imagen en pgRouting 3.6 **o** migrar a `pgr_extractVertices` + update de `source/target`. Decidir en T-003.
+- **Trigger de superficie (CU-05 A2):** al cambiar `geom` recalcula `superficie_m2`, pero la `clasificacion` solo se propone si es `NULL`. Si el polígono cambia de tamaño, la clasificación vieja queda. Resolver en T-033 (recalcular si el admin no la confirmó, o avisar).
+- **`ST_Area`/`ST_Length`/`ST_DWithin` en metros solo sobre `::geography`.** Sobre `geometry` 4326 devuelven grados.
+- **Brújula en iOS:** requiere `DeviceOrientationEvent.requestPermission()` desde un gesto del usuario y usa `webkitCompassHeading`; Android usa `deviceorientationabsolute`. Todo exige HTTPS.
+- **Teselas OSM:** su política de uso prohíbe tráfico intensivo; para producción usar proveedor o caché (§6 del documento). En desarrollo está bien.
+- **Leaflet + Vite:** los íconos por defecto de los marcadores no cargan (rutas de imagen). Usar `L.divIcon`/íconos propios o reimportar las imágenes.
+- **`MapContainer` es inmutable tras montar:** `center`/`zoom` como props no mueven el mapa; usar `useMap()` → `map.flyTo()`.
+
+- **ArcMap `.mxd` y `.lyr` no contienen datos.** Hay que pedir `.mpk`/`.lpk` (File → Share As) o la `.gdb` comprimida. `.mdb` (Personal GDB) no se lee en Linux.
+- **Shapefile:** nombres de campo de ≤ 10 caracteres, un solo tipo de geometría por archivo, codificación según `.cpg` (sin `.cpg`, ArcMap en español usa CP1252).
+- **Leaflet ocupa z-index 200–1000:** toda UI flotante va en ≥ 1100 (DESIGN_SYSTEM §5.1). Los portales de Radix necesitan `z-[1400]`.
+- **`backdrop-filter`** cuesta en celulares de gama baja: un solo panel de vidrio grande a la vez y nunca vidrio animado.
+
+## Datos y supuestos
+
+- **Ya existen datos SIG** en `Proyecto SIG/` (carpeta de trabajo de ArcMap; no mover, el `.mxd` usa rutas fijas):
+  - `uagrm_mymaps.kml` (Google My Maps, EPSG:4326): 38 polígonos de módulos, 6 puntos de órganos especiales, 1 línea de indicaciones. **Fuente primaria.**
+  - `UAGRM.gdb` (File GDB, **EPSG:32720 UTM 20S**, metros): `Campus/Modulo` (38 polígonos), `Campus/OrganoEspecial` (6 puntos), tabla `Facultad`. Generada por `construir_uagrm_gdb.py` (arcpy, Python 2.7 de ArcMap). Estructura y consultas en `Proyecto SIG/CONSULTAS.md`.
+  - `organos_datos.json`: atributos de los 6 órganos (responsable, teléfono, horario, oficina, lat/lon). Texto con problemas de codificación (tildes rotas) → reparar al importar.
+- **Faltan:** polígonos propios de cada órgano (hoy son puntos; se puede usar el módulo que los contiene), entradas, extintores, centros médicos, red de senderos y límite del campus.
+- Centro aproximado del campus según los 6 órganos: `lat -17.7775, lng -63.1925`.
+- Campo vacío en la fuente → `"(sin dato)"`; nunca inventar responsables, teléfonos u horarios.
+- Herramienta SIG de escritorio real del equipo: **ArcMap 10.8** (el documento dice QGIS). `ogr2ogr` lee KML y File GDB (driver OpenFileGDB) para cargar a PostGIS.
+
+## Preguntas abiertas
+
+
+- ¿El docente exige despliegue en un servidor real o basta Docker local para la defensa?
+- ¿Quién hace el levantamiento de campo (entradas, extintores, centros médicos) y cuándo?
+- ¿Se aceptan React 19 / react-leaflet 5, o se mantiene React 18 como dice el anexo 8.1?

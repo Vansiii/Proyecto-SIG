@@ -1,0 +1,5 @@
+* text=auto eol=lf
+*.gdb/** binary
+*.mxd binary
+*.lyr binary
+*.xlsx binary
