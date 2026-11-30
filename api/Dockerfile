@@ -1,0 +1,12 @@
+# GDAL >= 3.8 (D13) + Node 20 + p7zip para CU-12/CU-13
+FROM ghcr.io/osgeo/gdal:ubuntu-small-3.9.3
+COPY --from=node:20-bookworm-slim /usr/local /usr/local
+RUN apt-get update && apt-get install -y --no-install-recommends p7zip-full \
+    && rm -rf /var/lib/apt/lists/*
+WORKDIR /app
+COPY package*.json ./
+RUN npm ci --omit=dev
+COPY src ./src
+EXPOSE 3000
+USER ubuntu
+CMD ["node", "src/server.js"]
