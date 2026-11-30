@@ -23,7 +23,9 @@ describe('api', () => {
     const error = { codigo: 'NOMBRE_DUPLICADO', mensaje: 'Ya existe', campos: { nombre: 'x' } }
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(respuesta(409, { error })))
     await expect(api('/organos', { method: 'POST', body: {} })).rejects.toMatchObject({
-      status: 409, codigo: 'NOMBRE_DUPLICADO', campos: { nombre: 'x' },
+      status: 409,
+      codigo: 'NOMBRE_DUPLICADO',
+      campos: { nombre: 'x' },
     })
   })
 

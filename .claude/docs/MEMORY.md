@@ -7,8 +7,8 @@ Lo que un agente o compañero necesita saber y **no** se deduce del código ni d
 - **Fecha:** 2026-11-30
 - **Fase PUDS:** fin de Elaboración → inicio de Construcción.
 - **Hecho:** documentación PUDS completa; contexto para agentes (AGENTS, SOUL, STEERING, MEMORY, BACKLOG, DESIGN_SYSTEM, ODD, 9 skills); 35 tareas definidas en `odd/tasks/`.
-- **Hecho en Construcción:** T-001 (repo), T-002 (scaffold `web/`), T-003 (BD en Docker, con smoke test), T-004 (scaffold `api/` + imagen GDAL), T-005 parcial (herramientas de carga), T-006 (router, cliente API, Query).
-- **Siguiente:** el equipo digitaliza límite/puntos/senderos (T-005 S3); mientras tanto T-007 → T-008 (web) y T-020 (auth API).
+- **Hecho en Construcción:** T-001 (repo), T-002 (scaffold `web/`), T-003 (BD en Docker, con smoke test), T-004 (scaffold `api/` + imagen GDAL), T-005 parcial (herramientas de carga), T-006 (router, cliente API, Query), T-007 (sistema de diseño en código).
+- **Siguiente:** el equipo digitaliza límite/puntos/senderos (T-005 S3); mientras tanto T-008 (portada y shell) y T-020 (auth API).
 
 ## Decisiones (ADR ligeros)
 
@@ -37,6 +37,9 @@ Lo que un agente o compañero necesita saber y **no** se deduce del código ni d
 
 ## Trampas conocidas
 
+- **Tailwind v4 solo emite las variables `@theme` que se usan**: `@theme static` es necesario si se leen con `var()` desde JS/inline (paleta de `/diseno`).
+- **Radix Dialog sin `Trigger`** no devuelve el foco; `ui/Dialog.jsx` ya lo resuelve.
+- **Contraste:** `text-exito`/`text-aviso` fallan AA en claro; usar `exito-fg`/`aviso-fg` para texto.
 - **`pg.Pool` sin `pool.on("error")` tumba el proceso** si la BD se corta; ya está manejado en `api/src/db/pool.js`.
 - **Puerto 5432 bloqueado en este Windows** (rango reservado): `.env` local usa `DB_PORT=5433`. Docker Desktop debe estar abierto antes de `docker compose`.
 

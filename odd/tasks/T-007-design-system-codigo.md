@@ -4,7 +4,7 @@
 - **Clase:** Grande · **Riesgo:** 🟠 medio (contrato visual que usan todas las pantallas)
 - **Rama:** `feat/T-007-design-system` · **Pronóstico:** ~900 líneas (en 3 rebanadas)
 - **Skills:** `ui-design-system`, `ux-patterns`, `react-feature`
-- **Estado:** ⬜ Pendiente
+- **Estado:** ✅ Hecha (con pendientes: logo y DropdownMenu)
 
 ## Objetivo
 Llevar `.claude/docs/DESIGN_SYSTEM.md` a código: tokens, temas, tipografía, presets de movimiento y los componentes base del catálogo §10, visibles en una guía viva `/diseno`.
@@ -23,14 +23,17 @@ Llevar `.claude/docs/DESIGN_SYSTEM.md` a código: tokens, temas, tipografía, pr
 - **S7** — Movimiento reducido (§7.3) respetado por todos los componentes animados.
 
 ## Tasks
-- [ ] **1.1** (S1) Tokens, temas y fuentes en `index.css` · evidencia: — · commit: —
-- [ ] **1.2** (S2) Verificar paleta con el logo y medir contrastes · evidencia: — · commit: —
-- [ ] **1.3** (S3) `motion.js`, `tiposOrgano.js`, `basemaps.js` · evidencia: — · commit: —
-- [ ] **2.1** (S4) Button, IconButton, Badge, Chip, Card, Field, Skeleton, Spinner, EmptyState + tests · evidencia: — · commit: —
-- [ ] **2.2** (S4) Primitivos Radix con estilo: Dialog/ConfirmDialog, Tabs, Tooltip, Switch, DropdownMenu (portales en `z-[1400]`) · evidencia: — · commit: —
-- [ ] **2.3** (S4) Toaster (sonner) y StatTile con contador M8 · evidencia: — · commit: —
-- [ ] **3.1** (S5) `useTema` + transición M15 · evidencia: — · commit: —
-- [ ] **3.2** (S6, S7) Página `/diseno` y comprobación de movimiento reducido · evidencia: — · commit: —
+- [x] **1.1** (S1) Tokens, temas y fuentes en `index.css` · evidencia: tokens/temas/fuentes en `index.css`; `/diseno` renderiza Fraunces + Jakarta; grep de hex en `*.jsx` fuera de `tiposOrgano.js` → 0 · commit: `feat/T-007-design-system`
+- [~] **1.2** (S2) Verificar paleta con el logo y medir contrastes · evidencia: **Parcial:** contrastes medidos (L2); falta cotejar con el logo oficial (aún no entregado) · commit: `feat/T-007-design-system`
+- [x] **1.3** (S3) `motion.js`, `tiposOrgano.js`, `basemaps.js` · evidencia: `motion.js`, `tiposOrgano.js`, `basemaps.js` · commit: `feat/T-007-design-system`
+- [x] **2.1** (S4) Button, IconButton, Badge, Chip, Card, Field, Skeleton, Spinner, EmptyState + tests · evidencia: Button, IconButton, Badge, Chip, Card, Field, Skeleton, Spinner, EmptyState; tests de Button (variante, loading, disabled) · commit: `feat/T-007-design-system`
+- [x] **2.2** (S4) Primitivos Radix con estilo: Dialog/ConfirmDialog, Tabs, Tooltip, Switch, DropdownMenu (portales en `z-[1400]`) · evidencia: Dialog/ConfirmDialog, Tabs, Tooltip, Switch con Radix (z-[1400]); test de foco de ConfirmDialog. **DropdownMenu omitido** (sin uso aún; se agrega al segundo uso) · commit: `feat/T-007-design-system`
+- [x] **2.3** (S4) Toaster (sonner) y StatTile con contador M8 · evidencia: `Toaster` (sonner, z 1500) y `StatTile` con contador M8 (`useContador`) · commit: `feat/T-007-design-system`
+- [x] **3.1** (S5) `useTema` + transición M15 · evidencia: `useTema` (clase `dark` en `<html>` como única fuente; `iniciarTema()` en `main.jsx`) + M15 con View Transitions · commit: `feat/T-007-design-system`
+- [x] **3.2** (S6, S7) Página `/diseno` y comprobación de movimiento reducido · evidencia: `/diseno` solo en DEV; capturas manuales a 1280 px oscuro y 375 px claro OK; interruptor de movimiento reducido vía `MotionConfig` · commit: `feat/T-007-design-system`
 
 ## Log
 - **L1** — Definida en planificación (2026-11-30). Pedido del equipo: "un proyecto extraordinario y visualmente increíble, con animaciones, efectos visuales, con los colores de la UAGRM". Paleta tomada de la referencia (D16).
+- **L2** — Contrastes medidos (WCAG, 2026-11-30). Claro: primary/on-primary 5.53, text/bg 16.35, text-muted/surface 7.11, focus/bg 5.21. Oscuro: 5.76, 15.81, 9.38, 7.17. Todos ≥ AA. Hallazgo: `exito`/`aviso` base sobre claro dan 3.39/3.19 (fallan como texto): se añadieron `exito-fg #0A6B4B` (6.53) y `aviso-fg #92400E` (7.09) para texto de Badge; los base quedan para íconos/bordes.
+- **L3** — Bugs hallados al verificar: (1) Tailwind v4 no emite variables de `@theme` sin uso → la paleta de `/diseno` salía incompleta; arreglado con `@theme static`. (2) Un diálogo abierto por estado (sin `Trigger`) no devolvía el foco; `Dialog` ahora guarda el elemento previo (test en `Button.test.jsx`).
+- **L4** — Pendiente: logo oficial en `web/src/assets/brand/` y cotejo S2; DropdownMenu; contraste sobre vidrio con satélite (T-010); SearchBar/BottomSheet/SidePanel/CommandPalette van en T-008. Build: JS 117 kB gzip (presupuesto 250).

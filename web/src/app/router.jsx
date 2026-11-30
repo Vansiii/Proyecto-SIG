@@ -10,8 +10,22 @@ export const rutas = [
   { path: '/', element: <MapaPage /> },
   { path: '/organo/:id', element: <MapaPage /> },
   { path: '/ruta', element: <MapaPage /> },
-  { path: '/admin/login', lazy: async () => ({ Component: (await import('@/pages/LoginPage.jsx')).default }) },
-  { path: '/admin/*', lazy: async () => ({ Component: (await import('@/pages/AdminPage.jsx')).default }) },
+  {
+    path: '/admin/login',
+    lazy: async () => ({ Component: (await import('@/pages/LoginPage.jsx')).default }),
+  },
+  {
+    path: '/admin/*',
+    lazy: async () => ({ Component: (await import('@/pages/AdminPage.jsx')).default }),
+  },
+  ...(import.meta.env.DEV
+    ? [
+        {
+          path: '/diseno',
+          lazy: async () => ({ Component: (await import('@/pages/DisenoPage.jsx')).default }),
+        },
+      ]
+    : []),
   { path: '*', element: <NoEncontradoPage /> },
 ]
 
