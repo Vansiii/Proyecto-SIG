@@ -17,7 +17,7 @@ Orden: primero lo de **riesgo alto**, porque fija la arquitectura y los datos (P
 | [T-002](../../odd/tasks/T-002-scaffold-web.md) | Scaffold `web/` (Vite, React, Tailwind, ESLint, Vitest) | — | P | 🟢 | T-001 | ✅ |
 | [T-003](../../odd/tasks/T-003-base-de-datos.md) | Base de datos PostGIS + pgRouting en Docker | — | G | 🔴 | T-001 | ✅ |
 | [T-004](../../odd/tasks/T-004-scaffold-api.md) | Scaffold `api/` (Express + imagen con GDAL) | — | P | 🟢 | T-001 | ✅ |
-| [T-005](../../odd/tasks/T-005-datos-iniciales.md) | Datos iniciales: importar KML/JSON y digitalizar faltantes | 03, 11 | G | 🔴 | T-003 | ⬜ |
+| [T-005](../../odd/tasks/T-005-datos-iniciales.md) | Datos iniciales: importar KML/JSON y digitalizar faltantes | 03, 11 | G | 🔴 | T-003 | 🟡 |
 | [T-006](../../odd/tasks/T-006-base-app.md) | Base de la app: router, cliente API, TanStack Query | — | P | 🟢 | T-002 | ⬜ |
 | [T-007](../../odd/tasks/T-007-design-system-codigo.md) | Sistema de diseño en código + kit UI + guía viva | — | G | 🟠 | T-006 | ⬜ |
 | [T-008](../../odd/tasks/T-008-portada-y-shell.md) | Portada y shell público (sheet, panel, ⌘K, tema, splash) | 06 | G | 🟠 | T-007 | ⬜ |
