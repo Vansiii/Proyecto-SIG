@@ -7,8 +7,8 @@ Lo que un agente o compañero necesita saber y **no** se deduce del código ni d
 - **Fecha:** 2026-11-30
 - **Fase PUDS:** fin de Elaboración → inicio de Construcción.
 - **Hecho:** documentación PUDS completa; contexto para agentes (AGENTS, SOUL, STEERING, MEMORY, BACKLOG, DESIGN_SYSTEM, ODD, 9 skills); 35 tareas definidas en `odd/tasks/`.
-- **Hecho en Construcción:** T-001 (repo, `main`/`develop`), T-002 (scaffold `web/`, rama `feat/T-002-scaffold-web`).
-- **Siguiente:** T-003 (BD en Docker, riesgo alto) y T-004 (scaffold `api/`) en paralelo → T-005 (datos) → T-006/T-007/T-008 (web).
+- **Hecho en Construcción:** T-001 (repo), T-002 (scaffold `web/`), T-003 (BD en Docker, con smoke test).
+- **Siguiente:** T-004 (scaffold `api/`) → T-005 (datos) → T-006/T-007/T-008 (web).
 
 ## Decisiones (ADR ligeros)
 
@@ -32,8 +32,11 @@ Lo que un agente o compañero necesita saber y **no** se deduce del código ni d
 | D16 | 2026-11-30 | Paleta de la referencia `inmuebles.datahuba.com`: azul `#1D327B`, rojo `#D20A18`, celeste `#398CCB`; títulos en Fraunces (serif) y UI en Plus Jakarta Sans; app pública en oscuro por defecto | Referencia visual del equipo, coherente con los colores oficiales rojo y azul |
 | D17 | 2026-11-30 | Nuevos casos de uso **CU-12 Importar capas desde ArcMap** y **CU-13 Exportar capas para ArcMap** (paquete nuevo "Interoperabilidad") | Pedido del equipo: compatibilidad con los archivos de los otros grupos. Documentarlos en el PUDS en T-064 |
 | D18 | 2026-11-30 | **React 19 + react-leaflet 5** (no React 18 + 4 del anexo 8.1); ESLint fijado en 9 | Default razonable al hacer el scaffold; Vite instala React 19 y react-leaflet 5 es la pareja correcta. `eslint-plugin-jsx-a11y` aún no soporta ESLint 10. Confirmar con el docente si exige React 18 |
+| D19 | 2026-11-30 | Imagen `pgrouting/pgrouting:16-3.4-3.6.1` fijada; topología con `pgr_createTopology` (deprecada en ≥ 3.8) | Es lo que dice el script del PUDS y evita reescribirlo. **Antes de subir de versión de pgRouting hay que migrar a `pgr_extractVertices`** (T-040 centraliza la reconstrucción) |
 
 ## Trampas conocidas
+
+- **Puerto 5432 bloqueado en este Windows** (rango reservado): `.env` local usa `DB_PORT=5433`. Docker Desktop debe estar abierto antes de `docker compose`.
 
 - **Orden de coordenadas:** GeoJSON/PostGIS = `[lng, lat]`; Leaflet = `[lat, lng]`. Error clásico: el mapa aparece en el océano Índico (lat/lng invertidos).
 - **`pgr_createTopology` está deprecada** en pgRouting reciente (≥ 3.8) y se elimina en 4.x. El script del documento la usa. Fijar la imagen en pgRouting 3.6 **o** migrar a `pgr_extractVertices` + update de `source/target`. Decidir en T-003.
