@@ -1,8 +1,8 @@
-export const featureCollection = (filas, geomKey = "geom") => ({
-  type: "FeatureCollection",
+export const featureCollection = (filas, geomKey = 'geom') => ({
+  type: 'FeatureCollection',
   features: filas.map(({ [geomKey]: geometry, ...properties }) => ({
-    type: "Feature",
+    type: 'Feature',
     geometry,
     properties,
   })),
-});
+})
