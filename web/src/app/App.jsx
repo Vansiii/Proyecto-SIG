@@ -1,6 +1,7 @@
 import { QueryClientProvider } from '@tanstack/react-query'
 import { lazy, Suspense } from 'react'
 import { RouterProvider } from 'react-router'
+import { AuthProvider } from '@/features/auth'
 import Toaster from '@/shared/components/ui/Toaster.jsx'
 import { useTema } from '@/shared/hooks/useTema.js'
 import { queryClient } from './queryClient.js'
@@ -17,7 +18,9 @@ export default function App() {
   const { tema } = useTema()
   return (
     <QueryClientProvider client={queryClient}>
-      <RouterProvider router={router} />
+      <AuthProvider>
+        <RouterProvider router={router} />
+      </AuthProvider>
       <Toaster tema={tema === 'oscuro' ? 'dark' : 'light'} />
       <Suspense>
         <Devtools buttonPosition="bottom-left" />

@@ -32,7 +32,7 @@ Orden: primero lo de **riesgo alto**, porque fija la arquitectura y los datos (P
 | [T-012](../../odd/tasks/T-012-ficha-organo.md) | Ficha del órgano (abierto ahora, llamar, compartir) | 08 | P | 🟠 | T-010 | ⬜ |
 | [T-013](../../odd/tasks/T-013-que-hay-aqui.md) | "¿Qué hay aquí?" con GPS y brújula | 08 A1 | G | 🔴 | T-012 | ⬜ |
 | [T-014](../../odd/tasks/T-014-recorrido-guiado.md) | Recorrido guiado por los Órganos Especiales | 06 | P | 🟢 | T-012 | ⬜ |
-| [T-021](../../odd/tasks/T-021-login-web.md) | Login web y rutas protegidas | 01 | P | 🔴 | T-020, T-007 | ⬜ |
+| [T-021](../../odd/tasks/T-021-login-web.md) | Login web y rutas protegidas | 01 | P | 🔴 | T-020, T-007 | ✅ |
 | [T-034](../../odd/tasks/T-034-shell-admin.md) | Shell y tablero de administración | — | P | 🟢 | T-021 | ⬜ |
 | [T-030](../../odd/tasks/T-030-gestionar-organos.md) | Gestionar órganos especiales | 02 | G | 🟠 | T-034 | ⬜ |
 | [T-031](../../odd/tasks/T-031-digitalizar-geometria.md) | Digitalizar geometría (Leaflet.draw) | 03 | G | 🔴 | T-030 | ⬜ |

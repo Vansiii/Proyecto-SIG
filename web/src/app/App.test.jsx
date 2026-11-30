@@ -1,4 +1,5 @@
 import { QueryClientProvider } from '@tanstack/react-query'
+import { AuthProvider } from '@/features/auth'
 import { render, screen } from '@testing-library/react'
 import { createMemoryRouter, RouterProvider } from 'react-router'
 import { queryClient } from './queryClient.js'
@@ -7,7 +8,9 @@ import { rutas } from './router.jsx'
 const renderEn = (ruta) =>
   render(
     <QueryClientProvider client={queryClient}>
-      <RouterProvider router={createMemoryRouter(rutas, { initialEntries: [ruta] })} />
+      <AuthProvider>
+        <RouterProvider router={createMemoryRouter(rutas, { initialEntries: [ruta] })} />
+      </AuthProvider>
     </QueryClientProvider>,
   )
 
@@ -28,5 +31,5 @@ test('ruta inexistente muestra 404 con "Volver al mapa"', () => {
 
 test('el admin se carga bajo demanda', async () => {
   renderEn('/admin/login')
-  expect(await screen.findByRole('heading', { name: 'Ingresar' })).toBeInTheDocument()
+  expect(await screen.findByRole('heading', { name: 'Ingreso administrativo' })).toBeInTheDocument()
 })

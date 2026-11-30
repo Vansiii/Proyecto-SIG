@@ -7,8 +7,8 @@ Lo que un agente o compañero necesita saber y **no** se deduce del código ni d
 - **Fecha:** 2026-11-30
 - **Fase PUDS:** fin de Elaboración → inicio de Construcción.
 - **Hecho:** documentación PUDS completa; contexto para agentes (AGENTS, SOUL, STEERING, MEMORY, BACKLOG, DESIGN_SYSTEM, ODD, 9 skills); 35 tareas definidas en `odd/tasks/`.
-- **Hecho en Construcción:** T-001 (repo), T-002 (scaffold `web/`), T-003 (BD en Docker, con smoke test), T-004 (scaffold `api/` + imagen GDAL), T-005 parcial (herramientas de carga), T-006 (router, cliente API, Query), T-007 (sistema de diseño en código), T-020 (auth JWT en la API).
-- **Siguiente:** el equipo digitaliza límite/puntos/senderos (T-005 S3); mientras tanto T-008 (portada y shell) y T-021 (login web).
+- **Hecho en Construcción:** T-001 (repo), T-002 (scaffold `web/`), T-003 (BD en Docker, con smoke test), T-004 (scaffold `api/` + imagen GDAL), T-005 parcial (herramientas de carga), T-006 (router, cliente API, Query), T-007 (sistema de diseño en código), T-020 (auth JWT en la API), T-021 (login web).
+- **Siguiente:** el equipo digitaliza límite/puntos/senderos (T-005 S3); mientras tanto T-008 (portada y shell) y T-034 (shell admin).
 
 ## Decisiones (ADR ligeros)
 
@@ -37,6 +37,8 @@ Lo que un agente o compañero necesita saber y **no** se deduce del código ni d
 
 ## Trampas conocidas
 
+- **No uses `key` para reiniciar una animación en un formulario**: remonta los inputs (pierde valor y foco). Usa `useAnimate`.
+- **Código pesado en `features/*/index.js`**: exportar componentes con `lazy()` si traen motion/Radix y la ruta no es de la portada, o entran al bundle público.
 - **Rate limit del login por IP:** tras Nginx hay que configurar `app.set("trust proxy", …)` o todos comparten la IP del proxy (T-061).
 - **Tailwind v4 solo emite las variables `@theme` que se usan**: `@theme static` es necesario si se leen con `var()` desde JS/inline (paleta de `/diseno`).
 - **Radix Dialog sin `Trigger`** no devuelve el foco; `ui/Dialog.jsx` ya lo resuelve.
