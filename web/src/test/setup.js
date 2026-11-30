@@ -10,3 +10,13 @@ globalThis.ResizeObserver ??= class {
   unobserve() {}
   disconnect() {}
 }
+
+globalThis.matchMedia ??= (q) => ({
+  matches: false,
+  media: q,
+  addEventListener() {},
+  removeEventListener() {},
+})
+
+// jsdom no implementa scrollIntoView (cmdk lo usa al seleccionar)
+Element.prototype.scrollIntoView ??= () => {}

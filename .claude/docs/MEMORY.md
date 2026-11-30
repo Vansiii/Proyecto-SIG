@@ -34,6 +34,7 @@ Lo que un agente o compañero necesita saber y **no** se deduce del código ni d
 | D18 | 2026-11-30 | **React 19 + react-leaflet 5** (no React 18 + 4 del anexo 8.1); ESLint fijado en 9 | Default razonable al hacer el scaffold; Vite instala React 19 y react-leaflet 5 es la pareja correcta. `eslint-plugin-jsx-a11y` aún no soporta ESLint 10. Confirmar con el docente si exige React 18 |
 | D19 | 2026-11-30 | Imagen `pgrouting/pgrouting:16-3.4-3.6.1` fijada; topología con `pgr_createTopology` (deprecada en ≥ 3.8) | Es lo que dice el script del PUDS y evita reescribirlo. **Antes de subir de versión de pgRouting hay que migrar a `pgr_extractVertices`** (T-040 centraliza la reconstrucción) |
 | D20 | 2026-11-30 | Los 6 órganos quedan **sin `ambiente`** hasta digitalizarlos (CU-03/T-031); no se usa el módulo cercano | Ningún órgano cae dentro de un módulo (a 102–373 m); usar el cercano cargaría superficies ajenas en CU-10. Decisión del equipo; sustituye el "o el más cercano" de T-005 S2 |
+| D21 | 2026-11-30 | La hoja inferior móvil se implementa con `motion` (drag + anclajes 96 px/50 %/92 %), **no con vaul**; mapa base OSM (y filtro CSS para noche) en vez de CARTO | vaul monta un Radix Dialog siempre modal: oculta el mapa y el buscador a lectores de pantalla y atrapa el foco, incompatible con una hoja persistente. CARTO responde "API KEY REQUIRED" sin clave |
 
 ## Trampas conocidas
 
@@ -60,6 +61,9 @@ Lo que un agente o compañero necesita saber y **no** se deduce del código ni d
 - **Shapefile:** nombres de campo de ≤ 10 caracteres, un solo tipo de geometría por archivo, codificación según `.cpg` (sin `.cpg`, ArcMap en español usa CP1252).
 - **Leaflet ocupa z-index 200–1000:** toda UI flotante va en ≥ 1100 (DESIGN_SYSTEM §5.1). Los portales de Radix necesitan `z-[1400]`.
 - **`backdrop-filter`** cuesta en celulares de gama baja: un solo panel de vidrio grande a la vez y nunca vidrio animado.
+- **vaul no sirve para hojas persistentes:** `modal={false}` no llega al Dialog de Radix (aria-hidden sobre el resto + focus trap). Ver D21.
+- **Teselas CARTO:** exigen API key (marca de agua "API KEY REQUIRED"); usar OSM/Esri.
+- **cmdk en jsdom** necesita `Element.prototype.scrollIntoView` (polyfill en `test/setup.js`).
 
 ## Datos y supuestos
 

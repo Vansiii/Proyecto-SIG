@@ -14,14 +14,22 @@ const renderEn = (ruta) =>
     </QueryClientProvider>,
   )
 
-test('la raíz muestra el mapa', () => {
+beforeEach(() => sessionStorage.clear())
+
+test('la raíz sin portada vista redirige a /inicio', async () => {
   renderEn('/')
-  expect(screen.getByRole('heading', { name: 'Mapa' })).toBeInTheDocument()
+  expect(await screen.findByRole('button', { name: 'Explorar el mapa' })).toBeInTheDocument()
 })
 
-test('/organo/3 usa la página del mapa', () => {
+test('la raíz con portada vista muestra el mapa', async () => {
+  sessionStorage.setItem('sig_portada', '1')
+  renderEn('/')
+  expect(await screen.findByRole('heading', { name: 'Mapa' })).toBeInTheDocument()
+})
+
+test('/organo/3 usa la página del mapa', async () => {
   renderEn('/organo/3')
-  expect(screen.getByRole('heading', { name: 'Mapa' })).toBeInTheDocument()
+  expect(await screen.findByRole('heading', { name: 'Mapa' })).toBeInTheDocument()
 })
 
 test('ruta inexistente muestra 404 con "Volver al mapa"', () => {

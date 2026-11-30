@@ -217,3 +217,47 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+/* §8 viñeta del mapa: oscurece bordes sin bloquear gestos (z por debajo de los controles) */
+.mapa-vineta::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 450;
+  pointer-events: none;
+  background: radial-gradient(120% 120% at 50% 50%, transparent 60%, rgb(15 24 56 / 0.28) 100%);
+}
+/* Controles de Leaflet sobre el vidrio (z-index §5.1) */
+.leaflet-control-zoom {
+  border: 1px solid var(--color-border) !important;
+  border-radius: var(--radius-lg) !important;
+  overflow: hidden;
+  box-shadow: var(--shadow-2) !important;
+}
+.leaflet-control-zoom a {
+  background: var(--color-glass) !important;
+  color: var(--color-text) !important;
+  backdrop-filter: blur(24px);
+}
+.leaflet-container {
+  font-family: var(--font-sans);
+  background: var(--color-bg);
+}
+
+@keyframes kenburns {
+  to {
+    transform: scale(1.06);
+  }
+}
+
+/* Mapa noche: invierte las teselas claras y las vuelve azuladas (paleta azul-950) */
+.tiles-noche {
+  filter: invert(1) hue-rotate(200deg) brightness(0.85) contrast(0.9) saturate(0.7);
+}
+
+/* Móvil: el zoom queda sobre la hoja inferior (anclaje de 96 px) */
+@media (max-width: 767px) {
+  .leaflet-bottom.leaflet-right {
+    margin-bottom: 108px;
+  }
+}
