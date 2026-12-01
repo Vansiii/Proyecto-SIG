@@ -55,14 +55,40 @@ export const crear = async (pool, { nombre, tipo, descripcion }, usuarioId) =>
     )
   ).rows[0]
 
-export const actualizar = async (pool, id, { nombre, tipo, descripcion, estado }, usuarioId) =>
-  (
+// Columnas editables. Solo se tocan las que vienen en el cuerpo (undefined = no tocar):
+// el formulario de CU-02 no envía atributos y no debe borrarlos. Las claves son una lista fija, no entrada del usuario.
+const COLUMNAS = [
+  'nombre',
+  'tipo',
+  'descripcion',
+  'estado',
+  'responsable',
+  'horario',
+  'telefono',
+  'correo',
+  'servicios',
+  'bloque',
+]
+
+export const actualizar = async (pool, id, datos, usuarioId) => {
+  const claves = COLUMNAS.filter((k) => datos[k] !== undefined)
+  const asignaciones = claves.map((k, i) => `${k} = $${i + 3}`)
+  return (
     await pool.query(
       `UPDATE organo_especial
-       SET nombre = $2, tipo = $3, descripcion = $4, estado = COALESCE($5, estado),
-           actualizado_por = $6, fecha_actualizacion = now()
+       SET ${[...asignaciones, 'actualizado_por = $2', 'fecha_actualizacion = now()'].join(', ')}
        WHERE id_organo = $1 RETURNING ${ADMIN}`,
-      [id, nombre, tipo, descripcion, estado ?? null, usuarioId],
+      [id, usuarioId, ...claves.map((k) => datos[k])],
+    )
+  ).rows[0]
+}
+
+export const guardarFoto = async (pool, id, fotoUrl, usuarioId) =>
+  (
+    await pool.query(
+      `UPDATE organo_especial SET foto_url = $2, actualizado_por = $3, fecha_actualizacion = now()
+       WHERE id_organo = $1 RETURNING foto_url AS "fotoUrl"`,
+      [id, fotoUrl, usuarioId],
     )
   ).rows[0]
 

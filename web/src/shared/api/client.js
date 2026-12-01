@@ -17,7 +17,8 @@ export const token = {
   clear: () => sessionStorage.removeItem(CLAVE_TOKEN),
 }
 
-export async function api(path, { method = 'GET', body, signal } = {}) {
+// `archivo` (File/Blob) se envía tal cual con su Content-Type (subida de fotos, sin multipart).
+export async function api(path, { method = 'GET', body, archivo, signal } = {}) {
   const jwt = token.get()
   let res
   try {
@@ -26,9 +27,10 @@ export async function api(path, { method = 'GET', body, signal } = {}) {
       signal,
       headers: {
         ...(body !== undefined && { 'Content-Type': 'application/json' }),
+        ...(archivo && { 'Content-Type': archivo.type }),
         ...(jwt && { Authorization: `Bearer ${jwt}` }),
       },
-      body: body !== undefined ? JSON.stringify(body) : undefined,
+      body: archivo ?? (body !== undefined ? JSON.stringify(body) : undefined),
     })
   } catch (err) {
     if (err.name === 'AbortError') throw err

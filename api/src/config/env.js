@@ -10,5 +10,6 @@ export function leerEnv(fuente = process.env) {
     jwtExpiresIn: fuente.JWT_EXPIRES_IN ?? '8h',
     corsOrigin: fuente.CORS_ORIGIN,
     port: Number(fuente.PORT),
+    uploadsDir: fuente.UPLOADS_DIR ?? 'uploads',
   }
 }

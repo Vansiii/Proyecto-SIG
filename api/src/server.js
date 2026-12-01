@@ -8,5 +8,6 @@ const app = crearApp({
   corsOrigin: env.corsOrigin,
   jwtSecret: env.jwtSecret,
   jwtExpiresIn: env.jwtExpiresIn,
+  uploadsDir: env.uploadsDir,
 })
 app.listen(env.port, () => console.log(`API en http://localhost:${env.port}`))

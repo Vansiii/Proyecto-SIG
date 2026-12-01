@@ -1,5 +1,6 @@
 import { Pencil, Plus, RefreshCw, RotateCcw, Trash2 } from 'lucide-react'
 import { useState } from 'react'
+import { Link } from 'react-router'
 import { toast } from 'sonner'
 import Badge from '@/shared/components/ui/Badge.jsx'
 import Button from '@/shared/components/ui/Button.jsx'
@@ -166,7 +167,14 @@ export default function OrganosPage() {
                           </Button>
                         )}
                         <Proximamente>Digitalizar</Proximamente>
-                        <Proximamente>Atributos</Proximamente>
+                        {activo && (
+                          <Link
+                            to={`/admin/organos/${o.idOrgano}/atributos`}
+                            className="hover:bg-surface-2 inline-flex min-h-9 items-center rounded-md px-3 text-sm font-semibold"
+                          >
+                            Atributos
+                          </Link>
+                        )}
                       </div>
                     </td>
                   </tr>

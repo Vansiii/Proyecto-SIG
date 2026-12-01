@@ -34,46 +34,8 @@ const Esqueleto = () => (
   </div>
 )
 
-// CU-08: ficha del órgano. `onCerrar` vuelve al mapa; la URL /organo/:id es el enlace compartible.
-export default function FichaOrgano({ id, onCerrar }) {
-  const { data: o, isPending, isError, error, refetch, isFetching } = useOrgano(id)
-
-  const volver = (
-    <Button variant="ghost" size="sm" icon={ArrowLeft} onClick={onCerrar} className="mb-2">
-      Volver
-    </Button>
-  )
-  if (isPending)
-    return (
-      <>
-        {volver}
-        <Esqueleto />
-      </>
-    )
-  if (isError)
-    return (
-      <>
-        {volver}
-        {error.status === 404 ? (
-          <EmptyState title="Ese órgano no existe">
-            Puede que el enlace esté desactualizado.
-          </EmptyState>
-        ) : (
-          <div role="alert" className="flex flex-col items-center gap-3 p-4 text-center">
-            <p>No pudimos cargar la ficha. Revisa tu conexión.</p>
-            <Button
-              variant="secondary"
-              icon={RefreshCw}
-              loading={isFetching}
-              onClick={() => refetch()}
-            >
-              Reintentar
-            </Button>
-          </div>
-        )}
-      </>
-    )
-
+// Presentación pura de la ficha: la usa la vista pública y la vista previa del formulario de atributos (CU-04).
+export function FichaContenido({ o, volver = null }) {
   const { etiqueta, color, Glifo } = TIPOS_ORGANO[o.tipoOrgano]
   const estado = estadoHorario(o.horario)
   return (
@@ -138,4 +100,47 @@ export default function FichaOrgano({ id, onCerrar }) {
       </div>
     </article>
   )
+}
+
+// CU-08: ficha del órgano. `onCerrar` vuelve al mapa; la URL /organo/:id es el enlace compartible.
+export default function FichaOrgano({ id, onCerrar }) {
+  const { data: o, isPending, isError, error, refetch, isFetching } = useOrgano(id)
+
+  const volver = (
+    <Button variant="ghost" size="sm" icon={ArrowLeft} onClick={onCerrar} className="mb-2">
+      Volver
+    </Button>
+  )
+  if (isPending)
+    return (
+      <>
+        {volver}
+        <Esqueleto />
+      </>
+    )
+  if (isError)
+    return (
+      <>
+        {volver}
+        {error.status === 404 ? (
+          <EmptyState title="Ese órgano no existe">
+            Puede que el enlace esté desactualizado.
+          </EmptyState>
+        ) : (
+          <div role="alert" className="flex flex-col items-center gap-3 p-4 text-center">
+            <p>No pudimos cargar la ficha. Revisa tu conexión.</p>
+            <Button
+              variant="secondary"
+              icon={RefreshCw}
+              loading={isFetching}
+              onClick={() => refetch()}
+            >
+              Reintentar
+            </Button>
+          </div>
+        )}
+      </>
+    )
+
+  return <FichaContenido o={o} volver={volver} />
 }

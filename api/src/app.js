@@ -8,7 +8,14 @@ import { crearOrganosRouter } from './modules/organos/organos.routes.js'
 import { crearCapasRouter } from './modules/capas/capas.routes.js'
 import { manejarErrores, noEncontrado } from './middlewares/error.js'
 
-export function crearApp({ pool, corsOrigin, jwtSecret, jwtExpiresIn = '8h', limiteLogin }) {
+export function crearApp({
+  pool,
+  corsOrigin,
+  jwtSecret,
+  jwtExpiresIn = '8h',
+  limiteLogin,
+  uploadsDir = 'uploads',
+}) {
   const app = express()
   app.use(helmet())
   app.use(cors({ origin: corsOrigin }))
@@ -26,10 +33,11 @@ export function crearApp({ pool, corsOrigin, jwtSecret, jwtExpiresIn = '8h', lim
     }),
   )
 
+  app.use('/uploads', express.static(uploadsDir, { maxAge: '1h' }))
   app.use('/api/auth', crearAuthRouter({ pool, jwtSecret, jwtExpiresIn, limiteLogin }))
 
   app.use('/api/admin', crearAdminRouter({ pool, jwtSecret }))
-  app.use('/api/organos', crearOrganosRouter({ pool, jwtSecret }))
+  app.use('/api/organos', crearOrganosRouter({ pool, jwtSecret, uploadsDir }))
   app.use('/api/capas', crearCapasRouter({ pool }))
 
   app.use(noEncontrado)

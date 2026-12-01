@@ -1,5 +1,11 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { actualizarOrgano, crearOrgano, darDeBajaOrgano, listarOrganos } from './api.js'
+import {
+  actualizarOrgano,
+  crearOrgano,
+  darDeBajaOrgano,
+  listarOrganos,
+  subirFotoOrgano,
+} from './api.js'
 
 export const useOrganosAdmin = () =>
   useQuery({ queryKey: ['organos'], queryFn: ({ signal }) => listarOrganos(signal) })
@@ -22,3 +28,5 @@ export const useGuardarOrgano = () =>
   useEscritura(({ id, datos }) => (id ? actualizarOrgano(id, datos) : crearOrgano(datos)))
 
 export const useDarDeBaja = () => useEscritura(darDeBajaOrgano)
+
+export const useSubirFoto = () => useEscritura(({ id, archivo }) => subirFotoOrgano(id, archivo))
