@@ -3,6 +3,7 @@ import express from 'express'
 import helmet from 'helmet'
 import { asyncHandler } from './lib/async-handler.js'
 import { crearAuthRouter } from './modules/auth/auth.routes.js'
+import { crearCapasRouter } from './modules/capas/capas.routes.js'
 import { manejarErrores, noEncontrado } from './middlewares/error.js'
 
 export function crearApp({ pool, corsOrigin, jwtSecret, jwtExpiresIn = '8h', limiteLogin }) {
@@ -24,6 +25,8 @@ export function crearApp({ pool, corsOrigin, jwtSecret, jwtExpiresIn = '8h', lim
   )
 
   app.use('/api/auth', crearAuthRouter({ pool, jwtSecret, jwtExpiresIn, limiteLogin }))
+
+  app.use('/api/capas', crearCapasRouter({ pool }))
 
   app.use(noEncontrado)
   app.use(manejarErrores)

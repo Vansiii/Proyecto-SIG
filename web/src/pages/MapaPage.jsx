@@ -7,6 +7,8 @@ import { useTema } from '@/shared/hooks/useTema.js'
 import BuscadorFlotante from '@/features/mapa/BuscadorFlotante.jsx'
 import ControlesMapa from '@/features/mapa/ControlesMapa.jsx'
 import HojaInferior from '@/features/mapa/HojaInferior.jsx'
+import CapasMapa from '@/features/mapa/CapasMapa.jsx'
+import EstadoMapa from '@/features/mapa/EstadoMapa.jsx'
 import MapaBase from '@/features/mapa/MapaBase.jsx'
 import PaletaComandos from '@/features/mapa/PaletaComandos.jsx'
 import PrimeraVisita from '@/features/mapa/PrimeraVisita.jsx'
@@ -54,29 +56,33 @@ export default function MapaPage() {
   if (pathname === '/' && !portadaVista) return <Navigate to="/inicio" replace />
 
   return (
-    <main className="fixed inset-0">
-      <h1 className="sr-only">Mapa</h1>
-      <MapaBase />
-      <BuscadorFlotante ref={buscador} onAbrirPaleta={() => setPaleta(true)} />
-      <ControlesMapa />
-      <PrimeraVisita />
-      {escritorio ? <SidePanel /> : <HojaInferior />}
-      <PaletaComandos open={paleta} onOpenChange={setPaleta} onAtajos={() => setAyuda(true)} />
-      <Dialog
-        open={ayuda}
-        onOpenChange={setAyuda}
-        title="Atajos de teclado"
-        description="Disponibles en el mapa."
-      >
-        <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2">
-          {ATAJOS.map(([tecla, texto]) => (
-            <div key={tecla} className="contents">
-              <dt className="font-mono text-sm font-semibold">{tecla}</dt>
-              <dd>{texto}</dd>
-            </div>
-          ))}
-        </dl>
-      </Dialog>
-    </main>
+    <EstadoMapa>
+      <main className="fixed inset-0">
+        <h1 className="sr-only">Mapa</h1>
+        <MapaBase>
+          <CapasMapa />
+        </MapaBase>
+        <BuscadorFlotante ref={buscador} onAbrirPaleta={() => setPaleta(true)} />
+        <ControlesMapa />
+        <PrimeraVisita />
+        {escritorio ? <SidePanel /> : <HojaInferior />}
+        <PaletaComandos open={paleta} onOpenChange={setPaleta} onAtajos={() => setAyuda(true)} />
+        <Dialog
+          open={ayuda}
+          onOpenChange={setAyuda}
+          title="Atajos de teclado"
+          description="Disponibles en el mapa."
+        >
+          <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2">
+            {ATAJOS.map(([tecla, texto]) => (
+              <div key={tecla} className="contents">
+                <dt className="font-mono text-sm font-semibold">{tecla}</dt>
+                <dd>{texto}</dd>
+              </div>
+            ))}
+          </dl>
+        </Dialog>
+      </main>
+    </EstadoMapa>
   )
 }

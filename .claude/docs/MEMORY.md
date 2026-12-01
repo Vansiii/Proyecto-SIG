@@ -4,11 +4,11 @@ Lo que un agente o compañero necesita saber y **no** se deduce del código ni d
 
 ## Estado actual
 
-- **Fecha:** 2026-11-30
+- **Fecha:** 2026-12-01
 - **Fase PUDS:** fin de Elaboración → inicio de Construcción.
 - **Hecho:** documentación PUDS completa; contexto para agentes (AGENTS, SOUL, STEERING, MEMORY, BACKLOG, DESIGN_SYSTEM, ODD, 9 skills); 35 tareas definidas en `odd/tasks/`.
-- **Hecho en Construcción:** T-001 (repo), T-002 (scaffold `web/`), T-003 (BD en Docker, con smoke test), T-004 (scaffold `api/` + imagen GDAL), T-005 parcial (herramientas de carga), T-006 (router, cliente API, Query), T-007 (sistema de diseño en código), T-020 (auth JWT en la API), T-021 (login web).
-- **Siguiente:** el equipo digitaliza límite/puntos/senderos (T-005 S3); mientras tanto T-008 (portada y shell) y T-034 (shell admin).
+- **Hecho en Construcción:** T-001 (repo), T-002 (scaffold `web/`), T-003 (BD en Docker, con smoke test), T-004 (scaffold `api/` + imagen GDAL), T-005 parcial (herramientas de carga), T-006 (router, cliente API, Query), T-007 (sistema de diseño en código), T-020 (auth JWT en la API), T-021 (login web), T-008 (portada y shell; faltan capturas §16), T-010 casi completa (`/api/capas` + capas, leyenda, estados A1/A2).
+- **Siguiente:** el equipo digitaliza límite/puntos/senderos (T-005 S3); mientras tanto T-034 (shell admin) y T-011/T-012 (buscar y ficha).
 
 ## Decisiones (ADR ligeros)
 
@@ -63,6 +63,7 @@ Lo que un agente o compañero necesita saber y **no** se deduce del código ni d
 - **`backdrop-filter`** cuesta en celulares de gama baja: un solo panel de vidrio grande a la vez y nunca vidrio animado.
 - **vaul no sirve para hojas persistentes:** `modal={false}` no llega al Dialog de Radix (aria-hidden sobre el resto + focus trap). Ver D21.
 - **Teselas CARTO:** exigen API key (marca de agua "API KEY REQUIRED"); usar OSM/Esri.
+- **No llames `flushSync`/`createRoot` durante un render** (p. ej. al generar `divIcon`): hazlo al cargar el módulo (`features/mapa/iconos.jsx`). Tampoco uses `react-dom/server` en el cliente: pesa ~65 kB gzip.
 - **cmdk en jsdom** necesita `Element.prototype.scrollIntoView` (polyfill en `test/setup.js`).
 
 ## Datos y supuestos

@@ -20,8 +20,8 @@ Orden: primero lo de **riesgo alto**, porque fija la arquitectura y los datos (P
 | [T-005](../../odd/tasks/T-005-datos-iniciales.md) | Datos iniciales: importar KML/JSON y digitalizar faltantes | 03, 11 | G | 🔴 | T-003 | 🟡 |
 | [T-006](../../odd/tasks/T-006-base-app.md) | Base de la app: router, cliente API, TanStack Query | — | P | 🟢 | T-002 | ✅ |
 | [T-007](../../odd/tasks/T-007-design-system-codigo.md) | Sistema de diseño en código + kit UI + guía viva | — | G | 🟠 | T-006 | ✅ |
-| [T-008](../../odd/tasks/T-008-portada-y-shell.md) | Portada y shell público (sheet, panel, ⌘K, tema, splash) | 06 | G | 🟠 | T-007 | ⬜ |
-| [T-010](../../odd/tasks/T-010-visualizar-mapa.md) | Visualizar mapa con capas y leyenda | 06 | G | 🔴 | T-004, T-005, T-008 | ⬜ |
+| [T-008](../../odd/tasks/T-008-portada-y-shell.md) | Portada y shell público (sheet, panel, ⌘K, tema, splash) | 06 | G | 🟠 | T-007 | 🟡 |
+| [T-010](../../odd/tasks/T-010-visualizar-mapa.md) | Visualizar mapa con capas y leyenda | 06 | G | 🔴 | T-004, T-005, T-008 | 🟡 |
 | [T-020](../../odd/tasks/T-020-autenticacion-api.md) | Autenticación en la API (JWT) | 01 | G | 🔴 | T-004 | ✅ |
 
 ## Iteración 2 · Consulta pública completa y gestión básica

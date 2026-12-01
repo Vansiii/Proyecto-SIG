@@ -1,0 +1,78 @@
+import Switch from '@/shared/components/ui/Switch.jsx'
+import { BASEMAPS } from '@/shared/config/basemaps.js'
+import { TIPOS_ORGANO, TIPOS_PUNTO } from '@/shared/config/tiposOrgano.js'
+import { useMapa } from './useMapa.js'
+
+const Grupo = ({ titulo, children }) => (
+  <section className="mb-3">
+    <h3 className="text-text-muted mb-1 px-2 text-xs font-semibold tracking-wide uppercase">
+      {titulo}
+    </h3>
+    {children}
+  </section>
+)
+
+// Leyenda interactiva (§9.3): glifo + etiqueta + interruptor; el cursor resalta sus elementos.
+export default function PanelCapas() {
+  const { ocultos, alternar, setResaltado, base, setBase } = useMapa()
+  const fila = (clave, { etiqueta, color, Glifo }) => (
+    <div
+      key={clave}
+      onMouseEnter={() => setResaltado(clave)}
+      onMouseLeave={() => setResaltado(null)}
+      className="flex items-center gap-2 px-2"
+    >
+      <span
+        className="grid size-7 shrink-0 place-items-center rounded-full text-white"
+        style={{ background: color }}
+      >
+        <Glifo aria-hidden className="size-4" />
+      </span>
+      <div className="flex-1">
+        <Switch
+          label={etiqueta}
+          checked={!ocultos.has(clave)}
+          onCheckedChange={() => alternar(clave)}
+        />
+      </div>
+    </div>
+  )
+  const lineal = (clave, etiqueta, color) =>
+    fila(clave, { etiqueta, color, Glifo: () => <span className="size-2 rounded-full bg-white" /> })
+  return (
+    <>
+      <Grupo titulo="Órganos especiales">
+        {Object.entries(TIPOS_ORGANO).map(([k, t]) => fila(k, t))}
+      </Grupo>
+      <Grupo titulo="Seguridad y servicios">
+        {Object.entries(TIPOS_PUNTO).map(([k, t]) => fila(k, t))}
+      </Grupo>
+      <Grupo titulo="Edificios y senderos">
+        {lineal('ambientes', 'Ambientes de los órganos', '#1D327B')}
+        {lineal('senderos', 'Senderos', '#959DB2')}
+      </Grupo>
+      <Grupo titulo="Mapa base">
+        <div role="radiogroup" aria-label="Mapa base" className="flex flex-wrap gap-2 px-2">
+          {[['auto', 'Automático'], ...Object.entries(BASEMAPS).map(([k, b]) => [k, b.nombre])].map(
+            ([k, nombre]) => (
+              <button
+                key={k}
+                type="button"
+                role="radio"
+                aria-checked={base === k}
+                onClick={() => setBase(k)}
+                className={`min-h-9 rounded-full border px-3 text-sm font-medium ${
+                  base === k
+                    ? 'bg-secondary text-on-secondary border-transparent'
+                    : 'border-border hover:bg-surface-2'
+                }`}
+              >
+                {nombre}
+              </button>
+            ),
+          )}
+        </div>
+      </Grupo>
+    </>
+  )
+}

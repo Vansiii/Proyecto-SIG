@@ -1,4 +1,15 @@
-import { Baby, FileSearch, Scale, ShieldCheck, Tv, Vote } from 'lucide-react'
+import {
+  Baby,
+  DoorOpen,
+  FileSearch,
+  FireExtinguisher,
+  HeartPulse,
+  Info,
+  Scale,
+  ShieldCheck,
+  Tv,
+  Vote,
+} from 'lucide-react'
 
 // Único lugar con los colores de categoría (DESIGN_SYSTEM §2.4); leyenda y capas leen de aquí.
 export const TIPOS_ORGANO = {
@@ -16,4 +27,12 @@ export const TIPOS_ORGANO = {
     Glifo: Scale,
   },
   contraloria: { etiqueta: 'Contraloría Universitaria', color: '#0891B2', Glifo: FileSearch },
+}
+
+// Puntos de interés y seguridad (DESIGN_SYSTEM §6): color único, glifo propio.
+export const TIPOS_PUNTO = {
+  entrada: { etiqueta: 'Entradas', color: '#1D327B', Glifo: DoorOpen },
+  extintor: { etiqueta: 'Extintores', color: '#D20A18', Glifo: FireExtinguisher },
+  centro_medico: { etiqueta: 'Centros médicos', color: '#0E9F6E', Glifo: HeartPulse },
+  servicio: { etiqueta: 'Servicios', color: '#6B7489', Glifo: Info },
 }

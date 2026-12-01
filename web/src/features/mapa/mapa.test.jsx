@@ -1,12 +1,44 @@
-import { render, screen } from '@testing-library/react'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { act, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { createMemoryRouter, RouterProvider } from 'react-router'
 import MapaPage from '@/pages/MapaPage.jsx'
+import MapaBase from '@/features/mapa/MapaBase.jsx'
+
+const punto = (lng, lat) => ({ type: 'Point', coordinates: [lng, lat] })
+const vacio = { type: 'FeatureCollection', features: [] }
+const CAPAS = {
+  organos: {
+    type: 'FeatureCollection',
+    features: [
+      ['Corte Electoral Universitaria', 'corte_electoral'],
+      ['Guardería Universitaria', 'guarderia'],
+    ].map(([nombre, tipoOrgano], i) => ({
+      type: 'Feature',
+      geometry: punto(-63.19 - i / 1000, -17.77),
+      properties: { idOrgano: i + 1, nombre, tipoOrgano },
+    })),
+  },
+  ambientes: vacio,
+  senderos: vacio,
+  puntos: vacio,
+}
+const responder = (ok) =>
+  vi.fn(async () =>
+    ok ? new Response(JSON.stringify(CAPAS), { status: 200 }) : new Response('{}', { status: 500 }),
+  )
 
 const montar = () =>
-  render(<RouterProvider router={createMemoryRouter([{ path: '/', element: <MapaPage /> }])} />)
+  render(
+    <QueryClientProvider
+      client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
+    >
+      <RouterProvider router={createMemoryRouter([{ path: '/', element: <MapaPage /> }])} />
+    </QueryClientProvider>,
+  )
 
 beforeEach(() => {
+  vi.stubGlobal('fetch', responder(true))
   sessionStorage.setItem('sig_portada', '1')
   localStorage.clear()
 })
@@ -39,9 +71,45 @@ describe('shell público', () => {
     expect(screen.queryByText('Para empezar')).not.toBeInTheDocument()
   })
 
-  it('en móvil muestra la hoja inferior con los tipos de órgano', () => {
+  it('S8: lista los órganos de la API con chips de filtro y conteo', async () => {
     montar()
+    expect(await screen.findByText('Guardería Universitaria')).toBeInTheDocument()
     expect(screen.getByRole('region', { name: 'Órganos especiales' })).toBeInTheDocument()
-    expect(screen.getByText('Corte Electoral Universitaria')).toBeInTheDocument()
+    const chips = within(screen.getByRole('group', { name: 'Filtrar por tipo' }))
+    await userEvent.click(chips.getByRole('button', { name: 'Corte Electoral Universitaria' }))
+    expect(screen.queryByText('Guardería Universitaria')).not.toBeInTheDocument()
+  })
+
+  it('S7 (A2): si la API falla muestra el mensaje y Reintentar vuelve a pedir', async () => {
+    vi.stubGlobal('fetch', responder(false))
+    montar()
+    expect(
+      await screen.findByText('No pudimos cargar el mapa. Revisa tu conexión.'),
+    ).toBeInTheDocument()
+    const llamadas = fetch.mock.calls.length
+    await userEvent.click(screen.getByRole('button', { name: 'Reintentar' }))
+    await vi.waitFor(() => expect(fetch.mock.calls.length).toBeGreaterThan(llamadas))
+  })
+
+  it('S5: la pestaña Capas tiene un interruptor por tipo y selector de mapa base', async () => {
+    montar()
+    await userEvent.click(screen.getByRole('tab', { name: 'Capas' }))
+    expect(screen.getByRole('switch', { name: 'Extintores' })).toBeChecked()
+    await userEvent.click(screen.getByRole('switch', { name: 'Extintores' }))
+    expect(screen.getByRole('switch', { name: 'Extintores' })).not.toBeChecked()
+    await userEvent.click(screen.getByRole('radio', { name: 'Satélite' }))
+    expect(screen.getByRole('radio', { name: 'Satélite' })).toBeChecked()
+  })
+})
+
+describe('MapaBase', () => {
+  it('S6 (A1): si fallan las teselas avisa que el mapa base no está disponible', async () => {
+    const mapaRef = { current: null }
+    render(<MapaBase mapaRef={mapaRef} />)
+    await vi.waitFor(() => expect(mapaRef.current).toBeTruthy())
+    act(() =>
+      mapaRef.current.eachLayer((capa) => capa.getTileUrl && capa.fire('tileerror', { tile: {} })),
+    )
+    expect(await screen.findByRole('status')).toHaveTextContent('mapa base no está disponible')
   })
 })

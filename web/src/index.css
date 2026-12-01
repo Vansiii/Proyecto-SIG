@@ -261,3 +261,27 @@
     margin-bottom: 108px;
   }
 }
+
+/* Marcadores del mapa (T-010): pastilla circular con glifo; M3 al pasar el cursor. */
+.marcador > span {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 9999px;
+  border: 2px solid #fff;
+  box-shadow: var(--shadow-2, 0 2px 8px rgb(0 0 0 / 0.35));
+  transition: transform 150ms;
+}
+.marcador:hover > span,
+.marcador-resaltado > span {
+  transform: scale(1.2);
+}
+.mapa-sin-teselas .leaflet-container {
+  background: var(--color-niebla-100);
+}
+@media (prefers-reduced-motion: reduce) {
+  .marcador > span {
+    transition: none;
+  }
+}
