@@ -33,6 +33,12 @@ export const rutas = [
             }),
           },
           {
+            path: 'organos',
+            lazy: async () => ({
+              Component: (await import('@/features/admin/OrganosPage.jsx')).default,
+            }),
+          },
+          {
             path: '*',
             lazy: async () => ({
               Component: (await import('@/features/admin/ProximamentePage.jsx')).default,

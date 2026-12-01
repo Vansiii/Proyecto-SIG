@@ -29,3 +29,48 @@ export const obtenerFicha = async (pool, id) =>
       [id],
     )
   ).rows[0]
+
+const ADMIN = `id_organo AS "idOrgano", nombre, tipo AS "tipoOrgano", descripcion, estado,
+  fecha_actualizacion AS "fechaActualizacion"`
+
+export const listarTodos = async (pool) =>
+  (await pool.query(`SELECT ${ADMIN} FROM organo_especial ORDER BY nombre`)).rows
+
+// Mismo criterio que la búsqueda: sin mayúsculas ni tildes. `exceptoId` permite editar sin chocar consigo mismo.
+export const existeNombre = async (pool, nombre, exceptoId = null) =>
+  (
+    await pool.query(
+      `SELECT 1 FROM organo_especial
+       WHERE ${SIN_TILDES('nombre')} = ${SIN_TILDES('$1::text')} AND id_organo IS DISTINCT FROM $2`,
+      [nombre, exceptoId],
+    )
+  ).rowCount > 0
+
+export const crear = async (pool, { nombre, tipo, descripcion }, usuarioId) =>
+  (
+    await pool.query(
+      `INSERT INTO organo_especial (nombre, tipo, descripcion, actualizado_por)
+       VALUES ($1, $2, $3, $4) RETURNING ${ADMIN}`,
+      [nombre, tipo, descripcion, usuarioId],
+    )
+  ).rows[0]
+
+export const actualizar = async (pool, id, { nombre, tipo, descripcion, estado }, usuarioId) =>
+  (
+    await pool.query(
+      `UPDATE organo_especial
+       SET nombre = $2, tipo = $3, descripcion = $4, estado = COALESCE($5, estado),
+           actualizado_por = $6, fecha_actualizacion = now()
+       WHERE id_organo = $1 RETURNING ${ADMIN}`,
+      [id, nombre, tipo, descripcion, estado ?? null, usuarioId],
+    )
+  ).rows[0]
+
+export const darDeBaja = async (pool, id, usuarioId) =>
+  (
+    await pool.query(
+      `UPDATE organo_especial SET estado = 'inactivo', actualizado_por = $2, fecha_actualizacion = now()
+       WHERE id_organo = $1`,
+      [id, usuarioId],
+    )
+  ).rowCount > 0

@@ -29,7 +29,7 @@ export function crearApp({ pool, corsOrigin, jwtSecret, jwtExpiresIn = '8h', lim
   app.use('/api/auth', crearAuthRouter({ pool, jwtSecret, jwtExpiresIn, limiteLogin }))
 
   app.use('/api/admin', crearAdminRouter({ pool, jwtSecret }))
-  app.use('/api/organos', crearOrganosRouter({ pool }))
+  app.use('/api/organos', crearOrganosRouter({ pool, jwtSecret }))
   app.use('/api/capas', crearCapasRouter({ pool }))
 
   app.use(noEncontrado)

@@ -4,7 +4,16 @@ import { useLayoutEffect, useRef } from 'react'
 import Button from './Button.jsx'
 
 // Radix atrapa el foco, lo devuelve al cerrar y cierra con Esc. Portales sobre Leaflet: z-[1400].
-export function Dialog({ open, onOpenChange, title, description, children, trigger }) {
+// `lateral`: cajón a la derecha para formularios largos (CU-02); por defecto, diálogo centrado.
+export function Dialog({
+  open,
+  onOpenChange,
+  title,
+  description,
+  children,
+  trigger,
+  lateral = false,
+}) {
   // Sin <Trigger> (diálogo abierto por estado) Radix no sabe a quién devolver el foco: lo guardamos.
   const opener = useRef(null)
   useLayoutEffect(() => {
@@ -21,7 +30,11 @@ export function Dialog({ open, onOpenChange, title, description, children, trigg
             e.preventDefault()
             opener.current?.focus()
           }}
-          className="border-border bg-surface shadow-3 fixed top-1/2 left-1/2 z-[1400] w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 rounded-xl border p-6"
+          className={
+            lateral
+              ? 'border-border bg-surface shadow-3 fixed inset-y-0 right-0 z-[1400] w-full max-w-lg overflow-y-auto border-l p-6'
+              : 'border-border bg-surface shadow-3 fixed top-1/2 left-1/2 z-[1400] w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 rounded-xl border p-6'
+          }
         >
           <D.Title className="font-display text-xl font-semibold">{title}</D.Title>
           <D.Description className="text-text-muted mt-2">{description}</D.Description>

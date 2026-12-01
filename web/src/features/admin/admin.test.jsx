@@ -33,7 +33,12 @@ beforeEach(() => {
   )
   vi.stubGlobal(
     'fetch',
-    vi.fn(async () => new Response(JSON.stringify(RESUMEN), { status: 200 })),
+    vi.fn(
+      async (url) =>
+        new Response(JSON.stringify(url.startsWith('/api/organos') ? [] : RESUMEN), {
+          status: 200,
+        }),
+    ),
   )
 })
 
@@ -61,10 +66,10 @@ describe('shell de administración', () => {
   it('navega a una sección pendiente con migas de pan', async () => {
     montar()
     const nav = within(await screen.findByRole('navigation', { name: 'Administración' }))
-    await userEvent.click(nav.getByRole('link', { name: 'Órganos' }))
+    await userEvent.click(nav.getByRole('link', { name: 'Digitalizar' }))
     expect(await screen.findByText('Esta sección llegará pronto.')).toBeInTheDocument()
     expect(
-      within(screen.getByRole('navigation', { name: 'Migas de pan' })).getByText('Órganos'),
+      within(screen.getByRole('navigation', { name: 'Migas de pan' })).getByText('Digitalizar'),
     ).toHaveAttribute('aria-current', 'page')
   })
 
