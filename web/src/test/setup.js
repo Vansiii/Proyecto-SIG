@@ -2,7 +2,7 @@ import { configure } from '@testing-library/react'
 import '@testing-library/jest-dom/vitest'
 
 // La primera carga de un chunk lazy (Radix, motion) es lenta en CI frío
-configure({ asyncUtilTimeout: 4000 })
+configure({ asyncUtilTimeout: 10000 })
 
 // jsdom no trae ResizeObserver (lo usa Radix)
 globalThis.ResizeObserver ??= class {

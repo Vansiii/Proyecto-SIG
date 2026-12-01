@@ -21,8 +21,24 @@ export const rutas = [
     element: <ProtectedRoute />,
     children: [
       {
-        path: '/admin/*',
-        lazy: async () => ({ Component: (await import('@/pages/AdminPage.jsx')).default }),
+        path: '/admin',
+        lazy: async () => ({
+          Component: (await import('@/features/admin/AdminLayout.jsx')).default,
+        }),
+        children: [
+          {
+            index: true,
+            lazy: async () => ({
+              Component: (await import('@/features/admin/TableroPage.jsx')).default,
+            }),
+          },
+          {
+            path: '*',
+            lazy: async () => ({
+              Component: (await import('@/features/admin/ProximamentePage.jsx')).default,
+            }),
+          },
+        ],
       },
     ],
   },
