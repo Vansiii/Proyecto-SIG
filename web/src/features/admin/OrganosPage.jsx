@@ -12,12 +12,6 @@ import FormOrgano from './FormOrgano.jsx'
 import { useDarDeBaja, useGuardarOrgano, useOrganosAdmin } from './useOrganosAdmin.js'
 
 const fecha = (iso) => (iso ? new Date(iso).toLocaleDateString('es-BO') : '—')
-const Proximamente = ({ children }) => (
-  <Button size="sm" variant="ghost" disabled title="Próximamente">
-    {children}
-  </Button>
-)
-
 export default function OrganosPage() {
   const { data, isPending, isError, refetch, isFetching } = useOrganosAdmin()
   const baja = useDarDeBaja()
@@ -166,7 +160,14 @@ export default function OrganosPage() {
                             Reactivar
                           </Button>
                         )}
-                        <Proximamente>Digitalizar</Proximamente>
+                        {activo && (
+                          <Link
+                            to={`/admin/organos/${o.idOrgano}/digitalizar`}
+                            className="hover:bg-surface-2 inline-flex min-h-9 items-center rounded-md px-3 text-sm font-semibold"
+                          >
+                            Digitalizar
+                          </Link>
+                        )}
                         {activo && (
                           <Link
                             to={`/admin/organos/${o.idOrgano}/atributos`}

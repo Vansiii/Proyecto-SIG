@@ -7,8 +7,8 @@ Lo que un agente o compañero necesita saber y **no** se deduce del código ni d
 - **Fecha:** 2026-12-01
 - **Fase PUDS:** fin de Elaboración → inicio de Construcción.
 - **Hecho:** documentación PUDS completa; contexto para agentes (AGENTS, SOUL, STEERING, MEMORY, BACKLOG, DESIGN_SYSTEM, ODD, 9 skills); 35 tareas definidas en `odd/tasks/`.
-- **Hecho en Construcción:** T-001 (repo), T-002 (scaffold `web/`), T-003 (BD en Docker, con smoke test), T-004 (scaffold `api/` + imagen GDAL), T-005 parcial (herramientas de carga), T-006 (router, cliente API, Query), T-007 (sistema de diseño en código), T-020 (auth JWT en la API), T-021 (login web), T-008 (portada y shell; faltan capturas §16), T-032 (atributos y foto del órgano), T-030 (CRUD de órganos en admin, baja lógica), T-011 y T-012 (buscar y ficha del órgano; `/api/organos`, `horario.js`), T-034 (shell y tablero admin, `/api/admin/resumen`), T-010 casi completa (`/api/capas` + capas, leyenda, estados A1/A2).
-- **Siguiente:** el equipo digitaliza límite/puntos/senderos (T-005 S3); mientras tanto T-031 (digitalizar) y T-013/T-014 (buscar y ficha).
+- **Hecho en Construcción:** T-001 (repo), T-002 (scaffold `web/`), T-003 (BD en Docker, con smoke test), T-004 (scaffold `api/` + imagen GDAL), T-005 parcial (herramientas de carga), T-006 (router, cliente API, Query), T-007 (sistema de diseño en código), T-020 (auth JWT en la API), T-021 (login web), T-008 (portada y shell; faltan capturas §16), T-031 (digitalizar con leaflet-draw, `PUT /organos/:id/geometria`), T-032 (atributos y foto del órgano), T-030 (CRUD de órganos en admin, baja lógica), T-011 y T-012 (buscar y ficha del órgano; `/api/organos`, `horario.js`), T-034 (shell y tablero admin, `/api/admin/resumen`), T-010 casi completa (`/api/capas` + capas, leyenda, estados A1/A2).
+- **Siguiente:** el equipo digitaliza límite/puntos/senderos (T-005 S3); mientras tanto T-033 (superficie y clasificación) y T-013/T-014 (buscar y ficha).
 
 ## Decisiones (ADR ligeros)
 
@@ -64,6 +64,9 @@ Lo que un agente o compañero necesita saber y **no** se deduce del código ni d
 - **vaul no sirve para hojas persistentes:** `modal={false}` no llega al Dialog de Radix (aria-hidden sobre el resto + focus trap). Ver D21.
 - **Teselas CARTO:** exigen API key (marca de agua "API KEY REQUIRED"); usar OSM/Esri.
 - **No llames `flushSync`/`createRoot` durante un render** (p. ej. al generar `divIcon`): hazlo al cargar el módulo (`features/mapa/iconos.jsx`). Tampoco uses `react-dom/server` en el cliente: pesa ~65 kB gzip.
+- **leaflet-draw + Vite:** importar `features/digitalizacion/leafletDraw.js` antes de `leaflet-draw` (fija `window.L` y `window.type`); sin eso falla con `L is not defined` / `type is not defined` al calcular el área.
+- **Geometría sin límite de campus:** mientras `limite_campus` esté vacío, el PUT de geometría no valida «dentro del campus». Cargar el límite (T-005 S3) lo activa solo.
+- **Digitalizar y clasificación (T-033):** al mover un polígono existente el trigger recalcula `superficie_m2` pero conserva `clasificacion`; ver la trampa del trigger más abajo.
 - **Fotos de órganos:** `sharp` las convierte a WebP en `UPLOADS_DIR` (`/uploads/organo-<id>.webp?v=`). En Docker (T-061) montar un volumen en esa ruta y hacer proxy de `/uploads` en Nginx; en dev, Vite ya lo proxea.
 - **Órgano nuevo sin `ubicacion`** no aparece en `/api/capas` (filtra `ubicacion IS NOT NULL`) hasta digitalizarlo (T-031); sí aparece en la lista de admin y en la búsqueda.
 - **Horarios:** `horario.js` solo interpreta «Lun-Vie HH:MM-HH:MM [y HH:MM-HH:MM]». Sin días (Guardería) no hay badge; no se adivina. Si el equipo completa los días en BD, el badge aparece solo.

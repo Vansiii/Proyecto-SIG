@@ -45,6 +45,12 @@ export const rutas = [
             }),
           },
           {
+            path: 'organos/:id/digitalizar',
+            lazy: async () => ({
+              Component: (await import('@/features/digitalizacion/EditorMapa.jsx')).default,
+            }),
+          },
+          {
             path: '*',
             lazy: async () => ({
               Component: (await import('@/features/admin/ProximamentePage.jsx')).default,
