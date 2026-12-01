@@ -54,6 +54,7 @@ CREATE TABLE ambiente (
   geom GEOMETRY(Polygon, 4326) NOT NULL,
   superficie_m2 NUMERIC(10,2),
   clasificacion VARCHAR(10),
+  clasificacion_confirmada BOOLEAN NOT NULL DEFAULT FALSE,
   CONSTRAINT ambiente_pkey PRIMARY KEY (id_ambiente),
   CONSTRAINT ambiente_id_organo_fkey FOREIGN KEY (id_organo)
     REFERENCES organo_especial(id_organo) ON DELETE CASCADE,
@@ -110,11 +111,11 @@ CREATE INDEX sendero_source_idx ON sendero (source);
 CREATE INDEX sendero_target_idx ON sendero (target);
 CREATE INDEX limite_campus_geom_gix ON limite_campus USING GIST (geom);
 
--- CU-05: superficie sobre el elipsoide; la clasificación se propone si el administrador no la indicó
+-- CU-05: superficie sobre el elipsoide; la clasificación se propone mientras el administrador no la confirme (T-033)
 CREATE OR REPLACE FUNCTION fn_ambiente_superficie() RETURNS trigger AS $$
 BEGIN
   NEW.superficie_m2 := round(ST_Area(NEW.geom::geography)::numeric, 2);
-  IF NEW.clasificacion IS NULL THEN
+  IF NEW.clasificacion IS NULL OR NOT NEW.clasificacion_confirmada THEN
     NEW.clasificacion := CASE WHEN NEW.superficie_m2 < 100 THEN 'pequeno'
                               WHEN NEW.superficie_m2 <= 500 THEN 'mediano'
                               ELSE 'grande' END;

@@ -4,7 +4,7 @@ import helmet from 'helmet'
 import { asyncHandler } from './lib/async-handler.js'
 import { crearAdminRouter } from './modules/admin/admin.routes.js'
 import { crearAuthRouter } from './modules/auth/auth.routes.js'
-import { crearGeometriaRouter } from './modules/geometria/geometria.routes.js'
+import { crearAmbientesRouter, crearGeometriaRouter } from './modules/geometria/geometria.routes.js'
 import { crearOrganosRouter } from './modules/organos/organos.routes.js'
 import { crearCapasRouter } from './modules/capas/capas.routes.js'
 import { manejarErrores, noEncontrado } from './middlewares/error.js'
@@ -39,6 +39,7 @@ export function crearApp({
 
   app.use('/api/admin', crearAdminRouter({ pool, jwtSecret }))
   app.use('/api/organos', crearGeometriaRouter({ pool, jwtSecret }))
+  app.use('/api/ambientes', crearAmbientesRouter({ pool, jwtSecret }))
   app.use('/api/organos', crearOrganosRouter({ pool, jwtSecret, uploadsDir }))
   app.use('/api/capas', crearCapasRouter({ pool }))
 

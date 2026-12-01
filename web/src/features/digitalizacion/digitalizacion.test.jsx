@@ -21,7 +21,18 @@ const cuadrado = {
 }
 const GEOMETRIA = {
   ambientes: fc([
-    { type: 'Feature', geometry: cuadrado, properties: { idAmbiente: 4, superficieM2: 120 } },
+    {
+      type: 'Feature',
+      geometry: cuadrado,
+      properties: {
+        idAmbiente: 4,
+        superficieM2: 120,
+        claseSugerida: 'mediano',
+        clasificacion: 'mediano',
+        clasificacionConfirmada: false,
+        tipoAmbiente: null,
+      },
+    },
   ]),
   puntos: fc([
     {
@@ -100,7 +111,6 @@ describe('editor de geometría (CU-03)', () => {
     expect(body.puntos.features[0].properties).toMatchObject({ idPunto: 9, tipo: 'entrada' })
     expect(body.puntos.features[0].geometry.coordinates).toEqual([-63.1923, -17.7778]) // [lng, lat]
     expect(await screen.findByText('Superficie calculada')).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Clasificar ambiente' })).toBeDisabled()
   })
 
   it('S5 (A1): un 422 se muestra con su mensaje y no se da por guardado', async () => {
@@ -118,7 +128,6 @@ describe('editor de geometría (CU-03)', () => {
     montar()
     await userEvent.click(await screen.findByRole('button', { name: 'Guardar geometría' }))
     expect(await screen.findByRole('alert')).toHaveTextContent('no se cruce consigo misma')
-    expect(screen.queryByText('Superficie calculada')).not.toBeInTheDocument()
   })
 
   it('error de carga con Reintentar', async () => {
@@ -128,5 +137,54 @@ describe('editor de geometría (CU-03)', () => {
     montar()
     expect(await screen.findByText(/No pudimos abrir el editor/)).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Reintentar' })).toBeInTheDocument()
+  })
+
+  it('S2: muestra la superficie y marca la clase propuesta por tamaño', async () => {
+    montar()
+    expect(await screen.findByRole('img', { name: 'Clase propuesta: Mediano' })).toBeInTheDocument()
+    expect(screen.getByRole('radio', { name: /Mediano \(propuesta\)/ })).toBeChecked()
+  })
+
+  it('S3: clasificar envía tipo y clase a PUT /ambientes/:id', async () => {
+    fetch.mockImplementation(async (url, { method = 'GET', body } = {}) => {
+      llamadas.push({ method, url, body: body && JSON.parse(body) })
+      if (url === '/api/organos/1') return json(ORGANO)
+      if (url === '/api/ambientes/4')
+        return json({
+          idAmbiente: 4,
+          tipoAmbiente: 'oficina',
+          clasificacion: 'grande',
+          clasificacionConfirmada: true,
+          superficieM2: 120,
+        })
+      return json(GEOMETRIA)
+    })
+    montar()
+    await userEvent.selectOptions(await screen.findByLabelText('Tipo de ambiente'), 'oficina')
+    await userEvent.click(screen.getByRole('radio', { name: 'Grande' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Guardar clasificación' }))
+    await waitFor(() =>
+      expect(llamadas).toContainEqual({
+        method: 'PUT',
+        url: '/api/ambientes/4',
+        body: { tipoAmbiente: 'oficina', clasificacion: 'grande' },
+      }),
+    )
+  })
+
+  it('A2: clase confirmada que ya no coincide con el tamaño avisa', async () => {
+    const f = GEOMETRIA.ambientes.features[0].properties
+    Object.assign(f, { clasificacion: 'pequeno', clasificacionConfirmada: true })
+    montar()
+    expect(await screen.findByText(/cambió de clase; revisa la clasificación/)).toBeInTheDocument()
+    Object.assign(f, { clasificacion: 'mediano', clasificacionConfirmada: false })
+  })
+
+  it('A1: sin contornos guardados explica cómo calcular la superficie', async () => {
+    fetch.mockImplementation(async (url) =>
+      url === '/api/organos/1' ? json(ORGANO) : json({ ...GEOMETRIA, ambientes: fc() }),
+    )
+    montar()
+    expect(await screen.findByText(/Aún no hay contornos guardados/)).toBeInTheDocument()
   })
 })

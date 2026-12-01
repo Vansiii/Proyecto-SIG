@@ -1,7 +1,11 @@
 import { featureCollection } from '../../lib/geojson.js'
 
 const AMBIENTES = `SELECT id_ambiente AS "idAmbiente", tipo_ambiente AS "tipoAmbiente",
-    superficie_m2::float AS "superficieM2", clasificacion, ST_AsGeoJSON(geom)::json AS geom
+    superficie_m2::float AS "superficieM2", clasificacion,
+    clasificacion_confirmada AS "clasificacionConfirmada",
+    CASE WHEN superficie_m2 < 100 THEN 'pequeno' WHEN superficie_m2 <= 500 THEN 'mediano'
+         ELSE 'grande' END AS "claseSugerida",
+    ST_AsGeoJSON(geom)::json AS geom
   FROM ambiente WHERE id_organo = $1 ORDER BY id_ambiente`
 const PUNTOS = `SELECT id_punto AS "idPunto", tipo, nombre, ST_AsGeoJSON(geom)::json AS geom
   FROM punto_interes WHERE id_organo = $1 ORDER BY id_punto`
@@ -102,3 +106,16 @@ export const actualizarUbicacion = async (db, idOrgano, usuarioId) =>
      WHERE id_organo = $1`,
     [idOrgano, usuarioId],
   )
+
+// CU-05 paso 6: al guardar, la clase queda confirmada y el disparador ya no la recalcula.
+export const clasificarAmbiente = async (pool, id, { tipoAmbiente, clasificacion }) =>
+  (
+    await pool.query(
+      `UPDATE ambiente SET tipo_ambiente = $2, clasificacion = $3, clasificacion_confirmada = TRUE
+       WHERE id_ambiente = $1
+       RETURNING id_ambiente AS "idAmbiente", id_organo AS "idOrgano", tipo_ambiente AS "tipoAmbiente",
+         superficie_m2::float AS "superficieM2", clasificacion,
+         clasificacion_confirmada AS "clasificacionConfirmada"`,
+      [id, tipoAmbiente, clasificacion],
+    )
+  ).rows[0]

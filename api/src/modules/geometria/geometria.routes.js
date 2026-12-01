@@ -4,6 +4,7 @@ import { HttpError } from '../../lib/http-errors.js'
 import { requireAuth } from '../../middlewares/auth.js'
 import {
   actualizarUbicacion,
+  clasificarAmbiente,
   leerGeometria,
   organoExiste,
   puntoDentro,
@@ -114,3 +115,29 @@ export const crearGeometriaRouter = ({ pool, jwtSecret }) => {
       }),
     )
 }
+
+const TIPOS_AMBIENTE = ['oficina', 'sala_atencion', 'sala_cuidado_infantil', 'estudio_tv', 'otro']
+const CLASES = ['pequeno', 'mediano', 'grande']
+
+// CU-05: asignar o confirmar el tipo de ambiente y su clasificación.
+export const crearAmbientesRouter = ({ pool, jwtSecret }) =>
+  Router().put(
+    '/:id',
+    requireAuth(jwtSecret),
+    asyncHandler(async (req, res) => {
+      const { tipoAmbiente, clasificacion } = req.body ?? {}
+      const campos = {
+        ...(TIPOS_AMBIENTE.includes(tipoAmbiente)
+          ? {}
+          : { tipoAmbiente: 'Elige el tipo de ambiente' }),
+        ...(CLASES.includes(clasificacion) ? {} : { clasificacion: 'Elige la clasificación' }),
+      }
+      if (Object.keys(campos).length)
+        throw new HttpError(422, 'DATOS_INVALIDOS', 'Revisa los datos marcados', campos)
+      const ambiente = esId(req.params.id)
+        ? await clasificarAmbiente(pool, Number(req.params.id), { tipoAmbiente, clasificacion })
+        : undefined
+      if (!ambiente) throw new HttpError(404, 'NO_ENCONTRADO', 'Ese ambiente no existe')
+      res.json(ambiente)
+    }),
+  )

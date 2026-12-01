@@ -42,7 +42,7 @@ Orden: primero lo de **riesgo alto**, porque fija la arquitectura y los datos (P
 | ID | Tarea | CU | Clase | Riesgo | Depende de | Estado |
 |---|---|---|---|---|---|---|
 | [T-032](../../odd/tasks/T-032-editar-atributos.md) | Editar atributos | 04 | P | 🟢 | T-030 | ✅ |
-| [T-033](../../odd/tasks/T-033-superficie-clasificacion.md) | Superficie y clasificación de ambientes | 05 | P | 🟠 | T-031 | ⬜ |
+| [T-033](../../odd/tasks/T-033-superficie-clasificacion.md) | Superficie y clasificación de ambientes | 05 | P | 🟠 | T-031 | ✅ |
 | [T-040](../../odd/tasks/T-040-red-senderos.md) | Red de senderos y puntos de seguridad | 11 | G | 🔴 | T-034, T-005 | ⬜ |
 | [T-041](../../odd/tasks/T-041-trazar-ruta.md) | Trazar ruta animada con pgRouting | 09 | G | 🔴 | T-040, T-012 | ⬜ |
 | [T-070](../../odd/tasks/T-070-analizar-archivos-arcmap.md) | Analizar archivos de ArcMap (GDAL) | 12 | G | 🔴 | T-004, T-034 | ⬜ |

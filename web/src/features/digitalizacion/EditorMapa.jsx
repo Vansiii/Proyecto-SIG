@@ -9,11 +9,11 @@ import Button from '@/shared/components/ui/Button.jsx'
 import { Dialog } from '@/shared/components/ui/Dialog.jsx'
 import EmptyState from '@/shared/components/ui/EmptyState.jsx'
 import Skeleton from '@/shared/components/ui/Skeleton.jsx'
-import StatTile from '@/shared/components/ui/StatTile.jsx'
 import { BASEMAPS } from '@/shared/config/basemaps.js'
 import { CENTRO_CAMPUS, ZOOM_MAX } from '@/shared/config/constants.js'
 import { TIPOS_PUNTO } from '@/shared/config/tiposOrgano.js'
 import { guardarGeometria, obtenerGeometria } from './api.js'
+import PanelSuperficie from './PanelSuperficie.jsx'
 import {
   ESTILO_ERROR,
   ESTILO_POLIGONO,
@@ -74,7 +74,8 @@ function Editor({ id, geometria, organo }) {
     puntos: geometria.puntos.features.length,
   })
   const [error, setError] = useState(null)
-  const [superficie, setSuperficie] = useState(null)
+  const propiedades = (fc) => fc.features.map((f) => f.properties)
+  const [guardados, setGuardados] = useState(() => propiedades(geometria.ambientes))
 
   const alCambiar = useCallback(() => {
     setConteos(contar(grupoRef.current))
@@ -89,7 +90,7 @@ function Editor({ id, geometria, organo }) {
     onSuccess: (r) => {
       // Se recargan las capas con los ids nuevos: sin ellos, el siguiente guardado duplicaría todo.
       llenarGrupo(grupoRef.current, r)
-      setSuperficie(r.superficieTotalM2)
+      setGuardados(propiedades(r.ambientes))
       setConteos(contar(grupoRef.current))
       toast.success('Geometría guardada')
       for (const k of ['capas', 'organo', 'buscar', 'admin-resumen', 'geometria'])
@@ -171,21 +172,13 @@ function Editor({ id, geometria, organo }) {
         <Button icon={Save} loading={guardar.isPending} onClick={() => guardar.mutate()}>
           Guardar geometría
         </Button>
-        {superficie !== null && (
-          <div className="flex flex-col gap-2">
-            <StatTile
-              valor={superficie}
-              etiqueta="Superficie calculada"
-              unidad="m²"
-              decimales={1}
-            />
-            <span title="Próximamente">
-              <Button disabled variant="secondary" className="w-full">
-                Clasificar ambiente
-              </Button>
-            </span>
-          </div>
-        )}
+        <h2 className="text-lg font-semibold">Superficie y clasificación</h2>
+        <PanelSuperficie
+          ambientes={guardados}
+          onActualizado={(n) =>
+            setGuardados((lista) => lista.map((x) => (x.idAmbiente === n.idAmbiente ? n : x)))
+          }
+        />
       </aside>
 
       <ElegirTipoPunto
