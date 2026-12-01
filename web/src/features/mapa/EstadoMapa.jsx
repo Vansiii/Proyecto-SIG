@@ -8,6 +8,8 @@ export default function EstadoMapa({ children }) {
   const [base, setBase] = useState('auto')
   const [resaltado, setResaltado] = useState(null)
   const [filtro, setFiltro] = useState(null)
+  // Recorrido guiado: null (apagado) | { indice, pausado }.
+  const [recorrido, setRecorrido] = useState(null)
   const valor = useMemo(
     () => ({
       ocultos,
@@ -23,8 +25,10 @@ export default function EstadoMapa({ children }) {
       setResaltado,
       filtro,
       setFiltro,
+      recorrido,
+      setRecorrido,
     }),
-    [ocultos, base, resaltado, filtro],
+    [ocultos, base, resaltado, filtro, recorrido],
   )
   return <MapaContext.Provider value={valor}>{children}</MapaContext.Provider>
 }

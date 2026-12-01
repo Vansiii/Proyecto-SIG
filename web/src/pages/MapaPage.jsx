@@ -7,7 +7,9 @@ import { useTema } from '@/shared/hooks/useTema.js'
 import BuscadorFlotante from '@/features/mapa/BuscadorFlotante.jsx'
 import ControlesMapa from '@/features/mapa/ControlesMapa.jsx'
 import HojaInferior from '@/features/mapa/HojaInferior.jsx'
+import CamaraRecorrido from '@/features/mapa/CamaraRecorrido.jsx'
 import CapasMapa from '@/features/mapa/CapasMapa.jsx'
+import RecorridoOrganos from '@/features/mapa/RecorridoOrganos.jsx'
 import EstadoMapa from '@/features/mapa/EstadoMapa.jsx'
 import MapaBase from '@/features/mapa/MapaBase.jsx'
 import PaletaComandos from '@/features/mapa/PaletaComandos.jsx'
@@ -61,10 +63,12 @@ export default function MapaPage() {
         <h1 className="sr-only">Mapa</h1>
         <MapaBase>
           <CapasMapa />
+          <CamaraRecorrido />
         </MapaBase>
         <BuscadorFlotante ref={buscador} onAbrirPaleta={() => setPaleta(true)} />
         <ControlesMapa />
         <PrimeraVisita />
+        <RecorridoOrganos />
         {escritorio ? <SidePanel /> : <HojaInferior />}
         <PaletaComandos open={paleta} onOpenChange={setPaleta} onAtajos={() => setAyuda(true)} />
         <Dialog

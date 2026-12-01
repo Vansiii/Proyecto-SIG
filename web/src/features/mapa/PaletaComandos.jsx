@@ -1,6 +1,7 @@
 import { Command } from 'cmdk'
-import { Keyboard, Lock, Map, Moon, Presentation } from 'lucide-react'
+import { Footprints, Keyboard, Lock, Map, Moon, Presentation } from 'lucide-react'
 import { useNavigate } from 'react-router'
+import { useMapa } from './useMapa.js'
 import { useBuscar } from './useOrganos.js'
 import { TIPOS_ORGANO } from '@/shared/config/tiposOrgano.js'
 import { useTema } from '@/shared/hooks/useTema.js'
@@ -19,6 +20,7 @@ export default function PaletaComandos({ open, onOpenChange, onAtajos }) {
   const navigate = useNavigate()
   const { alternar } = useTema()
   const { data: organos = [] } = useBuscar()
+  const { setRecorrido } = useMapa() ?? {}
   const ejecutar = (fn) => () => {
     onOpenChange(false)
     fn()
@@ -49,6 +51,15 @@ export default function PaletaComandos({ open, onOpenChange, onAtajos }) {
             {o.nombre}
           </Item>
         ))}
+        <Item
+          icono={Footprints}
+          onSelect={ejecutar(() => {
+            navigate('/')
+            setRecorrido?.({ indice: 0, pausado: false })
+          })}
+        >
+          Recorrido por los Órganos Especiales
+        </Item>
         <Item icono={Map} onSelect={ejecutar(() => navigate('/'))}>
           Ir al mapa
         </Item>

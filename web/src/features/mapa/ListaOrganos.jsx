@@ -1,4 +1,5 @@
-import { RefreshCw } from 'lucide-react'
+import { Footprints, RefreshCw } from 'lucide-react'
+import { useNavigate } from 'react-router'
 import Button from '@/shared/components/ui/Button.jsx'
 import Chip from '@/shared/components/ui/Chip.jsx'
 import EmptyState from '@/shared/components/ui/EmptyState.jsx'
@@ -10,7 +11,8 @@ import { useMapa } from './useMapa.js'
 // Alternativa accesible al mapa (§13): los órganos como lista, con chips de filtro y conteo.
 export default function ListaOrganos() {
   const { data, isPending, isError, refetch, isFetching } = useCapas()
-  const { filtro, setFiltro } = useMapa()
+  const { filtro, setFiltro, setRecorrido } = useMapa()
+  const navigate = useNavigate()
 
   if (isPending)
     return (
@@ -36,8 +38,21 @@ export default function ListaOrganos() {
   )
   const visibles = filtro ? organos.filter((o) => o.tipoOrgano === filtro) : organos
 
+  const empezarRecorrido = () => {
+    navigate('/') // si había una ficha abierta, se cierra
+    setRecorrido({ indice: 0, pausado: false })
+  }
+
   return (
     <>
+      <Button
+        icon={Footprints}
+        className="mb-3 w-full"
+        disabled={organos.length === 0}
+        onClick={empezarRecorrido}
+      >
+        Recorrido por los Órganos Especiales
+      </Button>
       <div className="mb-3 flex flex-wrap gap-2" role="group" aria-label="Filtrar por tipo">
         {Object.entries(TIPOS_ORGANO)
           .filter(([id]) => conteo[id] > 0)

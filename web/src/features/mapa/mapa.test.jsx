@@ -229,6 +229,69 @@ describe('T-012 ficha', () => {
   })
 })
 
+describe('T-014 recorrido guiado', () => {
+  const iniciar = async () => {
+    montar()
+    await userEvent.click(
+      await screen.findByRole('button', { name: 'Recorrido por los Órganos Especiales' }),
+    )
+    return within(await screen.findByRole('region', { name: 'Recorrido guiado' }))
+  }
+
+  it('S2/S5: arranca por el órgano más cercano y muestra progreso y función', async () => {
+    const tarjeta = await iniciar()
+    expect(tarjeta.getByText('Parada 1 de 2')).toBeInTheDocument()
+    expect(tarjeta.getByRole('heading', { name: 'Guardería Universitaria' })).toBeInTheDocument()
+    expect(await tarjeta.findByText('Función de Guardería Universitaria')).toBeInTheDocument()
+    expect(tarjeta.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '1')
+    expect(tarjeta.getByRole('button', { name: 'Anterior' })).toBeDisabled()
+  })
+
+  it('S4: Siguiente y las flechas ← → cambian de parada; Esc sale', async () => {
+    const tarjeta = await iniciar()
+    await userEvent.click(tarjeta.getByRole('button', { name: 'Siguiente' }))
+    expect(tarjeta.getByText('Parada 2 de 2')).toBeInTheDocument()
+    expect(tarjeta.getByRole('button', { name: 'Siguiente' })).toBeDisabled()
+    await userEvent.keyboard('{ArrowLeft}')
+    expect(tarjeta.getByText('Parada 1 de 2')).toBeInTheDocument()
+    await userEvent.keyboard('{ArrowRight}')
+    expect(tarjeta.getByText('Parada 2 de 2')).toBeInTheDocument()
+    await userEvent.keyboard('{Escape}')
+    expect(screen.queryByRole('region', { name: 'Recorrido guiado' })).not.toBeInTheDocument()
+  })
+
+  it('S3: autoplay de 6 s avanza solo y se pausa al tocar la tarjeta', async () => {
+    const espiar = vi.spyOn(globalThis, 'setTimeout')
+    const tarjeta = await iniciar()
+    const avanzar = () => {
+      const llamada = espiar.mock.calls.findLast(([, ms]) => ms === 6000)
+      act(() => llamada[0]())
+    }
+    avanzar()
+    expect(tarjeta.getByText('Parada 2 de 2')).toBeInTheDocument()
+    await userEvent.click(tarjeta.getByRole('button', { name: 'Anterior' }))
+    await userEvent.hover(tarjeta.getByRole('heading'))
+    expect(tarjeta.getByRole('button', { name: 'Reanudar recorrido' })).toBeInTheDocument()
+    espiar.mockRestore()
+  })
+
+  it('S3: Ver ficha abre el órgano y cierra el recorrido', async () => {
+    const tarjeta = await iniciar()
+    await userEvent.click(tarjeta.getByRole('button', { name: 'Ver ficha' }))
+    expect(
+      await screen.findByRole('heading', { name: 'Guardería Universitaria', level: 2 }),
+    ).toBeVisible()
+    expect(screen.queryByRole('region', { name: 'Recorrido guiado' })).not.toBeInTheDocument()
+  })
+
+  it('S1: también está en la paleta ⌘K', async () => {
+    montar()
+    await userEvent.keyboard('{Control>}k{/Control}')
+    await userEvent.click(await screen.findByRole('option', { name: /Recorrido por los Órganos/ }))
+    expect(await screen.findByRole('region', { name: 'Recorrido guiado' })).toBeInTheDocument()
+  })
+})
+
 describe('MapaBase', () => {
   it('S6 (A1): si fallan las teselas avisa que el mapa base no está disponible', async () => {
     const mapaRef = { current: null }
