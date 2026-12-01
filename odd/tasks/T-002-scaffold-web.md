@@ -4,7 +4,7 @@
 - **Clase:** Pequeña · **Riesgo:** 🟢 bajo
 - **Rama:** `feat/T-002-scaffold-web` · **Pronóstico:** ~250 líneas (sin lockfile)
 - **Skills:** `react-feature`
-- **Estado:** ⬜ Pendiente
+- **Estado:** ✅ Hecha
 
 ## Objetivo
 Cliente React + Vite + Tailwind v4 listo para desarrollar, con lint, tests y alias, según STEERING §2 y §3.
@@ -17,12 +17,13 @@ Cliente React + Vite + Tailwind v4 listo para desarrollar, con lint, tests y ali
 - **S3** — Alias `@` → `src`; proxy `/api` → `http://localhost:3000`; `.env.example` con `VITE_API_URL`.
 
 ## Tasks
-- [ ] **1.1** (S1) `npm create vite@latest web -- --template react` y limpiar la plantilla · evidencia: — · commit: —
-- [ ] **1.2** (S1) Tailwind v4 con `@tailwindcss/vite`; `index.css` con `@import "tailwindcss"` (los tokens llegan en T-007) · evidencia: — · commit: —
-- [ ] **1.3** (S1) ESLint flat (react, react-hooks, jsx-a11y) + Prettier con plugin de Tailwind · evidencia: — · commit: —
-- [ ] **1.4** (S1) Vitest + jsdom + React Testing Library + user-event; `src/test/setup.js` · evidencia: — · commit: —
-- [ ] **1.5** (S2) `leaflet` y `react-leaflet` compatibles; `leaflet/dist/leaflet.css` en `main.jsx` · evidencia: — · commit: —
-- [ ] **1.6** (S3) `vite.config.js` (alias, proxy) y `.env.example` · evidencia: — · commit: —
+- [x] **1.1** (S1) `npm create vite@latest web -- --template react` y limpiar la plantilla · evidencia: plantilla Vite limpiada · commit: ver `feat/T-002-scaffold-web`
+- [x] **1.2** (S1) Tailwind v4 con `@tailwindcss/vite`; `index.css` con `@import "tailwindcss"` (los tokens llegan en T-007) · evidencia: `@tailwindcss/vite` en `vite.config.js`; build genera CSS · commit: ver `feat/T-002-scaffold-web`
+- [x] **1.3** (S1) ESLint flat (react, react-hooks, jsx-a11y) + Prettier con plugin de Tailwind · evidencia: `npm run lint` sin salida (ESLint 9 flat; jsx-a11y exige ≤ 9) · commit: ver `feat/T-002-scaffold-web`
+- [x] **1.4** (S1) Vitest + jsdom + React Testing Library + user-event; `src/test/setup.js` · evidencia: `npm test` → 1 passed · commit: ver `feat/T-002-scaffold-web`
+- [x] **1.5** (S2) `leaflet` y `react-leaflet` compatibles; `leaflet/dist/leaflet.css` en `main.jsx` · evidencia: `npm ls`: react 19.3.1, react-leaflet 5.0.0, leaflet 1.9.4 · commit: ver `feat/T-002-scaffold-web`
+- [x] **1.6** (S3) `vite.config.js` (alias, proxy) y `.env.example` · evidencia: alias `@`, proxy `/api`, `.env.example` · commit: ver `feat/T-002-scaffold-web`
 
 ## Log
 - **L1** — Definida en planificación (2026-11-30).
+- **L2** — Cerrada (2026-11-30). Se eligió React 19 + react-leaflet 5 (default razonable; ver D18 en MEMORY). `npm run build` OK (219 kB JS). Lint/test/build pasan.

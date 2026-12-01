@@ -4,7 +4,7 @@
 - **Clase:** Pequeña · **Riesgo:** 🟢 bajo
 - **Rama:** `feat/T-006-base-app` · **Pronóstico:** ~250 líneas
 - **Skills:** `react-feature`
-- **Estado:** ⬜ Pendiente
+- **Estado:** ✅ Hecha
 
 ## Objetivo
 El esqueleto del que dependen todas las features: providers, rutas y un cliente HTTP con manejo uniforme de errores y token.
@@ -17,9 +17,10 @@ El esqueleto del que dependen todas las features: providers, rutas y un cliente 
 - **S3** — `QueryClientProvider` con `staleTime` de 5 min para las capas y `retry: 1`; Devtools solo en desarrollo.
 
 ## Tasks
-- [ ] **1.1** (S1) `app/App.jsx` (providers) y `app/router.jsx` con lazy admin y 404 · evidencia: — · commit: —
-- [ ] **1.2** (S2) `shared/api/client.js` + tests · evidencia: — · commit: —
-- [ ] **1.3** (S3) QueryClient configurado · evidencia: — · commit: —
+- [x] **1.1** (S1) `app/App.jsx` (providers) y `app/router.jsx` con lazy admin y 404 · evidencia: `App.test.jsx`: mapa en `/` y `/organo/3`, 404 con enlace "Volver al mapa", admin lazy; build genera chunks `LoginPage`/`AdminPage` aparte · commit: `feat/T-006-base-app`
+- [x] **1.2** (S2) `shared/api/client.js` + tests · evidencia: `client.test.js`: éxito+token, 204, 4xx→ApiError, red→`RED`, 401 con/sin token (5 tests) · commit: `feat/T-006-base-app`
+- [x] **1.3** (S3) QueryClient configurado · evidencia: `queryClient.js` staleTime 5 min, retry 1; Devtools lazy solo en DEV (sin chunk en el build) · commit: `feat/T-006-base-app`
 
 ## Log
 - **L1** — Definida en planificación (2026-11-30).
+- **L2** — Cerrada (2026-11-30). Lint limpio, 9 tests, build OK (107 kB gzip). Decisiones: `/organo/:id` y `/ruta` reutilizan `MapaPage` (son estados del mapa); el 401 solo emite `sesion-expirada` si se había enviado token (un login fallido no debe expulsar). Token en `sessionStorage` clave `sig_token` (D10). Páginas son placeholders hasta T-008/T-021. react-router v8.

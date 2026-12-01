@@ -1,0 +1,74 @@
+import { createBrowserRouter } from 'react-router'
+import { ProtectedRoute } from '@/features/auth'
+import InicioPage from '@/pages/InicioPage.jsx'
+import NoEncontradoPage from '@/pages/NoEncontradoPage.jsx'
+
+// El mapa (Leaflet) va en su propio chunk: la portada y el login no lo descargan.
+const mapa = { lazy: async () => ({ Component: (await import('@/pages/MapaPage.jsx')).default }) }
+
+// /organo/:id y /ruta son estados del mapa (enlaces compartibles): usan la misma página.
+// Admin va en chunks aparte: el público no descarga ese código.
+export const rutas = [
+  { path: '/inicio', element: <InicioPage /> },
+  { path: '/', ...mapa },
+  { path: '/organo/:id', ...mapa },
+  { path: '/ruta', ...mapa },
+  {
+    path: '/admin/login',
+    lazy: async () => ({ Component: (await import('@/pages/LoginPage.jsx')).default }),
+  },
+  {
+    element: <ProtectedRoute />,
+    children: [
+      {
+        path: '/admin',
+        lazy: async () => ({
+          Component: (await import('@/features/admin/AdminLayout.jsx')).default,
+        }),
+        children: [
+          {
+            index: true,
+            lazy: async () => ({
+              Component: (await import('@/features/admin/TableroPage.jsx')).default,
+            }),
+          },
+          {
+            path: 'organos',
+            lazy: async () => ({
+              Component: (await import('@/features/admin/OrganosPage.jsx')).default,
+            }),
+          },
+          {
+            path: 'organos/:id/atributos',
+            lazy: async () => ({
+              Component: (await import('@/features/admin/AtributosPage.jsx')).default,
+            }),
+          },
+          {
+            path: 'organos/:id/digitalizar',
+            lazy: async () => ({
+              Component: (await import('@/features/digitalizacion/EditorMapa.jsx')).default,
+            }),
+          },
+          {
+            path: '*',
+            lazy: async () => ({
+              Component: (await import('@/features/admin/ProximamentePage.jsx')).default,
+            }),
+          },
+        ],
+      },
+    ],
+  },
+  ...(import.meta.env.DEV
+    ? [
+        {
+          path: '/diseno',
+          lazy: async () => ({ Component: (await import('@/pages/DisenoPage.jsx')).default }),
+        },
+      ]
+    : []),
+  { path: '*', element: <NoEncontradoPage /> },
+]
+
+export const crearRouter = () => createBrowserRouter(rutas)

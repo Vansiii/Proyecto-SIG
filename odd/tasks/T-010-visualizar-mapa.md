@@ -4,7 +4,7 @@
 - **Clase:** Grande · **Riesgo:** 🔴 alto (contrato GeoJSON `/api/capas`, usado por todo el cliente)
 - **Rama:** `feat/T-010-visualizar-mapa` · **Pronóstico:** ~700 líneas
 - **Skills:** `api-endpoint`, `postgis-sql`, `leaflet-map`, `ui-design-system`
-- **Estado:** ⬜ Pendiente
+- **Estado:** 🟡 En curso (falta M2 escalonada, capas de datos reales de T-005 y capturas §16)
 
 ## Objetivo
 El plano digital con los 6 órganos, sus ambientes, senderos y puntos de interés, con estilo "Campus Vivo", leyenda interactiva y control de capas.
@@ -27,13 +27,14 @@ El plano digital con los 6 órganos, sus ambientes, senderos y puntos de interé
 - **S8** — Lista accesible de los 6 órganos en la pestaña *Explorar* (alternativa al mapa, §13), con chips de filtro por tipo y su conteo (como la referencia).
 
 ## Tasks
-- [ ] **1.1** (S2) `capas.repository.js` (4 consultas con `ST_AsGeoJSON`) + controller + routes + test · evidencia: — · commit: —
-- [ ] **1.2** (S2) `features/mapa/api.js` + `useCapas` (query key `['capas']`) · evidencia: — · commit: —
-- [ ] **2.1** (S3) `CapaAmbientes`, `CapaSenderos`, `CapaPuntos` con estilos y `MarcadorIcono` · evidencia: — · commit: —
+- [x] **1.1** (S2) `capas.repository.js` (4 consultas con `ST_AsGeoJSON`) + controller + routes + test · evidencia: `api/src/modules/capas/*` · evidencia: `capas.test.js` (3 tests: 4 FeatureCollection, solo activos, 500 uniforme); 18 tests api, lint OK. Sin probar contra PostGIS real (Docker apagado) · commit: —
+- [x] **1.2** (S2) `features/mapa/api.js` + `useCapas` (query key `['capas']`) · evidencia: `features/mapa/api.js` + `useCapas.js` · evidencia: `mapa.test.jsx` y verificación en navegador con API simulada · commit: —
+- [x] **2.1** (S3) `CapaAmbientes`, `CapaSenderos`, `CapaPuntos` con estilos y `MarcadorIcono` · evidencia: `CapasMapa.jsx` + `iconos.jsx` · evidencia: navegador, 3 órganos + 1 extintor como marcadores con glifo; ambientes y senderos con estilo · commit: —
 - [ ] **2.2** (S3) Animaciones M2 y M3, y `key` por `dataUpdatedAt` · evidencia: — · commit: —
-- [ ] **3.1** (S4, S5) `Leyenda` + `ControlCapas` + selector de mapa base · evidencia: — · commit: —
-- [ ] **3.2** (S6, S7) Estados A1/A2 con tests · evidencia: — · commit: —
-- [ ] **3.3** (S8) Lista *Explorar* con chips y conteo; capturas (checklist §16) · evidencia: — · commit: —
+- [x] **3.1** (S4, S5) `Leyenda` + `ControlCapas` + selector de mapa base · evidencia: `PanelCapas.jsx` + `EstadoMapa.jsx` · evidencia: test S5 y navegador (apagar «Extintores» quita el marcador); selector Automático/Claro/Noche/Satélite; falta pastilla `caption` de etiquetas permanentes desde zoom 17 · commit: —
+- [x] **3.2** (S6, S7) Estados A1/A2 con tests · evidencia: A1 en `MapaBase.jsx`, A2 en `ListaOrganos.jsx` · evidencia: tests S6 (tileerror) y S7 (Reintentar → nuevo fetch) · commit: —
+- [x] **3.3** (S8) Lista *Explorar* con chips y conteo; capturas (checklist §16) · evidencia: `ListaOrganos.jsx` con chips y conteo · evidencia: test S8; capturas §16 pendientes · commit: —
 
 ## Log
 - **L1** — Definida en planificación (2026-11-30).
+- **L2** — Implementación (2026-12-01). Pendiente: 2.2 (animaciones M2/M3 escalonadas; hoy solo M3 por CSS), etiquetas permanentes zoom ≥17, capturas §16. `renderToStaticMarkup` sumaba ~65 kB gzip al chunk del mapa: los glifos se rasterizan a SVG con `createRoot`+`flushSync` **al cargar el módulo** (dentro de un render React lanza errores). Chunk MapaPage 88 kB gzip. 26 tests web, lint y build OK.

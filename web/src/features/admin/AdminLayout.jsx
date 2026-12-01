@@ -1,0 +1,95 @@
+import { LogOut, Menu, Moon, Sun } from 'lucide-react'
+import { motion } from 'motion/react'
+import { useEffect, useState } from 'react'
+import { Link, Outlet, useLocation } from 'react-router'
+import { useAuth } from '@/features/auth'
+import IconButton from '@/shared/components/ui/IconButton.jsx'
+import { fadeUp } from '@/shared/config/motion.js'
+import { useTema } from '@/shared/hooks/useTema.js'
+import SidebarAdmin from './SidebarAdmin.jsx'
+import { SECCIONES } from './secciones.js'
+
+const CLAVE_TEMA = 'sig_tema'
+
+// S3: el admin abre en claro salvo que la persona ya haya elegido tema; al salir se restaura el público (oscuro).
+function useTemaClaroPorDefecto() {
+  useEffect(() => {
+    if (localStorage.getItem(CLAVE_TEMA)) return
+    document.documentElement.classList.remove('dark')
+    return () => document.documentElement.classList.add('dark')
+  }, [])
+}
+
+function Migas({ pathname }) {
+  const actual = SECCIONES.find((s) => s.ruta === pathname)
+  return (
+    <nav aria-label="Migas de pan" className="text-sm">
+      <ol className="flex items-center gap-2">
+        <li>
+          <Link to="/admin" className="text-text-muted hover:text-text">
+            Administración
+          </Link>
+        </li>
+        {actual && actual.ruta !== '/admin' && (
+          <li aria-current="page" className="font-semibold">
+            <span aria-hidden className="text-text-muted mr-2">
+              /
+            </span>
+            {actual.etiqueta}
+          </li>
+        )}
+      </ol>
+    </nav>
+  )
+}
+
+export default function AdminLayout() {
+  useTemaClaroPorDefecto()
+  const { pathname } = useLocation()
+  const { usuario, logout } = useAuth()
+  const { tema, alternar } = useTema()
+  const [colapsada, setColapsada] = useState(false)
+  const [abierta, setAbierta] = useState(false)
+
+  return (
+    <div className="bg-bg flex min-h-dvh">
+      <SidebarAdmin
+        colapsada={colapsada}
+        onColapsar={() => setColapsada((c) => !c)}
+        abierta={abierta}
+        onCerrar={() => setAbierta(false)}
+      />
+      {abierta && (
+        <button
+          type="button"
+          aria-label="Cerrar menú"
+          onClick={() => setAbierta(false)}
+          className="fixed inset-0 z-30 bg-black/40 md:hidden"
+        />
+      )}
+      <div className="flex min-w-0 flex-1 flex-col">
+        <header className="border-border bg-surface flex min-h-14 items-center gap-2 border-b px-3">
+          <IconButton
+            icon={Menu}
+            label="Abrir menú"
+            className="md:hidden"
+            onClick={() => setAbierta(true)}
+          />
+          <Migas pathname={pathname} />
+          <div className="ml-auto flex items-center gap-1">
+            <span className="text-text-muted hidden text-sm sm:inline">{usuario.nombre}</span>
+            <IconButton
+              icon={tema === 'oscuro' ? Sun : Moon}
+              label="Cambiar tema"
+              onClick={(e) => alternar(e.currentTarget)}
+            />
+            <IconButton icon={LogOut} label="Cerrar sesión" onClick={logout} />
+          </div>
+        </header>
+        <motion.main key={pathname} {...fadeUp} className="flex-1 p-4 md:p-6">
+          <Outlet />
+        </motion.main>
+      </div>
+    </div>
+  )
+}

@@ -4,7 +4,7 @@
 - **Clase:** Grande · **Riesgo:** 🟠 medio (escritura en datos persistentes)
 - **Rama:** `feat/T-030-gestionar-organos` · **Pronóstico:** ~550 líneas
 - **Skills:** `api-endpoint`, `react-feature`, `ui-design-system`, `ux-patterns`
-- **Estado:** ⬜ Pendiente
+- **Estado:** ✅ Hecha
 
 ## Specs
 - **S1** — "El actor selecciona \"Órganos Especiales\" en el panel de administración. El sistema muestra la lista de órganos registrados con su tipo y estado." (pasos 1–2)
@@ -20,11 +20,12 @@
 - **S6** — Puntos de extensión hacia CU-03 y CU-04: acciones "Digitalizar en el mapa" (T-031) y "Editar atributos" (T-032) en cada fila.
 
 ## Tasks
-- [ ] **1.1** (S1, S3, S4, S5) Endpoints de escritura + validación + tests (201, 200, 409, 204, sin token) · evidencia: — · commit: —
-- [ ] **1.2** (S1) `ListaOrganos` (DataTable) con filtros · evidencia: — · commit: —
-- [ ] **1.3** (S2, S3, S4) `FormOrgano` en Drawer + mutaciones + invalidación · evidencia: — · commit: —
-- [ ] **1.4** (S5) Baja lógica y reactivar · evidencia: — · commit: —
-- [ ] **1.5** (S6) Acciones de extensión · evidencia: — · commit: —
+- [x] **1.1** (S1, S3, S4, S5) Endpoints de escritura + validación + tests (201, 200, 409, 204, sin token) · evidencia: `organos.routes.js`/`organos.repository.js` · evidencia: `organos.admin.test.js` (401 sin token, 201, 409 sin mayúsculas/tildes y por 23505, 422, 200, 404, 204 baja lógica); 43 tests api, lint OK. Sin probar contra PostGIS real · commit: —
+- [x] **1.2** (S1) `ListaOrganos` (DataTable) con filtros · evidencia: `OrganosPage.jsx` (tabla, «Mostrar inactivos») · evidencia: `organos.test.jsx` y navegador · commit: —
+- [x] **1.3** (S2, S3, S4) `FormOrgano` en Drawer + mutaciones + invalidación · evidencia: `FormOrgano.jsx` en cajón lateral (`Dialog lateral`) + `useOrganosAdmin.js` · evidencia: tests crear/editar/obligatorios/409 y navegador (error 409 en el campo); invalida organos, capas, buscar, organo, admin-resumen · commit: —
+- [x] **1.4** (S5) Baja lógica y reactivar · evidencia: ConfirmDialog + Reactivar (PUT con `estado`) · evidencia: tests S5 · commit: —
+- [x] **1.5** (S6) Acciones de extensión · evidencia: botones «Digitalizar» y «Atributos» deshabilitados con «Próximamente» (T-031, T-032) · evidencia: `OrganosPage.jsx` · commit: —
 
 ## Log
 - **L1** — Definida en planificación (2026-11-30).
+- **L2** — Implementación (2026-12-01). El `PUT` solo guarda nombre, tipo, descripción y `estado` opcional (reactivar); T-032 amplía los campos. Un órgano nuevo no tiene `ubicacion` y no sale en el mapa hasta digitalizarlo (T-031). 58 tests web, lint y build OK.

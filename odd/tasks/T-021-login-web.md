@@ -4,7 +4,7 @@
 - **Clase:** Pequeña · **Riesgo:** 🔴 alto (sesión)
 - **Rama:** `feat/T-021-login-web` · **Pronóstico:** ~350 líneas
 - **Skills:** `react-feature`, `ui-design-system`, `ux-patterns`
-- **Estado:** ⬜ Pendiente
+- **Estado:** ✅ Hecha
 
 ## Specs
 - **S1** — "El actor abre la opción \"Administración\" de la aplicación. El sistema muestra el formulario de inicio de sesión." (pasos 1–2)
@@ -16,9 +16,11 @@
 - **S5** — `AuthProvider` (token en `sessionStorage`, D10), `useAuth`, `ProtectedRoute`, cerrar sesión y el evento `sesion-expirada` (de T-006) → toast "Tu sesión expiró" y vuelta a `/admin/login`.
 
 ## Tasks
-- [ ] **1.1** (S5) `AuthProvider`, `useAuth`, `ProtectedRoute` + tests · evidencia: — · commit: —
-- [ ] **1.2** (S1, S3, S4) `LoginPage` + `LoginForm` + tests A1/A2 · evidencia: — · commit: —
-- [ ] **1.3** (S2, S5) Redirecciones, cierre de sesión y expiración · evidencia: — · commit: —
+- [x] **1.1** (S5) `AuthProvider`, `useAuth`, `ProtectedRoute` + tests · evidencia: `auth.test.jsx`: ProtectedRoute sin sesión → login; con sesión muestra la ruta; `sesion-expirada` cierra sesión y vuelve al login · commit: `feat/T-021-login-web`
+- [x] **1.2** (S1, S3, S4) `LoginPage` + `LoginForm` + tests A1/A2 · evidencia: tests A2 (campos vacíos → `aria-invalid`, 0 llamadas a fetch) y A1 ("Credenciales incorrectas" + foco a contraseña + campo vaciado) · commit: `feat/T-021-login-web`
+- [x] **1.3** (S2, S5) Redirecciones, cierre de sesión y expiración · evidencia: test: tras ingresar vuelve a la ruta protegida pedida. **E2E real en el navegador** (web → API → PostGIS): `/admin` → redirige a login → clave mala = mensaje, correo conservado → clave buena → `/admin` "Sesión de Usuario Prueba" · commit: `feat/T-021-login-web`
 
 ## Log
 - **L1** — Definida en planificación (2026-11-30).
+- **L2** — Cerrada (2026-11-30). 18 tests web, lint limpio, 3 corridas estables. Bugs hallados al verificar: (1) `key` en el form para reiniciar el shake **remontaba el formulario** y borraba el correo y el foco; ahora `useAnimate` anima sin remontar. (2) jsdom sin `ResizeObserver` (Radix): polyfill en `test/setup.js`; `asyncUtilTimeout` 4 s por la carga lazy en frío.
+- **L3** — `LoginForm` se exporta con `lazy()` desde `features/auth/index.js`: sin eso entraba motion+Radix en el bundle público (118 kB → 170 kB gzip). Pendiente: logo oficial en la tarjeta; botón "Ingreso administrativo" en la portada (T-008) y atajo ⌘K.

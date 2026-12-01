@@ -4,7 +4,7 @@
 - **Clase:** Grande · **Riesgo:** 🟠 medio (define la navegación de toda la parte pública)
 - **Rama:** `feat/T-008-portada-shell` · **Pronóstico:** ~800 líneas (en 2 rebanadas)
 - **Skills:** `ui-design-system`, `ux-patterns`, `leaflet-map`
-- **Estado:** ⬜ Pendiente
+- **Estado:** 🟡 En curso (falta 2.5: capturas del checklist §16)
 
 ## Objetivo
 La primera impresión y el armazón donde viven todas las vistas públicas: portada al estilo de la referencia, mapa a pantalla completa, BottomSheet en móvil, SidePanel en escritorio, búsqueda flotante, controles del mapa, tema y paleta de comandos.
@@ -21,14 +21,15 @@ La primera impresión y el armazón donde viven todas las vistas públicas: port
 - **S7** — Viñeta del mapa (§8) y z-index (§5.1) verificados sobre los panes de Leaflet.
 
 ## Tasks
-- [ ] **1.1** (S1) `InicioPage` con foto, aurora, logo y acciones (stagger M6) · evidencia: — · commit: —
-- [ ] **1.2** (S2) Transición M1 y omisión con movimiento reducido · evidencia: — · commit: —
-- [ ] **1.3** (S3, S7) `MapaBase` (react-leaflet) con mapa base por tema, `maxBounds` y viñeta · evidencia: — · commit: —
-- [ ] **2.1** (S3) BottomSheet (vaul) y SidePanel con pestañas; layout responsive en `MapaPage` · evidencia: — · commit: —
-- [ ] **2.2** (S3, S4) SearchBar (visual), MapControls (contenedor) y cabecera de marca · evidencia: — · commit: —
-- [ ] **2.3** (S5) Command palette y atajos con ayuda `?` · evidencia: — · commit: —
-- [ ] **2.4** (S6) Tarjeta de primera visita · evidencia: — · commit: —
+- [x] **1.1** (S1) `InicioPage` con foto, aurora, logo y acciones (stagger M6) · evidencia: `/inicio` verificada en navegador a 1280 px · commit: —
+- [x] **1.2** (S2) Transición M1 y omisión con movimiento reducido · evidencia: `revelarDesde` (View Transitions) con omisión por movimiento reducido · commit: —
+- [x] **1.3** (S3, S7) `MapaBase` (react-leaflet) con mapa base por tema, `maxBounds` y viñeta · evidencia: mapa OSM claro/noche con `maxBounds` y viñeta, vista en navegador · commit: —
+- [x] **2.1** (S3) BottomSheet (vaul) y SidePanel con pestañas; layout responsive en `MapaPage` · evidencia: `mapa.test.jsx` (hoja en móvil) + verificación en 375 y 1280 px · commit: —
+- [x] **2.2** (S3, S4) SearchBar (visual), MapControls (contenedor) y cabecera de marca · evidencia: buscador, controles y cabecera de marca visibles en navegador · commit: —
+- [x] **2.3** (S5) Command palette y atajos con ayuda `?` · evidencia: `mapa.test.jsx`: Ctrl+K, Esc, `/`, `?` · commit: —
+- [x] **2.4** (S6) Tarjeta de primera visita · evidencia: `mapa.test.jsx`: persistencia de «No mostrar de nuevo» · commit: —
 - [ ] **2.5** Capturas a 375 px y 1280 px, claro y oscuro (checklist §16) · evidencia: — · commit: —
 
 ## Log
 - **L1** — Definida en planificación (2026-11-30). Referencia visual del equipo: https://inmuebles.datahuba.com (portada dividida, cabecera azul con filete rojo, botón rojo principal).
+- **L2** — Implementación (2026-11-30). Desvíos: vaul → `motion` (D21, Dialog siempre modal); basemap CARTO → OSM por API key. La portada usa imagen satelital real de Esri (export por bbox) con degradado azul de respaldo. Logo pendiente: `favicon.svg` actúa de marca provisional. Mapa en chunk lazy (MapaPage 82 kB gzip); main 168 kB gzip. 23 tests, lint y build OK.

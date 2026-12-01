@@ -4,7 +4,7 @@
 - **Clase:** Grande · **Riesgo:** 🔴 alto (datos geográficos, validación espacial, transacciones)
 - **Rama:** `feat/T-031-digitalizar` · **Pronóstico:** ~650 líneas
 - **Skills:** `leaflet-map`, `postgis-sql`, `api-endpoint`, `ui-design-system`
-- **Estado:** ⬜ Pendiente
+- **Estado:** ✅ Hecha (la validación contra el límite del campus espera los datos de T-005 S3)
 
 ## Specs
 - **S1** — "Desde el registro del órgano (CU-02), el actor elige \"Digitalizar en el mapa\". El sistema muestra el mapa base con las herramientas de dibujo de polígono y punto." (pasos 1–2)
@@ -21,11 +21,12 @@
 - **S7** — Punto de extensión CU-05: al guardar, el panel lateral muestra la superficie calculada y "Clasificar ambiente" (T-033).
 
 ## Tasks
-- [ ] **1.1** (S3, S4, S5) Endpoint de geometría transaccional + tests (válida, autointersección, fuera del campus) · evidencia: — · commit: —
-- [ ] **1.2** (S1) `useLeafletDraw` + barra de herramientas propia · evidencia: — · commit: —
-- [ ] **1.3** (S2) Selector de tipo de punto + área en vivo · evidencia: — · commit: —
-- [ ] **1.4** (S4, S5, S6) Guardar, errores resaltados y edición de lo existente · evidencia: — · commit: —
-- [ ] **1.5** (S7) Panel de superficie tras guardar · evidencia: — · commit: —
+- [x] **1.1** (S3, S4, S5) Endpoint de geometría transaccional + tests (válida, autointersección, fuera del campus) · evidencia: `api/src/modules/geometria/*` · evidencia: `geometria.test.js` (14 tests: transacción COMMIT/ROLLBACK, autointersección 422, fuera del campus 422, forma inválida, 404, 401, error de PostGIS → 422); 78 tests api. **Sin probar contra PostGIS real**: `ST_IsValid`/`ST_Within`/`ST_PointOnSurface` solo verificados con una BD simulada · commit: —
+- [x] **1.2** (S1) `useLeafletDraw` + barra de herramientas propia · evidencia: `useLeafletDraw.js` + barra de leaflet-draw en español · evidencia: navegador (polígono y punto dibujados; mapa Satélite). Desvío: barra de leaflet-draw traducida, no una barra propia · commit: —
+- [x] **1.3** (S2) Selector de tipo de punto + área en vivo · evidencia: selector de tipo de punto (`ElegirTipoPunto`) · evidencia: navegador. El área en vivo la da `showArea` de leaflet-draw durante el trazo; la superficie oficial es la de PostGIS tras guardar · commit: —
+- [x] **1.4** (S4, S5, S6) Guardar, errores resaltados y edición de lo existente · evidencia: guardar, error 422 con motivo y polígono en rojo, recarga de capas con ids · evidencia: `digitalizacion.test.jsx` (4 tests) y navegador (PUT con GeoJSON [lng,lat]) · commit: —
+- [x] **1.5** (S7) Panel de superficie tras guardar · evidencia: panel con `StatTile` de superficie y «Clasificar ambiente» deshabilitado («Próximamente», T-033) · evidencia: test y navegador (27,7 m²) · commit: —
 
 ## Log
 - **L1** — Definida en planificación (2026-11-30).
+- **L2** — Implementación (2026-12-01). Decisiones: (1) `PUT /organos/:id/geometria` sincroniza: ids presentes se actualizan (conservan tipo y clasificación), ausentes se borran, nuevos se insertan; (2) `GET /organos/:id/geometria` 🔒 agrega el límite del campus para el editor; (3) si `limite_campus` está vacío no se valida «dentro del campus» (el editor lo avisa); (4) `leaflet-draw` necesita `window.L` y `window.type` antes de importarse (`leafletDraw.js`); (5) tras guardar se recargan las capas con los ids devueltos, si no el siguiente guardado duplicaría. Pendiente: M16 (parpadeo verde) y verificación con PostGIS real. 72 tests web, lint y build OK.

@@ -13,36 +13,36 @@ Orden: primero lo de **riesgo alto**, porque fija la arquitectura y los datos (P
 
 | ID | Tarea | CU | Clase | Riesgo | Depende de | Estado |
 |---|---|---|---|---|---|---|
-| [T-001](../../odd/tasks/T-001-repo-git.md) | Repositorio Git y estructura raíz | — | P | 🟢 | — | ⬜ |
-| [T-002](../../odd/tasks/T-002-scaffold-web.md) | Scaffold `web/` (Vite, React, Tailwind, ESLint, Vitest) | — | P | 🟢 | T-001 | ⬜ |
-| [T-003](../../odd/tasks/T-003-base-de-datos.md) | Base de datos PostGIS + pgRouting en Docker | — | G | 🔴 | T-001 | ⬜ |
-| [T-004](../../odd/tasks/T-004-scaffold-api.md) | Scaffold `api/` (Express + imagen con GDAL) | — | P | 🟢 | T-001 | ⬜ |
-| [T-005](../../odd/tasks/T-005-datos-iniciales.md) | Datos iniciales: importar KML/JSON y digitalizar faltantes | 03, 11 | G | 🔴 | T-003 | ⬜ |
-| [T-006](../../odd/tasks/T-006-base-app.md) | Base de la app: router, cliente API, TanStack Query | — | P | 🟢 | T-002 | ⬜ |
-| [T-007](../../odd/tasks/T-007-design-system-codigo.md) | Sistema de diseño en código + kit UI + guía viva | — | G | 🟠 | T-006 | ⬜ |
-| [T-008](../../odd/tasks/T-008-portada-y-shell.md) | Portada y shell público (sheet, panel, ⌘K, tema, splash) | 06 | G | 🟠 | T-007 | ⬜ |
-| [T-010](../../odd/tasks/T-010-visualizar-mapa.md) | Visualizar mapa con capas y leyenda | 06 | G | 🔴 | T-004, T-005, T-008 | ⬜ |
-| [T-020](../../odd/tasks/T-020-autenticacion-api.md) | Autenticación en la API (JWT) | 01 | G | 🔴 | T-004 | ⬜ |
+| [T-001](../../odd/tasks/T-001-repo-git.md) | Repositorio Git y estructura raíz | — | P | 🟢 | — | ✅ |
+| [T-002](../../odd/tasks/T-002-scaffold-web.md) | Scaffold `web/` (Vite, React, Tailwind, ESLint, Vitest) | — | P | 🟢 | T-001 | ✅ |
+| [T-003](../../odd/tasks/T-003-base-de-datos.md) | Base de datos PostGIS + pgRouting en Docker | — | G | 🔴 | T-001 | ✅ |
+| [T-004](../../odd/tasks/T-004-scaffold-api.md) | Scaffold `api/` (Express + imagen con GDAL) | — | P | 🟢 | T-001 | ✅ |
+| [T-005](../../odd/tasks/T-005-datos-iniciales.md) | Datos iniciales: importar KML/JSON y digitalizar faltantes | 03, 11 | G | 🔴 | T-003 | 🟡 |
+| [T-006](../../odd/tasks/T-006-base-app.md) | Base de la app: router, cliente API, TanStack Query | — | P | 🟢 | T-002 | ✅ |
+| [T-007](../../odd/tasks/T-007-design-system-codigo.md) | Sistema de diseño en código + kit UI + guía viva | — | G | 🟠 | T-006 | ✅ |
+| [T-008](../../odd/tasks/T-008-portada-y-shell.md) | Portada y shell público (sheet, panel, ⌘K, tema, splash) | 06 | G | 🟠 | T-007 | 🟡 |
+| [T-010](../../odd/tasks/T-010-visualizar-mapa.md) | Visualizar mapa con capas y leyenda | 06 | G | 🔴 | T-004, T-005, T-008 | 🟡 |
+| [T-020](../../odd/tasks/T-020-autenticacion-api.md) | Autenticación en la API (JWT) | 01 | G | 🔴 | T-004 | ✅ |
 
 ## Iteración 2 · Consulta pública completa y gestión básica
 
 | ID | Tarea | CU | Clase | Riesgo | Depende de | Estado |
 |---|---|---|---|---|---|---|
-| [T-011](../../odd/tasks/T-011-buscar-organo.md) | Buscar órgano | 07 | P | 🟢 | T-010 | ⬜ |
-| [T-012](../../odd/tasks/T-012-ficha-organo.md) | Ficha del órgano (abierto ahora, llamar, compartir) | 08 | P | 🟠 | T-010 | ⬜ |
+| [T-011](../../odd/tasks/T-011-buscar-organo.md) | Buscar órgano | 07 | P | 🟢 | T-010 | ✅ |
+| [T-012](../../odd/tasks/T-012-ficha-organo.md) | Ficha del órgano (abierto ahora, llamar, compartir) | 08 | P | 🟠 | T-010 | ✅ |
 | [T-013](../../odd/tasks/T-013-que-hay-aqui.md) | "¿Qué hay aquí?" con GPS y brújula | 08 A1 | G | 🔴 | T-012 | ⬜ |
-| [T-014](../../odd/tasks/T-014-recorrido-guiado.md) | Recorrido guiado por los Órganos Especiales | 06 | P | 🟢 | T-012 | ⬜ |
-| [T-021](../../odd/tasks/T-021-login-web.md) | Login web y rutas protegidas | 01 | P | 🔴 | T-020, T-007 | ⬜ |
-| [T-034](../../odd/tasks/T-034-shell-admin.md) | Shell y tablero de administración | — | P | 🟢 | T-021 | ⬜ |
-| [T-030](../../odd/tasks/T-030-gestionar-organos.md) | Gestionar órganos especiales | 02 | G | 🟠 | T-034 | ⬜ |
-| [T-031](../../odd/tasks/T-031-digitalizar-geometria.md) | Digitalizar geometría (Leaflet.draw) | 03 | G | 🔴 | T-030 | ⬜ |
+| [T-014](../../odd/tasks/T-014-recorrido-guiado.md) | Recorrido guiado por los Órganos Especiales | 06 | P | 🟢 | T-012 | ✅ |
+| [T-021](../../odd/tasks/T-021-login-web.md) | Login web y rutas protegidas | 01 | P | 🔴 | T-020, T-007 | ✅ |
+| [T-034](../../odd/tasks/T-034-shell-admin.md) | Shell y tablero de administración | — | P | 🟢 | T-021 | ✅ |
+| [T-030](../../odd/tasks/T-030-gestionar-organos.md) | Gestionar órganos especiales | 02 | G | 🟠 | T-034 | ✅ |
+| [T-031](../../odd/tasks/T-031-digitalizar-geometria.md) | Digitalizar geometría (Leaflet.draw) | 03 | G | 🔴 | T-030 | ✅ |
 
 ## Iteración 3 · Rutas, operaciones SIG e importación ArcMap
 
 | ID | Tarea | CU | Clase | Riesgo | Depende de | Estado |
 |---|---|---|---|---|---|---|
-| [T-032](../../odd/tasks/T-032-editar-atributos.md) | Editar atributos | 04 | P | 🟢 | T-030 | ⬜ |
-| [T-033](../../odd/tasks/T-033-superficie-clasificacion.md) | Superficie y clasificación de ambientes | 05 | P | 🟠 | T-031 | ⬜ |
+| [T-032](../../odd/tasks/T-032-editar-atributos.md) | Editar atributos | 04 | P | 🟢 | T-030 | ✅ |
+| [T-033](../../odd/tasks/T-033-superficie-clasificacion.md) | Superficie y clasificación de ambientes | 05 | P | 🟠 | T-031 | ✅ |
 | [T-040](../../odd/tasks/T-040-red-senderos.md) | Red de senderos y puntos de seguridad | 11 | G | 🔴 | T-034, T-005 | ⬜ |
 | [T-041](../../odd/tasks/T-041-trazar-ruta.md) | Trazar ruta animada con pgRouting | 09 | G | 🔴 | T-040, T-012 | ⬜ |
 | [T-070](../../odd/tasks/T-070-analizar-archivos-arcmap.md) | Analizar archivos de ArcMap (GDAL) | 12 | G | 🔴 | T-004, T-034 | ⬜ |

@@ -4,11 +4,11 @@ Lo que un agente o compañero necesita saber y **no** se deduce del código ni d
 
 ## Estado actual
 
-- **Fecha:** 2026-11-30
+- **Fecha:** 2026-12-01
 - **Fase PUDS:** fin de Elaboración → inicio de Construcción.
 - **Hecho:** documentación PUDS completa; contexto para agentes (AGENTS, SOUL, STEERING, MEMORY, BACKLOG, DESIGN_SYSTEM, ODD, 9 skills); 35 tareas definidas en `odd/tasks/`.
-- **Siguiente:** T-001 (repo Git + estructura) → T-002 (scaffold `web/`) → T-003 (BD en Docker).
-- **Repositorio Git:** aún no inicializado.
+- **Hecho en Construcción:** T-001 (repo), T-002 (scaffold `web/`), T-003 (BD en Docker, con smoke test), T-004 (scaffold `api/` + imagen GDAL), T-005 parcial (herramientas de carga), T-006 (router, cliente API, Query), T-007 (sistema de diseño en código), T-020 (auth JWT en la API), T-021 (login web), T-008 (portada y shell; faltan capturas §16), T-014 (recorrido guiado), T-033 (clasificación de ambientes, `clasificacion_confirmada`), T-031 (digitalizar con leaflet-draw, `PUT /organos/:id/geometria`), T-032 (atributos y foto del órgano), T-030 (CRUD de órganos en admin, baja lógica), T-011 y T-012 (buscar y ficha del órgano; `/api/organos`, `horario.js`), T-034 (shell y tablero admin, `/api/admin/resumen`), T-010 casi completa (`/api/capas` + capas, leyenda, estados A1/A2).
+- **Siguiente:** el equipo digitaliza límite/puntos/senderos (T-005 S3); mientras tanto T-013 (¿qué hay aquí?) y T-040 (red de senderos) (buscar y ficha).
 
 ## Decisiones (ADR ligeros)
 
@@ -31,12 +31,26 @@ Lo que un agente o compañero necesita saber y **no** se deduce del código ni d
 | D15 | 2026-11-30 | Capas de otros grupos en tablas genéricas `capa_externa` + `entidad_externa` (geometría + JSONB), separadas de las tablas propias | Los esquemas de otros grupos son heterogéneos. Así se cargan sin migraciones y se borran limpio |
 | D16 | 2026-11-30 | Paleta de la referencia `inmuebles.datahuba.com`: azul `#1D327B`, rojo `#D20A18`, celeste `#398CCB`; títulos en Fraunces (serif) y UI en Plus Jakarta Sans; app pública en oscuro por defecto | Referencia visual del equipo, coherente con los colores oficiales rojo y azul |
 | D17 | 2026-11-30 | Nuevos casos de uso **CU-12 Importar capas desde ArcMap** y **CU-13 Exportar capas para ArcMap** (paquete nuevo "Interoperabilidad") | Pedido del equipo: compatibilidad con los archivos de los otros grupos. Documentarlos en el PUDS en T-064 |
+| D18 | 2026-11-30 | **React 19 + react-leaflet 5** (no React 18 + 4 del anexo 8.1); ESLint fijado en 9 | Default razonable al hacer el scaffold; Vite instala React 19 y react-leaflet 5 es la pareja correcta. `eslint-plugin-jsx-a11y` aún no soporta ESLint 10. Confirmar con el docente si exige React 18 |
+| D19 | 2026-11-30 | Imagen `pgrouting/pgrouting:16-3.4-3.6.1` fijada; topología con `pgr_createTopology` (deprecada en ≥ 3.8) | Es lo que dice el script del PUDS y evita reescribirlo. **Antes de subir de versión de pgRouting hay que migrar a `pgr_extractVertices`** (T-040 centraliza la reconstrucción) |
+| D20 | 2026-11-30 | Los 6 órganos quedan **sin `ambiente`** hasta digitalizarlos (CU-03/T-031); no se usa el módulo cercano | Ningún órgano cae dentro de un módulo (a 102–373 m); usar el cercano cargaría superficies ajenas en CU-10. Decisión del equipo; sustituye el "o el más cercano" de T-005 S2 |
+| D21 | 2026-11-30 | La hoja inferior móvil se implementa con `motion` (drag + anclajes 96 px/50 %/92 %), **no con vaul**; mapa base OSM (y filtro CSS para noche) en vez de CARTO | vaul monta un Radix Dialog siempre modal: oculta el mapa y el buscador a lectores de pantalla y atrapa el foco, incompatible con una hoja persistente. CARTO responde "API KEY REQUIRED" sin clave |
 
 ## Trampas conocidas
 
+- **`TRUNCATE usuario CASCADE` borra también `organo_especial`** (FK `actualizado_por`) y lo que cuelga de él. Para limpiar usuarios de prueba usa `DELETE FROM usuario` (la FK es `ON DELETE SET NULL`). Re-sembrar: `psql < db/init/002_seed_organos.sql`.
+- **No uses `key` para reiniciar una animación en un formulario**: remonta los inputs (pierde valor y foco). Usa `useAnimate`.
+- **Código pesado en `features/*/index.js`**: exportar componentes con `lazy()` si traen motion/Radix y la ruta no es de la portada, o entran al bundle público.
+- **Rate limit del login por IP:** tras Nginx hay que configurar `app.set("trust proxy", …)` o todos comparten la IP del proxy (T-061).
+- **Tailwind v4 solo emite las variables `@theme` que se usan**: `@theme static` es necesario si se leen con `var()` desde JS/inline (paleta de `/diseno`).
+- **Radix Dialog sin `Trigger`** no devuelve el foco; `ui/Dialog.jsx` ya lo resuelve.
+- **Contraste:** `text-exito`/`text-aviso` fallan AA en claro; usar `exito-fg`/`aviso-fg` para texto.
+- **`pg.Pool` sin `pool.on("error")` tumba el proceso** si la BD se corta; ya está manejado en `api/src/db/pool.js`.
+- **Puerto 5432 bloqueado en este Windows** (rango reservado): `.env` local usa `DB_PORT=5433`. Docker Desktop debe estar abierto antes de `docker compose`.
+
 - **Orden de coordenadas:** GeoJSON/PostGIS = `[lng, lat]`; Leaflet = `[lat, lng]`. Error clásico: el mapa aparece en el océano Índico (lat/lng invertidos).
 - **`pgr_createTopology` está deprecada** en pgRouting reciente (≥ 3.8) y se elimina en 4.x. El script del documento la usa. Fijar la imagen en pgRouting 3.6 **o** migrar a `pgr_extractVertices` + update de `source/target`. Decidir en T-003.
-- **Trigger de superficie (CU-05 A2):** al cambiar `geom` recalcula `superficie_m2`, pero la `clasificacion` solo se propone si es `NULL`. Si el polígono cambia de tamaño, la clasificación vieja queda. Resolver en T-033 (recalcular si el admin no la confirmó, o avisar).
+- **Trigger de superficie (CU-05 A2):** resuelto en T-033: `clasificacion_confirmada` (migración `db/migrations/001_...`). Sin confirmar, cambiar el polígono recalcula la clase; confirmada se conserva y la UI avisa. **El SQL y `db/tests/clasificacion.sql` no se han ejecutado aún.**
 - **`ST_Area`/`ST_Length`/`ST_DWithin` en metros solo sobre `::geography`.** Sobre `geometry` 4326 devuelven grados.
 - **Brújula en iOS:** requiere `DeviceOrientationEvent.requestPermission()` desde un gesto del usuario y usa `webkitCompassHeading`; Android usa `deviceorientationabsolute`. Todo exige HTTPS.
 - **Teselas OSM:** su política de uso prohíbe tráfico intensivo; para producción usar proveedor o caché (§6 del documento). En desarrollo está bien.
@@ -47,6 +61,16 @@ Lo que un agente o compañero necesita saber y **no** se deduce del código ni d
 - **Shapefile:** nombres de campo de ≤ 10 caracteres, un solo tipo de geometría por archivo, codificación según `.cpg` (sin `.cpg`, ArcMap en español usa CP1252).
 - **Leaflet ocupa z-index 200–1000:** toda UI flotante va en ≥ 1100 (DESIGN_SYSTEM §5.1). Los portales de Radix necesitan `z-[1400]`.
 - **`backdrop-filter`** cuesta en celulares de gama baja: un solo panel de vidrio grande a la vez y nunca vidrio animado.
+- **vaul no sirve para hojas persistentes:** `modal={false}` no llega al Dialog de Radix (aria-hidden sobre el resto + focus trap). Ver D21.
+- **Teselas CARTO:** exigen API key (marca de agua "API KEY REQUIRED"); usar OSM/Esri.
+- **No llames `flushSync`/`createRoot` durante un render** (p. ej. al generar `divIcon`): hazlo al cargar el módulo (`features/mapa/iconos.jsx`). Tampoco uses `react-dom/server` en el cliente: pesa ~65 kB gzip.
+- **leaflet-draw + Vite:** importar `features/digitalizacion/leafletDraw.js` antes de `leaflet-draw` (fija `window.L` y `window.type`); sin eso falla con `L is not defined` / `type is not defined` al calcular el área.
+- **Geometría sin límite de campus:** mientras `limite_campus` esté vacío, el PUT de geometría no valida «dentro del campus». Cargar el límite (T-005 S3) lo activa solo.
+- **Fotos de órganos:** `sharp` las convierte a WebP en `UPLOADS_DIR` (`/uploads/organo-<id>.webp?v=`). En Docker (T-061) montar un volumen en esa ruta y hacer proxy de `/uploads` en Nginx; en dev, Vite ya lo proxea.
+- **Órgano nuevo sin `ubicacion`** no aparece en `/api/capas` (filtra `ubicacion IS NOT NULL`) hasta digitalizarlo (T-031); sí aparece en la lista de admin y en la búsqueda.
+- **Horarios:** `horario.js` solo interpreta «Lun-Vie HH:MM-HH:MM [y HH:MM-HH:MM]». Sin días (Guardería) no hay badge; no se adivina. Si el equipo completa los días en BD, el badge aparece solo.
+- **`userEvent.click` + hoja móvil (motion `drag`)** no dispara en jsdom: usar `fireEvent.click`.
+- **cmdk en jsdom** necesita `Element.prototype.scrollIntoView` (polyfill en `test/setup.js`).
 
 ## Datos y supuestos
 
@@ -64,4 +88,4 @@ Lo que un agente o compañero necesita saber y **no** se deduce del código ni d
 
 - ¿El docente exige despliegue en un servidor real o basta Docker local para la defensa?
 - ¿Quién hace el levantamiento de campo (entradas, extintores, centros médicos) y cuándo?
-- ¿Se aceptan React 19 / react-leaflet 5, o se mantiene React 18 como dice el anexo 8.1?
+- ¿Confirma el docente React 19 / react-leaflet 5 (D18) frente al React 18 del anexo 8.1?

@@ -1,0 +1,49 @@
+import cors from 'cors'
+import express from 'express'
+import helmet from 'helmet'
+import { asyncHandler } from './lib/async-handler.js'
+import { crearAdminRouter } from './modules/admin/admin.routes.js'
+import { crearAuthRouter } from './modules/auth/auth.routes.js'
+import { crearAmbientesRouter, crearGeometriaRouter } from './modules/geometria/geometria.routes.js'
+import { crearOrganosRouter } from './modules/organos/organos.routes.js'
+import { crearCapasRouter } from './modules/capas/capas.routes.js'
+import { manejarErrores, noEncontrado } from './middlewares/error.js'
+
+export function crearApp({
+  pool,
+  corsOrigin,
+  jwtSecret,
+  jwtExpiresIn = '8h',
+  limiteLogin,
+  uploadsDir = 'uploads',
+}) {
+  const app = express()
+  app.use(helmet())
+  app.use(cors({ origin: corsOrigin }))
+  app.use(express.json({ limit: '1mb' }))
+
+  app.get(
+    '/api/health',
+    asyncHandler(async (req, res) => {
+      try {
+        await pool.query('SELECT 1')
+        res.json({ estado: 'ok', bd: 'ok' })
+      } catch {
+        res.status(503).json({ estado: 'degradado', bd: 'caida' })
+      }
+    }),
+  )
+
+  app.use('/uploads', express.static(uploadsDir, { maxAge: '1h' }))
+  app.use('/api/auth', crearAuthRouter({ pool, jwtSecret, jwtExpiresIn, limiteLogin }))
+
+  app.use('/api/admin', crearAdminRouter({ pool, jwtSecret }))
+  app.use('/api/organos', crearGeometriaRouter({ pool, jwtSecret }))
+  app.use('/api/ambientes', crearAmbientesRouter({ pool, jwtSecret }))
+  app.use('/api/organos', crearOrganosRouter({ pool, jwtSecret, uploadsDir }))
+  app.use('/api/capas', crearCapasRouter({ pool }))
+
+  app.use(noEncontrado)
+  app.use(manejarErrores)
+  return app
+}

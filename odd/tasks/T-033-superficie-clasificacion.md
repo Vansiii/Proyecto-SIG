@@ -4,7 +4,7 @@
 - **Clase:** Pequeña · **Riesgo:** 🟠 medio (trampa del disparador, MEMORY)
 - **Rama:** `feat/T-033-superficie` · **Pronóstico:** ~300 líneas
 - **Skills:** `postgis-sql`, `api-endpoint`, `ui-design-system`
-- **Estado:** ⬜ Pendiente
+- **Estado:** ✅ Hecha (SQL sin ejecutar: Docker apagado)
 
 ## Specs
 - **S1** — "El sistema calcula el área de cada polígono en metros cuadrados con PostGIS (función ST_Area sobre el tipo geography)." (paso 2) → la calcula el disparador `fn_ambiente_superficie`.
@@ -17,9 +17,10 @@
   - Verificación: test SQL (cambiar el polígono de 80 m² a 200 m² sin confirmar → `mediano`; confirmado → se conserva y se marca el aviso).
 
 ## Tasks
-- [ ] **1.1** (S5) Migración `clasificacion_confirmada` + disparador actualizado + tests SQL · evidencia: — · commit: —
-- [ ] **1.2** (S3) Endpoint `PUT /ambientes/:id` + test · evidencia: — · commit: —
-- [ ] **1.3** (S2, S4) `PanelSuperficie` + estado sin geometría · evidencia: — · commit: —
+- [x] **1.1** (S5) Migración `clasificacion_confirmada` + disparador actualizado + tests SQL · evidencia: `db/migrations/001_clasificacion_confirmada.sql` + `db/init/001_schema.sql` + `db/tests/clasificacion.sql` · evidencia: **escritos pero NO ejecutados** (sin Docker ni `psql` locales); correr el test al levantar la BD · commit: —
+- [x] **1.2** (S3) Endpoint `PUT /ambientes/:id` + test · evidencia: `PUT /api/ambientes/:id` · evidencia: `ambientes.test.js` (401, 200 con clase confirmada, 422 por campo, 404); 84 tests api · commit: —
+- [x] **1.3** (S2, S4) `PanelSuperficie` + estado sin geometría · evidencia: `PanelSuperficie.jsx` (cifra M8, medidor de 3 tramos, tipo, clase, aviso A2, vacío A1) · evidencia: `digitalizacion.test.jsx` (76 tests web) y navegador (medidor y aviso) · commit: —
 
 ## Log
 - **L1** — Definida en planificación (2026-11-30).
+- **L2** — Implementación (2026-12-01). El panel vive dentro del editor de T-031 (no es una pantalla aparte): al guardar la geometría o al abrirlo muestra cada contorno con su superficie. `GET/PUT /organos/:id/geometria` ahora devuelve `claseSugerida` (CASE sobre `superficie_m2`) y `clasificacionConfirmada`; el aviso A2 sale cuando está confirmada y difiere de la sugerida. Guardar la clasificación deja `clasificacion_confirmada = TRUE`. **Aplicar la migración en BDs ya creadas.**
