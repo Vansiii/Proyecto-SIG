@@ -1,5 +1,6 @@
 import { motion } from 'motion/react'
 import { useEffect, useState } from 'react'
+import { useParams } from 'react-router'
 import { springs } from '@/shared/config/motion.js'
 import ContenidoPanel from './ContenidoPanel.jsx'
 
@@ -10,7 +11,9 @@ const anclas = (alto) => [96, alto * 0.5, alto * 0.92]
 // vaul se descartó: su Dialog es modal siempre (oculta el mapa a lectores y atrapa el foco).
 export default function HojaInferior() {
   const [alto, setAlto] = useState(window.innerHeight)
-  const [indice, setIndice] = useState(0)
+  const { id } = useParams()
+  const [indice, setIndice] = useState(id ? 1 : 0)
+  const [idPrevio, setIdPrevio] = useState(id)
   const puntos = anclas(alto)
   const total = puntos[2]
 
@@ -24,6 +27,12 @@ export default function HojaInferior() {
       window.removeEventListener('keydown', alTeclear)
     }
   }, [])
+
+  // Al abrir una ficha la hoja sube a la mitad (M5); al cerrarla vuelve a asomar.
+  if (id !== idPrevio) {
+    setIdPrevio(id)
+    setIndice(id ? 1 : 0)
+  }
 
   // Al soltar: ancla más cercana a la posición proyectada con la velocidad.
   const soltar = (_, { offset, velocity }) => {

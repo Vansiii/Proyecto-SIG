@@ -1,4 +1,6 @@
-import { GeoJSON, Marker, Tooltip } from 'react-leaflet'
+import { useEffect } from 'react'
+import { GeoJSON, Marker, Tooltip, useMap } from 'react-leaflet'
+import { useNavigate, useParams } from 'react-router'
 import { TIPOS_ORGANO, TIPOS_PUNTO } from '@/shared/config/tiposOrgano.js'
 import { iconoMarcador } from './iconos.jsx'
 import { useCapas } from './useCapas.js'
@@ -11,8 +13,9 @@ const estiloAmbiente = ({ properties }) => {
   return { color, weight: 2, fillColor: color, fillOpacity: 0.35 }
 }
 
-function Marcadores({ fc, tipos, claveTipo, etiqueta }) {
+function Marcadores({ fc, tipos, claveTipo, etiqueta, alElegir }) {
   const { ocultos, resaltado } = useMapa()
+  const { id } = useParams()
   return fc.features
     .filter((f) => tipos[claveTipo(f)] && !ocultos.has(claveTipo(f)))
     .map((f) => {
@@ -21,7 +24,10 @@ function Marcadores({ fc, tipos, claveTipo, etiqueta }) {
         <Marker
           key={`${clave}-${f.id ?? etiqueta(f)}-${f.geometry.coordinates}`}
           position={posicion(f)}
-          icon={iconoMarcador(tipos[clave], { resaltado: resaltado === clave })}
+          icon={iconoMarcador(tipos[clave], {
+            resaltado: resaltado === clave || (!!alElegir && String(f.properties.idOrgano) === id),
+          })}
+          eventHandlers={alElegir && { click: () => alElegir(f.properties.idOrgano) }}
           title={etiqueta(f)}
         >
           <Tooltip direction="top" offset={[0, -16]}>
@@ -32,13 +38,29 @@ function Marcadores({ fc, tipos, claveTipo, etiqueta }) {
     })
 }
 
+// S2 (CU-07): al abrir /organo/:id la cámara vuela al órgano con la geometría ya cargada, sin otra petición.
+function CamaraOrgano({ organos }) {
+  const { id } = useParams()
+  const map = useMap()
+  useEffect(() => {
+    const f = organos?.features.find((x) => String(x.properties.idOrgano) === id)
+    if (!f) return
+    const reducido = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    if (reducido) map.setView(posicion(f), 19)
+    else map.flyTo(posicion(f), 19)
+  }, [id, organos, map])
+  return null
+}
+
 // `key` por dataUpdatedAt: al refrescar datos, GeoJSON se vuelve a dibujar (no es reactivo a `data`).
 export default function CapasMapa() {
   const { data, dataUpdatedAt } = useCapas()
   const { ocultos } = useMapa()
+  const navigate = useNavigate()
   if (!data) return null
   return (
     <>
+      <CamaraOrgano organos={data.organos} />
       {!ocultos.has('ambientes') && (
         <GeoJSON key={`a${dataUpdatedAt}`} data={data.ambientes} style={estiloAmbiente} />
       )}
@@ -54,6 +76,7 @@ export default function CapasMapa() {
         tipos={TIPOS_ORGANO}
         claveTipo={(f) => f.properties.tipoOrgano}
         etiqueta={(f) => f.properties.nombre}
+        alElegir={(idOrgano) => navigate(`/organo/${idOrgano}`)}
       />
       <Marcadores
         fc={data.puntos}

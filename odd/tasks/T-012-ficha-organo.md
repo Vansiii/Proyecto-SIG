@@ -4,7 +4,7 @@
 - **Clase:** Pequeña · **Riesgo:** 🟠 medio (parser de horarios con formatos reales variados)
 - **Rama:** `feat/T-012-ficha-organo` · **Pronóstico:** ~450 líneas
 - **Skills:** `api-endpoint`, `react-feature`, `ui-design-system`, `ux-patterns`
-- **Estado:** ⬜ Pendiente
+- **Estado:** ✅ Hecha
 
 ## Specs
 - **S1** — "El actor toca o hace clic sobre un órgano especial en el mapa. El sistema identifica el elemento seleccionado. El sistema solicita a la API los atributos del órgano." (pasos 1–3)
@@ -17,11 +17,12 @@
 - **S6** — Estados: skeleton con la forma de la ficha y error con Reintentar.
 
 ## Tasks
-- [ ] **1.1** (S1) Endpoint ficha (consulta con `SUM(superficie_m2)`) + tests 200/404 · evidencia: — · commit: —
-- [ ] **1.2** (S5) `shared/lib/horario.js` + tests con los formatos reales · evidencia: — · commit: —
-- [ ] **1.3** (S2, S6) `FichaOrgano` + skeleton + error · evidencia: — · commit: —
-- [ ] **1.4** (S3, S4) Acciones rápidas · evidencia: — · commit: —
-- [ ] **1.5** (S1) Ruta `/organo/:id` sincronizada con la selección y el botón atrás · evidencia: — · commit: —
+- [x] **1.1** (S1) Endpoint ficha (consulta con `SUM(superficie_m2)`) + tests 200/404 · evidencia: `GET /api/organos/:id` · evidencia: `organos.test.js` 200 y 404 (`99`, `abc`, `1e3`) · commit: —
+- [x] **1.2** (S5) `shared/lib/horario.js` + tests con los formatos reales · evidencia: `shared/lib/horario.js` · evidencia: `horario.test.js` 12 tests con los formatos reales; «Mañana 07:30-12:10; tarde 13:45-18:30» no tiene días → sin badge (no se adivina) · commit: —
+- [x] **1.3** (S2, S6) `FichaOrgano` + skeleton + error · evidencia: `FichaOrgano.jsx` · evidencia: tests 200/404/error+Reintentar/«(sin dato)» y navegador · commit: —
+- [x] **1.4** (S3, S4) Acciones rápidas · evidencia: Llamar (`tel:`), Compartir (Web Share o copia + toast); «Cómo llegar» y «¿Qué hay aquí?» deshabilitados con «Próximamente» (T-041, T-013) · evidencia: tests · commit: —
+- [x] **1.5** (S1) Ruta `/organo/:id` sincronizada con la selección y el botón atrás · evidencia: `/organo/:id` ↔ selección, clic en marcador, Volver · evidencia: navegador y test; hoja móvil sube a la mitad (sin verificar a 375 px) · commit: —
 
 ## Log
 - **L1** — Definida en planificación (2026-11-30).
+- **L2** — Implementación (2026-12-01). `userEvent.click` sobre «Volver» no dispara en jsdom por el `drag` de la hoja (motion); el test usa `fireEvent.click` y en navegador real funciona. Foto: `foto_url` es NULL en los datos; se muestra patrón con glifo.

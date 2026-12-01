@@ -1,6 +1,8 @@
 import { Command } from 'cmdk'
 import { Keyboard, Lock, Map, Moon, Presentation } from 'lucide-react'
 import { useNavigate } from 'react-router'
+import { useBuscar } from './useOrganos.js'
+import { TIPOS_ORGANO } from '@/shared/config/tiposOrgano.js'
 import { useTema } from '@/shared/hooks/useTema.js'
 
 const Item = ({ icono: Icono, children, ...props }) => (
@@ -12,10 +14,11 @@ const Item = ({ icono: Icono, children, ...props }) => (
   </Command.Item>
 )
 
-// S5: ⌘K / Ctrl+K. Las entradas de órganos se agregan en T-011.
+// S5: ⌘K / Ctrl+K. Acciones globales y los órganos (T-011).
 export default function PaletaComandos({ open, onOpenChange, onAtajos }) {
   const navigate = useNavigate()
   const { alternar } = useTema()
+  const { data: organos = [] } = useBuscar()
   const ejecutar = (fn) => () => {
     onOpenChange(false)
     fn()
@@ -36,6 +39,16 @@ export default function PaletaComandos({ open, onOpenChange, onAtajos }) {
         <Command.Empty className="text-text-muted p-4 text-center text-sm">
           Sin resultados
         </Command.Empty>
+        {organos.map((o) => (
+          <Item
+            key={o.idOrgano}
+            icono={TIPOS_ORGANO[o.tipoOrgano].Glifo}
+            value={o.nombre}
+            onSelect={ejecutar(() => navigate(`/organo/${o.idOrgano}`))}
+          >
+            {o.nombre}
+          </Item>
+        ))}
         <Item icono={Map} onSelect={ejecutar(() => navigate('/'))}>
           Ir al mapa
         </Item>

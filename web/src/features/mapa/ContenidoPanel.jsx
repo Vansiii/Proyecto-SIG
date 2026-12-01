@@ -1,4 +1,6 @@
+import { useNavigate, useParams } from 'react-router'
 import { Tabs } from '@/shared/components/ui/Tabs.jsx'
+import FichaOrgano from './FichaOrgano.jsx'
 import ListaOrganos from './ListaOrganos.jsx'
 import PanelCapas from './PanelCapas.jsx'
 
@@ -6,6 +8,9 @@ const Pronto = ({ children }) => <p className="text-text-muted p-2 text-sm">{chi
 
 // Compartido por SidePanel y HojaInferior.
 export default function ContenidoPanel() {
+  const { id } = useParams()
+  const navigate = useNavigate()
+  if (id) return <FichaOrgano id={id} onCerrar={() => navigate('/')} />
   return (
     <Tabs
       defaultValue="explorar"

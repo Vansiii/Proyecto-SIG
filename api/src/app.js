@@ -4,6 +4,7 @@ import helmet from 'helmet'
 import { asyncHandler } from './lib/async-handler.js'
 import { crearAdminRouter } from './modules/admin/admin.routes.js'
 import { crearAuthRouter } from './modules/auth/auth.routes.js'
+import { crearOrganosRouter } from './modules/organos/organos.routes.js'
 import { crearCapasRouter } from './modules/capas/capas.routes.js'
 import { manejarErrores, noEncontrado } from './middlewares/error.js'
 
@@ -28,6 +29,7 @@ export function crearApp({ pool, corsOrigin, jwtSecret, jwtExpiresIn = '8h', lim
   app.use('/api/auth', crearAuthRouter({ pool, jwtSecret, jwtExpiresIn, limiteLogin }))
 
   app.use('/api/admin', crearAdminRouter({ pool, jwtSecret }))
+  app.use('/api/organos', crearOrganosRouter({ pool }))
   app.use('/api/capas', crearCapasRouter({ pool }))
 
   app.use(noEncontrado)

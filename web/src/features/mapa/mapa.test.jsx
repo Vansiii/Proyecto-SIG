@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { act, render, screen, within } from '@testing-library/react'
+import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { createMemoryRouter, RouterProvider } from 'react-router'
 import MapaPage from '@/pages/MapaPage.jsx'
@@ -23,17 +23,55 @@ const CAPAS = {
   senderos: vacio,
   puntos: vacio,
 }
+const sinTildes = (t) => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
+const RESUMENES = CAPAS.organos.features.map(({ properties }) => ({
+  ...properties,
+  horario: null,
+}))
+const fichaDe = (r) => ({
+  ...r,
+  descripcion: `Función de ${r.nombre}`,
+  responsable: null,
+  horario: 'Lun-Vie 08:00-15:00',
+  telefono: '3365533',
+  superficieTotalM2: 0,
+})
+const json = (cuerpo, status = 200) => new Response(JSON.stringify(cuerpo), { status })
 const responder = (ok) =>
-  vi.fn(async () =>
-    ok ? new Response(JSON.stringify(CAPAS), { status: 200 }) : new Response('{}', { status: 500 }),
-  )
+  vi.fn(async (url) => {
+    if (!ok) return json({}, 500)
+    const u = new URL(url, 'http://x')
+    if (u.pathname === '/api/organos/buscar') {
+      const q = sinTildes(u.searchParams.get('q') ?? '')
+      const tipo = u.searchParams.get('tipo')
+      return json(
+        RESUMENES.filter(
+          (r) => sinTildes(r.nombre).includes(q) && (!tipo || r.tipoOrgano === tipo),
+        ),
+      )
+    }
+    const m = u.pathname.match(/^\/api\/organos\/(\d+)$/)
+    if (m) {
+      const r = RESUMENES.find((x) => x.idOrgano === Number(m[1]))
+      return r ? json(fichaDe(r)) : json({ error: { codigo: 'NO_ENCONTRADO' } }, 404)
+    }
+    return json(CAPAS)
+  })
 
-const montar = () =>
+const montar = (ruta = '/') =>
   render(
     <QueryClientProvider
       client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
     >
-      <RouterProvider router={createMemoryRouter([{ path: '/', element: <MapaPage /> }])} />
+      <RouterProvider
+        router={createMemoryRouter(
+          [
+            { path: '/', element: <MapaPage /> },
+            { path: '/organo/:id', element: <MapaPage /> },
+          ],
+          { initialEntries: [ruta] },
+        )}
+      />
     </QueryClientProvider>,
   )
 
@@ -99,6 +137,95 @@ describe('shell público', () => {
     expect(screen.getByRole('switch', { name: 'Extintores' })).not.toBeChecked()
     await userEvent.click(screen.getByRole('radio', { name: 'Satélite' }))
     expect(screen.getByRole('radio', { name: 'Satélite' })).toBeChecked()
+  })
+})
+
+describe('T-011 buscar', () => {
+  it('S1: «guarderia» encuentra «Guardería», con teclado selecciona y abre la ficha (S2)', async () => {
+    montar()
+    await userEvent.type(screen.getByRole('combobox', { name: 'Buscar órgano' }), 'guarderia')
+    // mientras llega la búsqueda se conservan las sugerencias previas (placeholderData)
+    await vi.waitFor(() => expect(screen.getAllByRole('option')).toHaveLength(1))
+    const opcion = screen.getByRole('option', { name: /Guardería Universitaria/ })
+    expect(screen.getByRole('status')).toHaveTextContent('1 resultados')
+    await userEvent.keyboard('{ArrowDown}')
+    expect(screen.getByRole('combobox')).toHaveAttribute('aria-activedescendant', opcion.id)
+    await userEvent.keyboard('{Enter}')
+    expect(await screen.findByRole('heading', { name: 'Guardería Universitaria' })).toBeVisible()
+  })
+
+  it('S4: sin resultados avisa y ofrece todos los órganos', async () => {
+    montar()
+    await userEvent.type(screen.getByRole('combobox'), 'zzz')
+    expect((await screen.findAllByText(/No se encontraron resultados/)).length).toBeGreaterThan(0)
+    expect(await screen.findAllByRole('option')).toHaveLength(2)
+  })
+
+  it('S5: el chip de tipo filtra sin escribir', async () => {
+    montar()
+    await userEvent.click(screen.getByRole('combobox'))
+    await userEvent.click(
+      within(screen.getByRole('group', { name: 'Filtrar la búsqueda por tipo' })).getByRole(
+        'button',
+        {
+          name: 'Guardería Universitaria',
+        },
+      ),
+    )
+    await vi.waitFor(() => expect(screen.getAllByRole('option')).toHaveLength(1))
+    expect(screen.getByRole('option')).toHaveTextContent('Guardería Universitaria')
+  })
+
+  it('1.5: la paleta lista los órganos y abre su ficha', async () => {
+    montar()
+    await userEvent.keyboard('{Control>}k{/Control}')
+    await userEvent.click(
+      await screen.findByRole('option', { name: /Corte Electoral Universitaria/ }),
+    )
+    expect(
+      await screen.findByRole('heading', { name: 'Corte Electoral Universitaria' }),
+    ).toBeVisible()
+  })
+})
+
+describe('T-012 ficha', () => {
+  it('S1/S2: /organo/:id muestra la ficha con «(sin dato)» y acciones', async () => {
+    montar('/organo/1')
+    expect(
+      await screen.findByRole('heading', { name: 'Corte Electoral Universitaria' }),
+    ).toBeVisible()
+    expect(screen.getByText('Función de Corte Electoral Universitaria')).toBeInTheDocument()
+    expect(screen.getAllByText('(sin dato)').length).toBeGreaterThan(0)
+    expect(screen.getByRole('link', { name: /Llamar/ })).toHaveAttribute('href', 'tel:3365533')
+    expect(screen.getByRole('button', { name: 'Cómo llegar' })).toBeDisabled()
+  })
+
+  it('S4: Compartir copia el enlace si no hay Web Share API', async () => {
+    const writeText = vi.fn(async () => {})
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true })
+    montar('/organo/1')
+    await userEvent.click(await screen.findByRole('button', { name: 'Compartir' }))
+    expect(writeText).toHaveBeenCalledWith(window.location.href)
+  })
+
+  it('404: órgano inexistente', async () => {
+    montar('/organo/99')
+    expect(await screen.findByText('Ese órgano no existe')).toBeInTheDocument()
+  })
+
+  it('S6: error del servidor con Reintentar', async () => {
+    vi.stubGlobal('fetch', responder(false))
+    montar('/organo/1')
+    expect(await screen.findByText(/No pudimos cargar la ficha/)).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Reintentar' })).toBeInTheDocument()
+  })
+
+  it('Volver regresa a la lista', async () => {
+    montar('/organo/1')
+    const volver = await screen.findByRole('button', { name: 'Volver' })
+    fireEvent.click(volver) // userEvent: el drag de la hoja (motion) intercepta el puntero en jsdom
+    expect(await screen.findByRole('tab', { name: 'Explorar' })).toBeInTheDocument()
+    expect(screen.queryByRole('article')).not.toBeInTheDocument()
   })
 })
 
