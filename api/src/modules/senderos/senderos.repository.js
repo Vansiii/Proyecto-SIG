@@ -67,8 +67,9 @@ export async function rehacerRed(db, id) {
 }
 
 // S7: salud de la red. Los nodos salen de los extremos de cada tramo (source/target).
+// Incluye el límite del campus para que el editor lo dibuje (A3).
 export async function saludRed(db) {
-  const [r, a, n] = await Promise.all([
+  const [r, a, n, l] = await Promise.all([
     db.query(`SELECT COALESCE(sum(longitud_m), 0)::float / 1000 AS "totalKm",
                 (SELECT count(DISTINCT componente)::int FROM fn_componentes_red()) AS componentes
               FROM sendero`),
@@ -83,8 +84,14 @@ export async function saludRed(db) {
                 SELECT s.target, NOT c.principal, ST_AsGeoJSON(ST_EndPoint(s.geom))::json
                 FROM sendero s JOIN c USING (id_sendero)) t
               ORDER BY nodo`),
+    db.query('SELECT nombre, ST_AsGeoJSON(geom)::json AS geom FROM limite_campus ORDER BY id'),
   ])
-  return { ...r.rows[0], aislados: a.rows, nodos: featureCollection(n.rows) }
+  return {
+    ...r.rows[0],
+    aislados: a.rows,
+    nodos: featureCollection(n.rows),
+    limite: featureCollection(l.rows),
+  }
 }
 
 // CU-11 pasos 4 y A2: extintores y centros médicos generales del campus (sin órgano).
