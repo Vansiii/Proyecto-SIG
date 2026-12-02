@@ -4,7 +4,7 @@
 - **Clase:** Grande · **Riesgo:** 🔴 alto (subida de archivos no confiables, ejecución de procesos externos, migración)
 - **Rama:** `feat/T-070-analizar-arcmap` · **Pronóstico:** ~650 líneas
 - **Skills:** `arcmap-interop`, `api-endpoint`, `postgis-sql`
-- **Estado:** ⬜ Pendiente
+- **Estado:** 🟡 En curso
 
 ## CU-12 · Importar capas desde ArcMap (especificación propia, a agregar al PUDS en T-064)
 **Actor:** Administrador SIG. **Precondición:** sesión iniciada (CU-01).
@@ -17,7 +17,7 @@
 **Alternativos:** A1 formato no admitido (`.mxd`, `.lyr`, `.mdb`) → explica qué pedir. A2 capa sin sistema de referencia → pide el SRID (sugiere 32720). A3 tildes rotas en la vista previa → permite cambiar la codificación y reanalizar. A4 archivo dañado o demasiado grande → mensaje y no se guarda nada.
 
 ## Specs
-- **S1** — Migración `db/migrations/002_capas_externas.sql` con `capa_externa` y `entidad_externa` (skill `arcmap-interop`, D15).
+- **S1** — Migración `db/migrations/004_capas_externas.sql` (002 y 003 ya existen) con `capa_externa` y `entidad_externa` (skill `arcmap-interop`, D15).
 - **S2** — Pasos 2–3: 🔒 `POST /api/interop/analizar` (multipart) → `{idCarga, formato, capas:[{nombre, tipoGeometria, total, srid, campos, extension, muestra}], omitidas:[{nombre, motivo}]}`.
   - Aceptación: admite los formatos de la tabla de la skill; extrae `.zip`, `.7z`, `.mpk` y `.lpk` con 7z; detecta `.gdb`, `.shp`, `.kml` y `.geojson` en el interior; `ogrinfo -json` con lista blanca de nombres de capa; `muestra` = 5 filas de atributos.
 - **S3** — A1: `415 {codigo:"FORMATO_NO_ADMITIDO", mensaje}` con la instrucción concreta ("Pide al grupo: File → Share As → Map Package (.mpk)").
@@ -27,11 +27,18 @@
 - **S6** — **Prueba con datos reales:** `Proyecto SIG/UAGRM.gdb` comprimida → capas `Modulo` (38 polígonos), `OrganoEspecial` (6 puntos), `Infraestructura` (1) y la tabla `Facultad` en `omitidas` ("sin geometría"); `srid: 32720`; las tildes de la vista previa se ven bien.
 
 ## Tasks
-- [ ] **1.1** (S1) Migración + verificación en limpio · evidencia: — · commit: —
-- [ ] **1.2** (S5) `interop/archivos.js`: subida, listado seguro, extracción, limpieza + tests de seguridad · evidencia: — · commit: —
-- [ ] **1.3** (S2, S4) `interop/gdal.js`: `analizar(ruta, encoding)` con ogrinfo → modelo normalizado + tests · evidencia: — · commit: —
-- [ ] **1.4** (S2, S3) Endpoint `analizar` + test 415 por formato · evidencia: — · commit: —
-- [ ] **1.5** (S6) Fixture `api/test/fixtures/UAGRM.gdb.zip` y test de integración · evidencia: — · commit: —
+- [x] **1.1** (S1) Migración + verificación en limpio · evidencia: `bd.py probar` 10/10 con `db/tests/capas_externas.sql`; 4 mutaciones SQL fallan (`.harness/evidencias/T-070/mutaciones.txt`) · commit: 74cd23e
+- [x] **1.2** (S5) `interop/archivos.js`: subida, listado seguro, extracción, limpieza + tests de seguridad · evidencia: `archivos.test.js` + `interop.test.js` (zip slip 400, .exe 415, 413, tiempo agotado 422, limpieza a la hora); 11 mutaciones fallan; peticiones reales en `.harness/evidencias/T-070/api-peticiones.txt` · commit: 3b55706
+- [x] **1.3** (S2, S4) `interop/gdal.js`: `leerDataset(ruta, {encoding})` con ogrinfo → modelo normalizado + tests · evidencia: `gdal.test.js` (omitidas, srid EPSG/CRS84/null, CP1252 sin .cpg, sin shell, 422 por tiempo) · commit: 3428336
+- [x] **1.4** (S2, S3) Endpoint `analizar` + test 415 por formato · evidencia: 415 con la instrucción para .mxd/.lyr/.mdb/.shp suelto; 13 peticiones reales contra `entorno.py` (`.harness/evidencias/T-070/api-peticiones.txt`) · commit: 8943283
+- [x] **1.5** (S6) Fixture `api/test/fixtures/UAGRM.gdb.zip` y test de integración · evidencia: Modulo 38 MultiPolygon, OrganoEspecial 6 Point, Infraestructura 1, Facultad omitida, srid 32720, «Pabellón» bien; real: extensión 4326 de PostGIS [-63.199, -17.777, -63.193, -17.773] · commit: 8943283
+- [ ] **1.6** Pasada de escritorio (ArcMap 10.8 y QGIS contra lo que dijo la API) · evidencia: `.harness/evidencias/T-070/escritorio/guion.md` listo → 3e
+- [ ] Verificación final (`--cambiados --todo`, `--dependencias`) → lote
 
 ## Log
 - **L1** — Definida en planificación (2026-11-30). Pedido del equipo: "queremos que nuestro proyecto sea compatible con ArcMap, es decir, si nuestros compañeros de otros grupos nos pasaran sus archivos nosotros podríamos cargarlos".
+- **L2** (2026-12-02, /partes) — Rama apilada sobre `feat/T-013-que-hay-aqui` (lote sin subir), no sobre `develop`: las migraciones 002/003 del lote ya existen, así que la de esta tarea es **004** (S1 decía 002).
+- **L3** — Sin 7-Zip en las PC del equipo: el usuario eligió `7zip-bin` (D28). En el contenedor, `USE_SYSTEM_7ZA=true` usa el p7zip de apt; la imagen no se construyó en esta sesión → lote/T-061.
+- **L4** — Decisiones de contrato en D29: `carga.json` como lista blanca para T-071, A3 = volver a subir con `encoding`, extensión en 4326 desde PostGIS, códigos `ARCHIVO_INSEGURO` (400), `ARCHIVO_GRANDE` (413), `TIEMPO_AGOTADO`/`ARCHIVO_DANADO`/`SIN_CAPAS` (422). Cualquier falla del análisis borra la carga (A4).
+- **L5** — Seguridad: nombre del usuario nunca forma la ruta (`original.<ext>`), `7za l -slt` antes de extraer (rechaza `..`, rutas absolutas, enlaces simbólicos, > 10 000 archivos o > 500 MB declarados), `-pX` para que un comprimido con contraseña falle en vez de esperar teclado, `execFile` sin shell con tope de tiempo y de salida. Límite conocido: los tamaños son los declarados en el índice (lo acota el tope de tiempo).
+- **L6** — `harness.json › escritorio.patron` apuntaba a `api/src/modules/arcmap/` (no existe); corregido a `interop/` para que la 3e se exija.
