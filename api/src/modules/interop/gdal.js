@@ -1,5 +1,6 @@
 import { execFile } from 'node:child_process'
 import { existsSync } from 'node:fs'
+import { readFile, rm } from 'node:fs/promises'
 import path from 'node:path'
 import { HttpError } from '../../lib/http-errors.js'
 
@@ -30,9 +31,9 @@ export function ejecutar(bin, args, { timeout = 120_000 } = {}) {
 // GDAL_BIN_DIR vacío = buscar en el PATH (contenedor); en Windows apunta al bin de QGIS.
 export const binGdal = (dir, nombre) => (dir ? path.join(dir, nombre) : nombre)
 
-// ogrinfo -json de un dataset: capas, campos, SRS, conteo, extensión y 5 filas de atributos.
-export function argumentosOgrinfo(ruta, encoding) {
-  const args = ['-json', '-ro', '-al', '-features', '-limit', '5', '-geom=NO']
+// Opciones de apertura comunes a ogrinfo y ogr2ogr: codificación del shapefile (A3) y columnas del CSV.
+export function opcionesAbrir(ruta, encoding) {
+  const args = []
   if (/\.shp$/i.test(ruta)) {
     // Si el shapefile trae .cpg se respeta, salvo que el admin elija otra codificación (A3).
     // Sin .cpg, CP1252: ArcMap en Windows en español.
@@ -42,7 +43,35 @@ export function argumentosOgrinfo(ruta, encoding) {
   }
   if (/\.csv$/i.test(ruta))
     args.push('-oo', 'X_POSSIBLE_NAMES=lon,lng,longitud,x', '-oo', 'Y_POSSIBLE_NAMES=lat,latitud,y')
-  return [...args, ruta]
+  return args
+}
+
+// ogrinfo -json de un dataset: capas, campos, SRS, conteo, extensión y 5 filas de atributos.
+export const argumentosOgrinfo = (ruta, encoding) => [
+  '-json', '-ro', '-al', '-features', '-limit', '5', '-geom=NO', ...opcionesAbrir(ruta, encoding), ruta,
+]
+
+// T-071 S3: una capa → GeoJSON 4326 (curvas a segmentos, sin Z/M, dominios de ArcMap a texto).
+// `capa` sale de carga.json (lista blanca de ogrinfo); `sridSiFalta` solo cuando el origen no trae SRS (A2).
+export function argumentosOgr2ogr(salida, ruta, capa, { encoding, sridSiFalta } = {}) {
+  if (capa.startsWith('-')) throw new HttpError(422, 'CAPA_INVALIDA', 'El nombre de la capa no es válido')
+  return [
+    '-f', 'GeoJSON', salida, ruta, capa,
+    '-t_srs', 'EPSG:4326', '-lco', 'RFC7946=YES',
+    '-nlt', 'CONVERT_TO_LINEAR', '-dim', 'XY', '-resolveDomains',
+    ...(sridSiFalta ? ['-s_srs', `EPSG:${sridSiFalta}`] : []),
+    ...opcionesAbrir(ruta, encoding),
+  ]
+}
+
+// ponytail: lee el GeoJSON entero en memoria; el tope de 100 MB de la subida lo acota.
+export async function convertir(ruta, capa, { salida, encoding, sridSiFalta, gdalDir, timeout } = {}) {
+  try {
+    await ejecutar(binGdal(gdalDir, 'ogr2ogr'), argumentosOgr2ogr(salida, ruta, capa, { encoding, sridSiFalta }), { timeout })
+    return JSON.parse(await readFile(salida, 'utf8')).features ?? []
+  } finally {
+    await rm(salida, { force: true })
+  }
 }
 
 export const leerDataset = async (ruta, { encoding, gdalDir, timeout } = {}) =>

@@ -194,6 +194,9 @@ describe('POST /api/interop/analizar con UAGRM.gdb real (T-070 S2, S6)', () => {
     const carga = JSON.parse(await readFile(path.join(raiz, res.body.idCarga, 'carga.json'), 'utf8'))
     expect(carga).toMatchObject({ archivo: 'UAGRM.gdb.zip', formato: 'filegdb' })
     expect(carga.capas).toContainEqual({
+      srid: 32720,
+      tipoGeometria: 'MultiPolygon',
+      campos: res.body.capas.find((c) => c.nombre === 'Modulo').campos,
       nombre: 'Modulo',
       dataset: path.join('x', 'UAGRM.gdb'),
       capaOrigen: 'Modulo',
