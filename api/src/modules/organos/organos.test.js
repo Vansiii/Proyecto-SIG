@@ -57,7 +57,9 @@ describe('GET /api/organos/:id', () => {
 
 describe('GET /api/organos/cercano (CU-08 A1)', () => {
   it('200 con la ficha y la distancia redondeada; pasa radio 150 m y ±30° a la BD', async () => {
-    const res = await app().get('/api/organos/cercano').query({ lat: '-17.77', lng: '-63.19', rumbo: '0' })
+    const res = await app()
+      .get('/api/organos/cercano')
+      .query({ lat: '-17.77', lng: '-63.19', rumbo: '0' })
     expect(res.status).toBe(200)
     expect(res.body).toEqual({ ...FICHA, distanciaM: 42 })
     expect(llamadas[0].params).toEqual([-63.19, -17.77, 0, 150, 30])
@@ -70,7 +72,9 @@ describe('GET /api/organos/cercano (CU-08 A1)', () => {
   })
 
   it('404 SIN_ORGANO_CERCANO si no hay nada en esa dirección', async () => {
-    const res = await app().get('/api/organos/cercano').query({ lat: '-17.77', lng: '-63.0', rumbo: '90' })
+    const res = await app()
+      .get('/api/organos/cercano')
+      .query({ lat: '-17.77', lng: '-63.0', rumbo: '90' })
     expect(res.status).toBe(404)
     expect(res.body.error.codigo).toBe('SIN_ORGANO_CERCANO')
   })
