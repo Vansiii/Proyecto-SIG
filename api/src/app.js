@@ -9,6 +9,7 @@ import { crearOrganosRouter } from './modules/organos/organos.routes.js'
 import { crearCapasRouter } from './modules/capas/capas.routes.js'
 import { crearPuntosRouter, crearSenderosRouter } from './modules/senderos/senderos.routes.js'
 import { crearReportesRouter } from './modules/reportes/reportes.routes.js'
+import { crearInteropRouter } from './modules/interop/interop.routes.js'
 import { manejarErrores, noEncontrado } from './middlewares/error.js'
 
 export function crearApp({
@@ -18,6 +19,7 @@ export function crearApp({
   jwtExpiresIn = '8h',
   limiteLogin,
   uploadsDir = 'uploads',
+  interop,
 }) {
   const app = express()
   app.use(helmet())
@@ -47,6 +49,7 @@ export function crearApp({
   app.use('/api/senderos', crearSenderosRouter({ pool, jwtSecret }))
   app.use('/api/puntos', crearPuntosRouter({ pool, jwtSecret }))
   app.use('/api/reportes', crearReportesRouter({ pool, jwtSecret }))
+  app.use('/api/interop', crearInteropRouter({ pool, jwtSecret, interop }))
 
   app.use(noEncontrado)
   app.use(manejarErrores)
