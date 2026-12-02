@@ -72,11 +72,14 @@ describe('T-010 etiquetas (S5, §9.2) y M2', () => {
 
   it('resaltar cambia la clase sin reemplazar el marcador (la caída no se repite)', () => {
     const { container, otraVez } = montar({ zoom: 15 })
-    const antes = container.querySelector('.marcador')
+    // El span (el que cae, M2) y no el div: divIcon.createIcon reutiliza el div pero reescribe su innerHTML.
+    const antes = [...container.querySelectorAll('.marcador > span')]
     otraVez('guarderia')
     const resaltados = container.querySelectorAll('.marcador-resaltado')
     expect(resaltados).toHaveLength(1)
-    expect(container.querySelector('.marcador')).toBe(antes)
+    // Identidad: toEqual compara nodos DOM por estructura y daría igual con un span nuevo.
+    const despues = [...container.querySelectorAll('.marcador > span')]
+    expect(despues.map((s, i) => s === antes[i])).toEqual([true, true])
   })
 
   it('M3: al pasar el cursor el ambiente sube relleno y borde, y vuelve al salir', () => {
