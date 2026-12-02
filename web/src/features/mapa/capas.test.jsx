@@ -41,7 +41,7 @@ function montar({ zoom, resaltado = null }) {
     </QueryClientProvider>
   )
   const vista = render(arbol(resaltado))
-  return { ...vista, mapaRef, otraVez: (r) => vista.rerender(arbol(r)) }
+  return { ...vista, cliente, mapaRef, otraVez: (r) => vista.rerender(arbol(r)) }
 }
 
 const etiquetas = (c) => [...c.querySelectorAll('.etiqueta-mapa')].map((e) => e.textContent)
@@ -80,6 +80,25 @@ describe('T-010 etiquetas (S5, §9.2) y M2', () => {
     // Identidad: toEqual compara nodos DOM por estructura y daría igual con un span nuevo.
     const despues = [...container.querySelectorAll('.marcador > span')]
     expect(despues.map((s, i) => s === antes[i])).toEqual([true, true])
+  })
+
+  it('el resaltado sigue tras un refetch que cambia el turno del marcador (setIcon reescribe className)', async () => {
+    const { container, cliente } = montar({ zoom: 15, resaltado: 'guarderia' })
+    const nuevo = {
+      ...CAPAS.organos.features[0],
+      geometry: { type: 'Point', coordinates: [-63.2, -17.76] },
+      properties: { idOrgano: 9, nombre: 'Canal 11', tipoOrgano: 'canal_tv' },
+    }
+    act(() =>
+      cliente.setQueryData(['capas'], {
+        ...CAPAS,
+        organos: { ...CAPAS.organos, features: [nuevo, ...CAPAS.organos.features] },
+      }),
+    )
+    // React Query notifica en el siguiente tick.
+    await vi.waitFor(() => expect(container.querySelectorAll('.marcador')).toHaveLength(3))
+    const resaltados = [...container.querySelectorAll('.marcador-resaltado > span')]
+    expect(resaltados.map((s) => s.style.getPropertyValue('--i'))).toEqual(['2'])
   })
 
   it('M3: al pasar el cursor el ambiente sube relleno y borde, y vuelve al salir', () => {

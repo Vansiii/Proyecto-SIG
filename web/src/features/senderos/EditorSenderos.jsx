@@ -368,7 +368,12 @@ function Editor({ senderos, salud, puntos }) {
           : { nombre: f?.properties.nombre ?? '', tipo: f?.properties.tipo ?? 'extintor' },
     })
   }
-  const capasRef = useRed(mapa, { senderos, salud, puntos }, elegir)
+  // Mientras hay algo elegido, la red del mapa no se rehace: un refetch (foco de ventana) quitaría la
+  // capa que se está editando. Al soltar o guardar toma los datos nuevos.
+  const [red, setRed] = useState({ senderos, salud, puntos })
+  if (!sel && (red.senderos !== senderos || red.salud !== salud || red.puntos !== puntos))
+    setRed({ senderos, salud, puntos })
+  const capasRef = useRed(mapa, red, elegir)
 
   const terminar = () => {
     setSel(null)

@@ -48,10 +48,14 @@ const PUNTOS = fc([
 ])
 
 let llamadas
+let senderosRespuesta
 let escritura
+let cliente
 const montar = () =>
   render(
-    <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+    <QueryClientProvider
+      client={(cliente = new QueryClient({ defaultOptions: { queries: { retry: false } } }))}
+    >
       <AuthProvider>
         <RouterProvider router={createMemoryRouter(rutas, { initialEntries: ['/admin/senderos'] })} />
       </AuthProvider>
@@ -63,13 +67,14 @@ beforeEach(() => {
   sessionStorage.setItem('sig_token', 't')
   sessionStorage.setItem('sig_usuario', JSON.stringify({ id: 1, nombre: 'Ana', rol: 'administrador' }))
   llamadas = []
+  senderosRespuesta = SENDEROS
   escritura = () => json({})
   vi.stubGlobal(
     'fetch',
     vi.fn(async (url, { method = 'GET', body } = {}) => {
       llamadas.push({ method, url, body: body && JSON.parse(body) })
       if (method !== 'GET') return escritura(method, url)
-      if (url === '/api/senderos') return json(SENDEROS)
+      if (url === '/api/senderos') return json(senderosRespuesta)
       if (url === '/api/senderos/salud') return json(SALUD)
       if (url === '/api/puntos') return json(PUNTOS)
       return json([])
@@ -117,6 +122,18 @@ describe('red de senderos y seguridad (CU-11)', () => {
     expect(body).toMatchObject({ nombre: 'Av. central', tipoVia: 'vehicular', geometry: linea(-63.193) })
     // Tras guardar se recarga la red (topología reconstruida en el servidor).
     await waitFor(() => expect(llamadas.filter((l) => l.url === '/api/senderos/salud')).toHaveLength(2))
+  })
+
+  it('un refetch mientras se edita no quita el sendero elegido del mapa', async () => {
+    const { container } = montar()
+    await elegir('Av. central · Peatonal')
+    const vertices = () => container.querySelectorAll('.leaflet-editing-icon').length
+    expect(vertices()).toBeGreaterThan(0)
+    // Otro admin cambió la red: datos distintos (con datos iguales React Query conserva las referencias).
+    senderosRespuesta = fc([SENDEROS.features[0], { ...SENDEROS.features[1], properties: { ...SENDEROS.features[1].properties, nombre: 'Rampa norte' } }])
+    await cliente.refetchQueries()
+    await waitFor(() => expect(llamadas.filter((l) => l.url === '/api/senderos')).toHaveLength(2))
+    expect(vertices()).toBeGreaterThan(0)
   })
 
   it('A3: fuera del campus se rechaza con el motivo y el formulario sigue abierto', async () => {

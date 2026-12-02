@@ -41,15 +41,17 @@ function useZoom() {
 
 function Marcador({ f, tipo, indice, etiqueta, resaltado, alElegir, fija }) {
   const ref = useRef(null)
+  const icono = iconoMarcador(tipo, { indice })
   // Por clase y no por ícono nuevo: cambiar el ícono reemplaza el elemento y repetiría la caída M2.
+  // Si el ícono cambia igual (otro `indice` tras un refetch), setIcon reescribe className: se vuelve a poner.
   useEffect(() => {
     ref.current?.getElement()?.classList.toggle('marcador-resaltado', resaltado)
-  }, [resaltado])
+  }, [resaltado, icono])
   return (
     <Marker
       ref={ref}
       position={posicion(f)}
-      icon={iconoMarcador(tipo, { indice })}
+      icon={icono}
       eventHandlers={alElegir && { click: () => alElegir(f.properties.idOrgano) }}
       title={etiqueta}
     >
