@@ -174,7 +174,8 @@ describe('«¿Qué hay aquí?» (CU-08 A1, T-013)', () => {
     expect(toast.info).toHaveBeenLastCalledWith(
       `No hay un órgano especial a menos de 150 m en esa dirección. ${TEXTOS.nada}`,
     )
-    expect(document.querySelector('.aqui-buscando')).toBeNull()
+    // El toast sale en el catch; el radar se apaga en el efecto del render siguiente.
+    await vi.waitFor(() => expect(document.querySelector('.aqui-buscando')).toBeNull())
     expect(document.querySelector('.aqui')).toBeNull()
   })
 })
