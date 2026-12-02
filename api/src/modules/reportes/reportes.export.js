@@ -96,8 +96,12 @@ export function pdf({ filas, totalM2 }, { usuario, fecha }) {
     const textos = celdas.map((c) => c ?? SIN_DATO)
     const alto =
       Math.max(...textos.map((t, i) => doc.heightOfString(t, { width: COLUMNAS[i][2] - 8 }))) + 14
-    if (y + alto > doc.page.height - doc.page.margins.bottom)
-      (doc.addPage(), (y = doc.page.margins.top))
+    if (y + alto > doc.page.height - doc.page.margins.bottom) {
+      doc.addPage()
+      y = doc.page.margins.top
+      encabezado() // cada página repite los títulos de columna
+      doc.font(fuenteFila).fontSize(8.5)
+    }
     if (fondo) doc.rect(izq, y, ancho - 2 * izq, alto).fill(fondo)
     let x = izq
     textos.forEach((t, i) => {
@@ -110,10 +114,12 @@ export function pdf({ filas, totalM2 }, { usuario, fecha }) {
     y += alto
   }
 
-  fila(
-    COLUMNAS.map(([t]) => t),
-    { fondo: AZUL, fuenteFila: 'negrita' },
-  )
+  const encabezado = () =>
+    fila(
+      COLUMNAS.map(([t]) => t),
+      { fondo: AZUL, fuenteFila: 'negrita' },
+    )
+  encabezado()
   filas.forEach((f, i) =>
     fila(
       COLUMNAS.map(([, , , v], j) => (j === SUP && v(f) != null ? m2(v(f)) : v(f))),
