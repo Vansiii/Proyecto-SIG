@@ -52,7 +52,7 @@ Orden: primero lo de **riesgo alto**, porque fija la arquitectura y los datos (P
 
 | ID | Tarea | CU | Clase | Riesgo | Depende de | Estado |
 |---|---|---|---|---|---|---|
-| [T-050](../../odd/tasks/T-050-tabla-infraestructura.md) | Tabla de infraestructura | 10 | P | 🟢 | T-033 | ⬜ |
+| [T-050](../../odd/tasks/T-050-tabla-infraestructura.md) | Tabla de infraestructura | 10 | P | 🟢 | T-033 | 🟡 |
 | [T-051](../../odd/tasks/T-051-exportar-tabla.md) | Exportar tabla a PDF y Excel | 10 | P | 🟠 | T-050 | ⬜ |
 | [T-072](../../odd/tasks/T-072-capas-externas-mapa.md) | Capas de otros grupos en el mapa público | 06/08 ext. | P | 🟠 | T-071, T-010 | ⬜ |
 | [T-073](../../odd/tasks/T-073-gestionar-capas-externas.md) | Gestionar capas externas | 12 | P | 🟢 | T-071 | ⬜ |
