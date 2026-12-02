@@ -7,8 +7,22 @@ import { crearApp } from '../../app.js'
 const SECRET = 's'.repeat(32)
 const REPORTE = {
   filas: [
-    { idOrgano: 1, nombre: 'Canal 11', tipo: 'canal_tv', bloque: '225', superficieM2: 650.5, clasificaciones: ['grande'] },
-    { idOrgano: 2, nombre: 'Guardería', tipo: 'guarderia', bloque: null, superficieM2: null, clasificaciones: null },
+    {
+      idOrgano: 1,
+      nombre: 'Canal 11',
+      tipo: 'canal_tv',
+      bloque: '225',
+      superficieM2: 650.5,
+      clasificaciones: ['grande'],
+    },
+    {
+      idOrgano: 2,
+      nombre: 'Guardería',
+      tipo: 'guarderia',
+      bloque: null,
+      superficieM2: null,
+      clasificaciones: null,
+    },
   ],
   totalM2: 650.5,
 }
@@ -28,7 +42,11 @@ const binario = (res, cb) => {
   res.on('data', (c) => partes.push(c)).on('end', () => cb(null, Buffer.concat(partes)))
 }
 const pedir = (app, q = '') =>
-  request(app).get(`/api/reportes/infraestructura${q}`).set('Authorization', `Bearer ${token}`).buffer(true).parse(binario)
+  request(app)
+    .get(`/api/reportes/infraestructura${q}`)
+    .set('Authorization', `Bearer ${token}`)
+    .buffer(true)
+    .parse(binario)
 const ARCHIVO = /^attachment; filename="tabla-infraestructura-\d{4}-\d{2}-\d{2}\.(pdf|xlsx)"$/
 
 describe('GET /api/reportes/infraestructura (CU-10 S1)', () => {
@@ -41,7 +59,9 @@ describe('GET /api/reportes/infraestructura (CU-10 S1)', () => {
 
   it('200 con {filas, totalM2} desde la vista, ordenado por tipo, en una consulta', async () => {
     const { app, consultas } = montar()
-    const res = await request(app).get('/api/reportes/infraestructura').set('Authorization', `Bearer ${token}`)
+    const res = await request(app)
+      .get('/api/reportes/infraestructura')
+      .set('Authorization', `Bearer ${token}`)
     expect(res.status).toBe(200)
     expect(res.body).toEqual(REPORTE)
     expect(consultas).toHaveLength(1)
@@ -51,7 +71,9 @@ describe('GET /api/reportes/infraestructura (CU-10 S1)', () => {
 
   it('422 con un formato desconocido, sin consultar la base', async () => {
     const { app, consultas } = montar()
-    const res = await request(app).get('/api/reportes/infraestructura?formato=csv').set('Authorization', `Bearer ${token}`)
+    const res = await request(app)
+      .get('/api/reportes/infraestructura?formato=csv')
+      .set('Authorization', `Bearer ${token}`)
     expect(res.status).toBe(422)
     expect(res.body.error.codigo).toBe('DATOS_INVALIDOS')
     expect(consultas).toHaveLength(0)
@@ -62,7 +84,9 @@ describe('exportar (CU-10 pasos 5–6, T-051)', () => {
   it('xlsx: MIME, adjunto y se vuelve a leer con exceljs (S3)', async () => {
     const res = await pedir(montar().app, '?formato=xlsx')
     expect(res.status).toBe(200)
-    expect(res.headers['content-type']).toMatch(/^application\/vnd\.openxmlformats-officedocument\.spreadsheetml\.sheet/)
+    expect(res.headers['content-type']).toMatch(
+      /^application\/vnd\.openxmlformats-officedocument\.spreadsheetml\.sheet/,
+    )
     expect(res.headers['content-disposition']).toMatch(ARCHIVO)
     expect(res.headers['content-disposition']).toMatch(/\.xlsx"$/)
 

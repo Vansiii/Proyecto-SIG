@@ -18,7 +18,8 @@ export const token = {
 }
 
 // `archivo` (File/Blob) se envía tal cual con su Content-Type (subida de fotos, sin multipart).
-export async function api(path, { method = 'GET', body, archivo, signal } = {}) {
+// `crudo` devuelve la Response tal cual (descargas); los errores se tratan igual.
+export async function api(path, { method = 'GET', body, archivo, signal, crudo } = {}) {
   const jwt = token.get()
   let res
   try {
@@ -36,7 +37,7 @@ export async function api(path, { method = 'GET', body, archivo, signal } = {}) 
     if (err.name === 'AbortError') throw err
     throw new ApiError({ codigo: 'RED', mensaje: 'Sin conexión con el servidor' })
   }
-  if (res.ok) return res.status === 204 ? null : res.json()
+  if (res.ok) return crudo ? res : res.status === 204 ? null : res.json()
 
   const { error } = await res.json().catch(() => ({}))
   // 401 con token enviado = sesión vencida; sin token es un login fallido y no debe expulsar a nadie.

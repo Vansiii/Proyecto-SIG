@@ -57,28 +57,47 @@ const fuente = (peso) =>
 const LOGO = fileURLToPath(new URL('../../../assets/logo.png', import.meta.url))
 
 export function pdf({ filas, totalM2 }, { usuario, fecha }) {
-  const doc = new PDFDocument({ size: 'A4', layout: 'landscape', margin: 36, info: { Title: TITULO } })
+  const doc = new PDFDocument({
+    size: 'A4',
+    layout: 'landscape',
+    margin: 36,
+    info: { Title: TITULO },
+  })
   doc.registerFont('normal', fuente(400)).registerFont('negrita', fuente(700))
   const ancho = doc.page.width
   const izq = doc.page.margins.left
-  const m2 = (n) => n.toLocaleString('es-BO', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+  const m2 = (n) =>
+    n.toLocaleString('es-BO', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
 
   // Cabecera azul con filete rojo (DESIGN_SYSTEM §cabecera), logo, título, fecha y usuario.
   doc.rect(0, 0, ancho, 70).fill(AZUL).rect(0, 70, ancho, 3).fill(ROJO)
-  doc.circle(izq + 21, 35, 21).fill('#FFFFFF').image(LOGO, izq + 7, 21, { height: 28 })
-  doc.fill('#FFFFFF').font('negrita').fontSize(16).text(TITULO, izq + 54, 20)
+  doc
+    .circle(izq + 21, 35, 21)
+    .fill('#FFFFFF')
+    .image(LOGO, izq + 7, 21, { height: 28 })
+  doc
+    .fill('#FFFFFF')
+    .font('negrita')
+    .fontSize(16)
+    .text(TITULO, izq + 54, 20)
   doc
     .font('normal')
     .fontSize(9)
-    .text(`Generado el ${fecha.toLocaleDateString('es-BO', { dateStyle: 'long', timeZone: 'America/La_Paz' })} por ${usuario}`, izq + 54, 42)
+    .text(
+      `Generado el ${fecha.toLocaleDateString('es-BO', { dateStyle: 'long', timeZone: 'America/La_Paz' })} por ${usuario}`,
+      izq + 54,
+      42,
+    )
 
   let y = 92
   // La fila crece con la celda más alta: nada se corta.
   const fila = (celdas, { fondo, fuenteFila = 'normal' } = {}) => {
     doc.font(fuenteFila).fontSize(8.5)
     const textos = celdas.map((c) => c ?? SIN_DATO)
-    const alto = Math.max(...textos.map((t, i) => doc.heightOfString(t, { width: COLUMNAS[i][2] - 8 }))) + 14
-    if (y + alto > doc.page.height - doc.page.margins.bottom) (doc.addPage(), (y = doc.page.margins.top))
+    const alto =
+      Math.max(...textos.map((t, i) => doc.heightOfString(t, { width: COLUMNAS[i][2] - 8 }))) + 14
+    if (y + alto > doc.page.height - doc.page.margins.bottom)
+      (doc.addPage(), (y = doc.page.margins.top))
     if (fondo) doc.rect(izq, y, ancho - 2 * izq, alto).fill(fondo)
     let x = izq
     textos.forEach((t, i) => {
@@ -91,7 +110,10 @@ export function pdf({ filas, totalM2 }, { usuario, fecha }) {
     y += alto
   }
 
-  fila(COLUMNAS.map(([t]) => t), { fondo: AZUL, fuenteFila: 'negrita' })
+  fila(
+    COLUMNAS.map(([t]) => t),
+    { fondo: AZUL, fuenteFila: 'negrita' },
+  )
   filas.forEach((f, i) =>
     fila(
       COLUMNAS.map(([, , , v], j) => (j === SUP && v(f) != null ? m2(v(f)) : v(f))),

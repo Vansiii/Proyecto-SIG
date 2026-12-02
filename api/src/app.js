@@ -21,7 +21,7 @@ export function crearApp({
 }) {
   const app = express()
   app.use(helmet())
-  app.use(cors({ origin: corsOrigin }))
+  app.use(cors({ origin: corsOrigin, exposedHeaders: ['Content-Disposition'] }))
   app.use(express.json({ limit: '1mb' }))
 
   app.get(
