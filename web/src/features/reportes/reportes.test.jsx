@@ -20,6 +20,7 @@ const fila = (idOrgano, nombre, tipo, extra = {}) => ({
 const REPORTE = {
   filas: [
     fila(3, 'Canal 11', 'canal_tv', { superficieM2: 650, clasificaciones: ['grande'] }),
+    fila(5, 'Contraloría', 'contraloria'),
     fila(1, 'Corte Electoral', 'corte_electoral', { superficieM2: 180, clasificaciones: ['mediano'] }),
     fila(2, 'Defensoría', 'defensoria_universitaria', {
       bloque: null,
@@ -64,7 +65,7 @@ describe('Tabla de infraestructura (CU-10)', () => {
     montar()
     expect(await screen.findByRole('table')).toBeInTheDocument()
     expect(fetch.mock.calls[0][0]).toBe('/api/reportes/infraestructura')
-    expect(nombres()).toEqual(['Canal 11', 'Corte Electoral', 'Defensoría', 'Guardería'])
+    expect(nombres()).toEqual(['Canal 11', 'Contraloría', 'Corte Electoral', 'Defensoría', 'Guardería'])
     expect(within(screen.getByRole('main')).getByText('Órganos')).toBeInTheDocument()
     expect(screen.getByText('Clase más común').previousSibling).toHaveTextContent('Mediano')
     const pie = screen.getByRole('rowheader', { name: 'Superficie total' }).closest('tr')
@@ -91,9 +92,9 @@ describe('Tabla de infraestructura (CU-10)', () => {
     const boton = await screen.findByRole('button', { name: 'Superficie (m²)' })
     await userEvent.click(boton)
     expect(boton.closest('th')).toHaveAttribute('aria-sort', 'ascending')
-    expect(nombres()).toEqual(['Corte Electoral', 'Defensoría', 'Canal 11', 'Guardería'])
+    expect(nombres()).toEqual(['Corte Electoral', 'Defensoría', 'Canal 11', 'Contraloría', 'Guardería'])
     await userEvent.click(boton)
-    expect(nombres()).toEqual(['Canal 11', 'Defensoría', 'Corte Electoral', 'Guardería'])
+    expect(nombres()).toEqual(['Canal 11', 'Defensoría', 'Corte Electoral', 'Contraloría', 'Guardería'])
 
     await userEvent.selectOptions(screen.getByLabelText('Clasificación'), 'mediano')
     expect(nombres()).toEqual(['Defensoría', 'Corte Electoral'])
@@ -101,7 +102,7 @@ describe('Tabla de infraestructura (CU-10)', () => {
     await userEvent.selectOptions(screen.getByLabelText('Tipo de órgano'), 'canal_tv')
     expect(screen.getByText('Ningún órgano coincide con los filtros.')).toBeInTheDocument()
     await userEvent.click(screen.getByRole('button', { name: 'Quitar filtros' }))
-    expect(nombres()).toHaveLength(4)
+    expect(nombres()).toHaveLength(5)
   })
 
   it('error de carga ofrece reintentar', async () => {
