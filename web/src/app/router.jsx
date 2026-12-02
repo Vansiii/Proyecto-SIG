@@ -51,6 +51,12 @@ export const rutas = [
             }),
           },
           {
+            path: 'senderos',
+            lazy: async () => ({
+              Component: (await import('@/features/senderos/EditorSenderos.jsx')).default,
+            }),
+          },
+          {
             path: '*',
             lazy: async () => ({
               Component: (await import('@/features/admin/ProximamentePage.jsx')).default,
