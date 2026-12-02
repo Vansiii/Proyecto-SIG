@@ -29,7 +29,7 @@ function MiniMapa({ extension, color = '#0369A1' }) {
       </div>
     )
   return (
-    <div aria-hidden className="h-36 overflow-hidden rounded-md">
+    <div aria-hidden className="isolate h-36 overflow-hidden rounded-md">
       <MapContainer
         bounds={limites(extension)}
         boundsOptions={{ padding: [16, 16], maxZoom: 18 }}
@@ -90,7 +90,11 @@ export default function TarjetaCapa({
   const [, Icono, etiquetaTipo] = tipoDe(capa.tipoGeometria)
   const idLista = useId()
   const idTitulo = useId()
-  const columnas = capa.campos.slice(0, 6).map((c) => c.nombre)
+  // Los campos de sistema de ArcMap (Shape_Length, OBJECTID…) no ayudan a reconocer la capa.
+  const columnas = capa.campos
+    .map((c) => c.nombre)
+    .filter((n) => !/^(shape_|objectid$|fid$|globalid$)/i.test(n))
+    .slice(0, 6)
   const aviso = lejosDeSantaCruz(capa.extension)
   return (
     <article
@@ -104,8 +108,8 @@ export default function TarjetaCapa({
         <span className="bg-azul-100 text-azul-800 grid size-10 shrink-0 place-items-center rounded-full">
           <Icono aria-hidden className="size-5" strokeWidth={1.75} />
         </span>
-        <div className="min-w-0 flex-1">
-          <h3 id={idTitulo} className="font-display truncate text-lg font-semibold">
+        <div className="min-w-0 flex-1 basis-40">
+          <h3 id={idTitulo} className="font-display text-lg font-semibold break-words">
             {capa.nombre}
           </h3>
           <p className="text-text-muted text-sm">
@@ -113,7 +117,7 @@ export default function TarjetaCapa({
             {capa.srid ? `EPSG:${capa.srid}` : 'sin sistema de referencia'}
           </p>
         </div>
-        <label className="flex min-h-11 items-center gap-2 text-sm font-medium">
+        <label className="flex min-h-11 basis-full items-center gap-2 text-sm font-medium sm:basis-auto">
           <input
             type="checkbox"
             className="accent-primary size-5"

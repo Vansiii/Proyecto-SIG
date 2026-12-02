@@ -41,7 +41,7 @@ function MapaImportadas({ capas }) {
   })
   const colecciones = consultas.map((q) => q.data)
   return (
-    <div className="border-border h-80 overflow-hidden rounded-lg border md:h-96">
+    <div className="border-border isolate h-80 overflow-hidden rounded-lg border md:h-96">
       <MapContainer center={CENTRO_CAMPUS} zoom={16} maxZoom={ZOOM_MAX} className="size-full">
         <TileLayer
           url={BASEMAPS.claro.url}
