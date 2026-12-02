@@ -1,7 +1,7 @@
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 import L from 'leaflet'
 import { Circle, Marker, useMap } from 'react-leaflet'
-import { useDeviceOrientation } from './dispositivo.js'
+import { girarHacia, useDeviceOrientation } from './dispositivo.js'
 import { useMapa } from './useMapa.js'
 
 const CELESTE = '#398ccb' // --color-celeste-500
@@ -36,11 +36,13 @@ export default function CapaQueHayAqui() {
   }, [rumbo, rumboRef])
 
   const buscando = aqui?.fase === 'buscando'
+  const giro = useRef(null)
   useEffect(() => {
     const el = map.getContainer()
     el.classList.toggle('aqui-buscando', buscando)
     el.classList.toggle('aqui-con-rumbo', rumbo !== null)
-    if (rumbo !== null) el.style.setProperty('--rumbo', `${rumbo}deg`)
+    giro.current = rumbo === null ? null : girarHacia(giro.current, rumbo)
+    if (rumbo !== null) el.style.setProperty('--rumbo', `${giro.current}deg`)
     return () => el.classList.remove('aqui-buscando', 'aqui-con-rumbo')
   }, [buscando, rumbo, map])
 

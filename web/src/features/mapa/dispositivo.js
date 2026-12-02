@@ -18,7 +18,12 @@ export function promedioCircular(angulos) {
   return ((Math.atan2(s, c) * 180) / Math.PI + 360) % 360
 }
 
-// iOS 13+ pide permiso y solo dentro del gesto: llamarla antes del primer `await` del clic.
+// Ángulo continuo para la transición CSS: suma la diferencia más corta. De 359° a 1° son +2° (361°), no
+// −358°: si no, el cono da la vuelta entera cada vez que el rumbo tiembla alrededor del norte.
+export const girarHacia = (anterior, nuevo) =>
+  anterior === null ? nuevo : anterior + ((((nuevo - anterior) % 360) + 540) % 360) - 180
+
+// iOS 13+ (y Chrome reciente) pide permiso y solo dentro del gesto: llamarla antes del primer `await` del clic.
 export async function pedirPermisoBrujula() {
   const DOE = window.DeviceOrientationEvent
   if (typeof DOE?.requestPermission === 'function') {

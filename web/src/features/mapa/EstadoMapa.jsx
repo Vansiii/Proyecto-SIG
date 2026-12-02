@@ -14,6 +14,7 @@ export default function EstadoMapa({ children }) {
   // El rumbo vivo va en un ref (cambia ~60 veces por segundo): lo escribe la capa y lo lee el botón.
   const [aqui, setAqui] = useState(null)
   const rumboRef = useRef(null)
+  const [sinPermiso, setSinPermiso] = useState(false) // CU-08 A2: el GPS fue denegado
   const valor = useMemo(
     () => ({
       ocultos,
@@ -34,8 +35,10 @@ export default function EstadoMapa({ children }) {
       aqui,
       setAqui,
       rumboRef,
+      sinPermiso,
+      setSinPermiso,
     }),
-    [ocultos, base, resaltado, filtro, recorrido, aqui],
+    [ocultos, base, resaltado, filtro, recorrido, aqui, sinPermiso],
   )
   return <MapaContext.Provider value={valor}>{children}</MapaContext.Provider>
 }

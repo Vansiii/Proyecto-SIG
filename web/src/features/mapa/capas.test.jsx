@@ -87,7 +87,14 @@ describe('T-010 etiquetas (S5, §9.2) y M2', () => {
           type: 'Feature',
           geometry: {
             type: 'Polygon',
-            coordinates: [[[-63.19, -17.77], [-63.189, -17.77], [-63.189, -17.771], [-63.19, -17.77]]],
+            coordinates: [
+              [
+                [-63.19, -17.77],
+                [-63.189, -17.77],
+                [-63.189, -17.771],
+                [-63.19, -17.77],
+              ],
+            ],
           },
           properties: { idAmbiente: 1, tipoOrgano: 'guarderia', tipoAmbiente: 'aula' },
         },

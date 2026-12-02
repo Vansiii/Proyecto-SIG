@@ -57,7 +57,8 @@ const gps = (ok = { latitude: -17.7786, longitude: -63.1909, accuracy: 12 }, cod
         codigoError ? mal({ code: codigoError }) : bien({ coords: ok }),
     },
   })
-const boton = () => screen.getByRole('button', { name: /¿Qué hay aquí\?/ })
+const boton = () =>
+  screen.getAllByRole('button', { name: /¿Qué hay aquí\?/ }).find((b) => !b.textContent)
 const llamadaCercano = () =>
   new URL(servidor.mock.calls.find(([u]) => u.includes('/cercano'))[0], 'http://x').searchParams
 
@@ -121,6 +122,22 @@ describe('«¿Qué hay aquí?» (CU-08 A1, T-013)', () => {
     expect(boton()).toHaveAccessibleName('¿Qué hay aquí? · sin permiso de ubicación')
     expect(servidor.mock.calls.some(([u]) => u.includes('/cercano'))).toBe(false)
     expect(document.querySelector('.aqui')).toBeNull()
+  })
+
+  it('la acción de la ficha (P-02) hace la misma búsqueda y queda «sin permiso» junto al control', async () => {
+    gps()
+    montar()
+    await userEvent.click(boton())
+    await screen.findByRole('heading', { name: FICHA.nombre }, { timeout: 3000 })
+    const enFicha = () =>
+      screen.getAllByRole('button', { name: /¿Qué hay aquí\?/ }).find((b) => b.textContent)
+    gps(undefined, 1)
+    await userEvent.click(enFicha())
+    expect(toast.error).toHaveBeenCalledWith(TEXTOS.sinPermiso)
+    expect(enFicha()).toHaveAttribute('title', '¿Qué hay aquí? · sin permiso de ubicación')
+    expect(
+      screen.getByRole('button', { name: '¿Qué hay aquí? · sin permiso de ubicación' }),
+    ).toBeInTheDocument()
   })
 
   it('GPS sin señal: aviso distinto y el botón no queda «sin permiso»', async () => {

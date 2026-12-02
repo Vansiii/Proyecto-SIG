@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef } from 'react'
 import { Crosshair, LocateOff } from 'lucide-react'
 import { useNavigate, useParams } from 'react-router'
 import { toast } from 'sonner'
+import Button from '@/shared/components/ui/Button.jsx'
 import IconButton from '@/shared/components/ui/IconButton.jsx'
 import { cx } from '@/shared/lib/cx.js'
 import { organoEnDireccion } from './api.js'
@@ -22,12 +23,11 @@ export const TEXTOS = {
 }
 
 // CU-08 A1: GPS + brújula → órgano en esa dirección → su ficha (T-012). A2: sin permiso → aviso y
-// el botón queda «sin permiso» (tooltip) hasta que el GPS vuelva a responder.
-export default function BotonQueHayAqui() {
+// los botones quedan «sin permiso» (tooltip) hasta que el GPS vuelva a responder.
+function useQueHayAqui() {
   const navigate = useNavigate()
   const { id } = useParams()
-  const { aqui, setAqui, rumboRef } = useMapa()
-  const [sinPermiso, setSinPermiso] = useState(false)
+  const { aqui, setAqui, rumboRef, sinPermiso, setSinPermiso } = useMapa()
   const ocupado = aqui !== null && aqui.fase !== 'hallado'
 
   // Al cerrar la ficha hallada (o abrir otra) se apagan el cono y mi ubicación. `vista`: la URL
@@ -69,11 +69,20 @@ export default function BotonQueHayAqui() {
     }
   }
 
+  return { buscar, ocupado, sinPermiso }
+}
+
+const ETIQUETA = '¿Qué hay aquí?'
+const SIN_PERMISO = `${ETIQUETA} · sin permiso de ubicación`
+
+// Control del mapa (columna derecha).
+export default function BotonQueHayAqui() {
+  const { buscar, ocupado, sinPermiso } = useQueHayAqui()
   return (
     <IconButton
       glass
       icon={sinPermiso ? LocateOff : Crosshair}
-      label={sinPermiso ? '¿Qué hay aquí? · sin permiso de ubicación' : '¿Qué hay aquí?'}
+      label={sinPermiso ? SIN_PERMISO : ETIQUETA}
       aria-busy={ocupado}
       onClick={buscar}
       className={cx(
@@ -81,5 +90,22 @@ export default function BotonQueHayAqui() {
         sinPermiso && 'text-text-muted',
       )}
     />
+  )
+}
+
+// Acción rápida de la ficha (P-02, punto 21): el mismo modo de apuntar.
+export function BotonQueHayAquiFicha() {
+  const { buscar, ocupado, sinPermiso } = useQueHayAqui()
+  return (
+    <Button
+      variant="glass"
+      icon={sinPermiso ? LocateOff : Crosshair}
+      loading={ocupado}
+      title={sinPermiso ? SIN_PERMISO : undefined}
+      onClick={buscar}
+      className="col-span-2 w-full"
+    >
+      {ETIQUETA}
+    </Button>
   )
 }

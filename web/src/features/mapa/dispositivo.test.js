@@ -1,5 +1,6 @@
 import { act, renderHook } from '@testing-library/react'
 import {
+  girarHacia,
   obtenerPosicion,
   pedirPermisoBrujula,
   promedioCircular,
@@ -33,6 +34,15 @@ describe('promedioCircular()', () => {
   })
   it('vacío → null', () => {
     expect(promedioCircular([])).toBeNull()
+  })
+})
+
+describe('girarHacia()', () => {
+  it('toma el camino corto y no se reinicia en 360°', () => {
+    expect(girarHacia(null, 359)).toBe(359)
+    expect(girarHacia(359, 1)).toBe(361)
+    expect(girarHacia(361, 359.5)).toBe(359.5)
+    expect(girarHacia(10, 200)).toBe(-160)
   })
 })
 
