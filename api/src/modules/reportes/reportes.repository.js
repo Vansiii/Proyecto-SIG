@@ -11,3 +11,6 @@ FROM (
 ) f`
 
 export const obtenerInfraestructura = async (pool) => (await pool.query(SQL)).rows[0]
+
+export const nombreUsuario = async (pool, id) =>
+  (await pool.query('SELECT nombre FROM usuario WHERE id_usuario = $1', [id])).rows[0]?.nombre
