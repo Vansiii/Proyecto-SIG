@@ -39,6 +39,14 @@ ES.polyline.tooltip = {
 }
 ES.polyline.error = '<strong>Error:</strong> el sendero no puede cruzarse'
 
+// §7.3: con movimiento reducido el mapa salta sin animar.
+const encuadrar = (mapa, capa) =>
+  mapa.fitBounds(L.featureGroup([capa]).getBounds(), {
+    maxZoom: 20,
+    padding: [40, 40],
+    animate: !window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+  })
+
 // Nodos de la red como L.LatLng, para el snapping.
 const latlngsNodos = (salud) =>
   salud.nodos.features.map((f) => L.latLng(f.geometry.coordinates[1], f.geometry.coordinates[0]))
@@ -60,9 +68,12 @@ function useRed(mapa, datos, alElegir) {
     for (const f of senderos.features) {
       const capa = L.geoJSON(f, { style: () => estiloVia(f.properties) }).getLayers()[0]
       capa.feature = f
+      // Nodo de texto, no string: Leaflet mete los strings como HTML y el nombre lo escribe un usuario.
       capa.bindTooltip(
-        `${f.properties.nombre || 'Sendero sin nombre'} · ${TIPOS_VIA[f.properties.tipoVia]?.etiqueta}` +
-          (f.properties.aislado ? ' · aislado' : ''),
+        document.createTextNode(
+          `${f.properties.nombre || 'Sendero sin nombre'} · ${TIPOS_VIA[f.properties.tipoVia]?.etiqueta}` +
+            (f.properties.aislado ? ' · aislado' : ''),
+        ),
         { sticky: true },
       )
       capa.on('click', () => elegirRef.current({ clase: 'sendero', f, capa }))
@@ -431,13 +442,14 @@ function Editor({ senderos, salud, puntos }) {
   const irA = (idSendero) => {
     const capa = capasRef.current.get(`sendero-${idSendero}`)
     if (!capa) return
-    mapa.fitBounds(capa.getBounds(), { maxZoom: 20, padding: [40, 40] })
+    encuadrar(mapa, capa)
     elegir({ clase: 'sendero', f: capa.feature, capa })
   }
 
-  // Esc cancela el elemento en curso.
+  // Esc cancela el elemento en curso; el Esc de un diálogo solo cierra el diálogo (el foco vuelve a «Eliminar»).
   useEffect(() => {
-    const tecla = (e) => e.key === 'Escape' && sel && !confirmar && (soltar(), setSel(null))
+    const tecla = (e) =>
+      e.key === 'Escape' && sel && !e.target.closest?.('[role=dialog]') && (soltar(), setSel(null))
     window.addEventListener('keydown', tecla)
     return () => window.removeEventListener('keydown', tecla)
   })
@@ -473,11 +485,16 @@ function Editor({ senderos, salud, puntos }) {
           Elegir un elemento existente
           <select
             className="bg-surface border-border min-h-11 rounded-md border px-3 text-base font-normal"
-            value=""
+            // Muestra lo elegido: así las flechas avanzan por la lista en vez de volver siempre al inicio.
+            value={
+              sel?.f
+                ? `${sel.clase}-${sel.f.properties[sel.clase === 'sendero' ? 'idSendero' : 'idPunto']}`
+                : ''
+            }
             onChange={(e) => {
               const capa = capasRef.current.get(e.target.value)
               if (!capa) return
-              mapa.fitBounds(L.featureGroup([capa]).getBounds(), { maxZoom: 20, padding: [40, 40] })
+              encuadrar(mapa, capa)
               elegir({ clase: e.target.value.split('-')[0], f: capa.feature, capa })
             }}
           >

@@ -137,9 +137,16 @@ describe('red de senderos y seguridad (CU-11)', () => {
     montar()
     await userEvent.click(await screen.findByRole('button', { name: 'Ir al tramo' }))
     await userEvent.click(screen.getByRole('button', { name: 'Eliminar' }))
-    const dialogo = await screen.findByRole('dialog', { name: '¿Eliminar este sendero?' })
+    await screen.findByRole('dialog', { name: '¿Eliminar este sendero?' })
     expect(llamadas.some((l) => l.method === 'DELETE')).toBe(false)
-    await userEvent.click(within(dialogo).getByRole('button', { name: 'Eliminar' }))
+    // Esc en el diálogo solo cierra el diálogo: el formulario sigue y el foco vuelve a «Eliminar».
+    await userEvent.keyboard('{Escape}')
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    expect(screen.getByRole('button', { name: 'Eliminar' })).toHaveFocus()
+    await userEvent.click(screen.getByRole('button', { name: 'Eliminar' }))
+    await userEvent.click(
+      within(await screen.findByRole('dialog')).getByRole('button', { name: 'Eliminar' }),
+    )
     await waitFor(() =>
       expect(llamadas).toContainEqual({ method: 'DELETE', url: '/api/senderos/8', body: undefined }),
     )
@@ -166,6 +173,30 @@ describe('red de senderos y seguridad (CU-11)', () => {
         },
       }),
     )
+  })
+
+  it('teclado: el selector muestra lo elegido para seguir con las flechas', async () => {
+    montar()
+    await elegir('Av. central · Peatonal')
+    expect(screen.getByLabelText('Elegir un elemento existente')).toHaveValue('sendero-1')
+    await userEvent.keyboard('{Escape}')
+    expect(screen.getByLabelText('Elegir un elemento existente')).toHaveValue('')
+  })
+
+  it('seguridad: el nombre del sendero en el tooltip es texto, no HTML', async () => {
+    SENDEROS.features[0].properties.nombre = '<img src=x onerror="window.__xss=1">'
+    montar()
+    await screen.findByRole('button', { name: 'Dibujar sendero' })
+    const capa = document.querySelector('.leaflet-overlay-pane path.leaflet-interactive')
+    capa.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }))
+    const tooltip = await waitFor(() => {
+      const t = document.querySelector('.leaflet-tooltip')
+      expect(t).not.toBeNull()
+      return t
+    })
+    expect(tooltip.querySelector('img')).toBeNull()
+    expect(tooltip).toHaveTextContent('<img src=x')
+    SENDEROS.features[0].properties.nombre = 'Av. central'
   })
 
   it('error de carga con Reintentar', async () => {
