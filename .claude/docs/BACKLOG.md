@@ -30,7 +30,7 @@ Orden: primero lo de **riesgo alto**, porque fija la arquitectura y los datos (P
 |---|---|---|---|---|---|---|
 | [T-011](../../odd/tasks/T-011-buscar-organo.md) | Buscar órgano | 07 | P | 🟢 | T-010 | ✅ |
 | [T-012](../../odd/tasks/T-012-ficha-organo.md) | Ficha del órgano (abierto ahora, llamar, compartir) | 08 | P | 🟠 | T-010 | ✅ |
-| [T-013](../../odd/tasks/T-013-que-hay-aqui.md) | "¿Qué hay aquí?" con GPS y brújula | 08 A1 | G | 🔴 | T-012 | ⬜ |
+| [T-013](../../odd/tasks/T-013-que-hay-aqui.md) | "¿Qué hay aquí?" con GPS y brújula | 08 A1 | G | 🔴 | T-012 | 🟡 |
 | [T-014](../../odd/tasks/T-014-recorrido-guiado.md) | Recorrido guiado por los Órganos Especiales | 06 | P | 🟢 | T-012 | ✅ |
 | [T-021](../../odd/tasks/T-021-login-web.md) | Login web y rutas protegidas | 01 | P | 🔴 | T-020, T-007 | ✅ |
 | [T-034](../../odd/tasks/T-034-shell-admin.md) | Shell y tablero de administración | — | P | 🟢 | T-021 | ✅ |
