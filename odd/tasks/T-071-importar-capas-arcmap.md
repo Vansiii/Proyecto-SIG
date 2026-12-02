@@ -4,7 +4,7 @@
 - **Clase:** Grande · **Riesgo:** 🔴 alto (escritura masiva de datos, reproyección)
 - **Rama:** `feat/T-071-importar-arcmap` · **Pronóstico:** ~700 líneas
 - **Skills:** `arcmap-interop`, `api-endpoint`, `react-feature`, `ui-design-system`, `ux-patterns`
-- **Estado:** ⬜ Pendiente
+- **Estado:** 🟡 En curso
 
 ## Specs
 - **S1** — Paso 4 (UI): página `CapasArcmapPage` → **Dropzone** (DESIGN_SYSTEM §10) con la tabla de formatos admitidos y no admitidos como ayuda, seguida de un **stepper** *Subir → Analizar → Revisar capas → Importar* con progreso de subida real (`XMLHttpRequest.upload.onprogress`).
@@ -15,8 +15,10 @@
 - **S5** — **Ida y vuelta con datos reales:** importar `UAGRM.gdb` → 38 + 6 + 1 entidades; las coordenadas de `OrganoEspecial` coinciden (± 1 m) con las lat/lon de `organos_datos.json`.
 
 ## Tasks
-- [ ] **1.1** (S3) `interop/gdal.js`: `convertir(ruta, capa, opciones)` + inserción por lotes + tests · evidencia: — · commit: —
-- [ ] **1.2** (S3) Endpoint `importar` + tests (éxito, rollback por capa, idCarga vencido) · evidencia: — · commit: —
+- [x] **1.1** (S3) `interop/gdal.js`: `convertir(ruta, capa, opciones)` + inserción por lotes + tests · evidencia: `importar.test.js` (argumentos ogr2ogr, lotes 1000/1000/500, ST_MakeValid, paleta); 16 mutaciones fallan (`.harness/evidencias/T-071/mutaciones.txt`) · commit: 2c84058
+- [x] **1.2** (S3) Endpoint `importar` + tests (éxito, rollback por capa, idCarga vencido) · evidencia: `importar.test.js` (201 38+6+1, ROLLBACK de la capa que falla y el resto guardado, 410, 422 lista blanca/SRID/etiqueta, 401) · commit: 2c84058
+- [ ] **1.3** (S4) Mínimo de T-072/T-073 para el resumen: `GET /capas-externas/:id/geojson` y `PUT /capas-externas/:id` solo `{visiblePublico}` + tests · evidencia: — · commit: —
+- [ ] **1.4** Peticiones reales contra `entorno.py` (caso feliz, errores, S5 en PostGIS) · evidencia: — · commit: —
 - [ ] **2.1** (S1) Dropzone + stepper + progreso · evidencia: — · commit: —
 - [ ] **2.2** (S2) Tarjetas de revisión con mini-mapa y muestra · evidencia: — · commit: —
 - [ ] **2.3** (S4) Resumen y acciones · evidencia: — · commit: —
@@ -24,3 +26,6 @@
 
 ## Log
 - **L1** — Definida en planificación (2026-11-30).
+- **L2** (2026-12-02, /partes) — Rama apilada sobre `feat/T-070-analizar-arcmap` (lote sin subir).
+- **L3** — Contrato de `importar` (D30): valida todo antes de convertir (422 y nada importado); `idCarga` no UUID → 422, sin `carga.json` → 410 `CARGA_VENCIDA`; respuesta `201` en orden del pedido con `CapaExterna` o `{nombreOrigen, error}` por capa; si todas fallan → 422 `IMPORTACION_FALLIDA`; la carga se borra solo si no falló ninguna (así se reintenta). `carga.json` suma `srid`, `tipoGeometria` y `campos` por capa. Capa de origen que empieza con «-» se rechaza (no llega a ogr2ogr como opción).
+- **L4** — S4 pide «Ver en el mapa» y «Publicar» que usan endpoints de T-072/T-073 (que dependen de esta). Usuario: adelantar lo mínimo aquí (1.3); T-072/T-073 lo amplían.

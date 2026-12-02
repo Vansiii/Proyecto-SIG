@@ -46,7 +46,7 @@ Orden: primero lo de **riesgo alto**, porque fija la arquitectura y los datos (P
 | [T-040](../../odd/tasks/T-040-red-senderos.md) | Red de senderos y puntos de seguridad | 11 | G | 🔴 | T-034, T-005 | 🟡 |
 | [T-041](../../odd/tasks/T-041-trazar-ruta.md) | Trazar ruta animada con pgRouting | 09 | G | 🔴 | T-040, T-012 | ⬜ |
 | [T-070](../../odd/tasks/T-070-analizar-archivos-arcmap.md) | Analizar archivos de ArcMap (GDAL) | 12 | G | 🔴 | T-004, T-034 | 🟡 |
-| [T-071](../../odd/tasks/T-071-importar-capas-arcmap.md) | Importar capas de ArcMap a PostGIS | 12 | G | 🔴 | T-070 | ⬜ |
+| [T-071](../../odd/tasks/T-071-importar-capas-arcmap.md) | Importar capas de ArcMap a PostGIS | 12 | G | 🔴 | T-070 | 🟡 |
 
 ## Iteración 4 · Reportes, exportación y transición
 
