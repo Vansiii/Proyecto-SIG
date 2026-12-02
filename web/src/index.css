@@ -356,3 +356,75 @@
     animation: none;
   }
 }
+
+/* M9 + M10 (T-013, §7.2): mi ubicación con pulso y cono de visión que gira con la brújula (--rumbo);
+   el radar barre mientras se busca. Sin bloquear gestos del mapa. */
+.aqui {
+  pointer-events: none;
+}
+.aqui > * {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  border-radius: 9999px;
+}
+.aqui-cono,
+.aqui-radar {
+  width: 100%;
+  height: 100%;
+}
+.aqui-cono {
+  display: none;
+  rotate: var(--rumbo, 0deg);
+  transition: rotate 120ms linear;
+}
+.aqui-con-rumbo .aqui-cono {
+  display: block;
+}
+.aqui-punto {
+  width: 16px;
+  height: 16px;
+  background: var(--color-celeste-500);
+  border: 3px solid #fff;
+  box-shadow: var(--shadow-2);
+}
+.aqui-ping {
+  width: 16px;
+  height: 16px;
+  background: var(--color-celeste-400);
+  animation: aqui-ping 2s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+.aqui-radar {
+  display: none;
+  background: conic-gradient(from 0deg, transparent 0deg 300deg, rgb(57 140 203 / 0.45) 360deg);
+  animation: aqui-barrer 1.2s linear infinite;
+}
+.aqui-buscando .aqui-radar {
+  display: block;
+}
+@keyframes aqui-ping {
+  75%,
+  100% {
+    scale: 3;
+    opacity: 0;
+  }
+}
+@keyframes aqui-barrer {
+  to {
+    rotate: 360deg;
+  }
+}
+/* §7.3: sin pulso ni barrido; mientras busca, el radar queda como un anillo quieto. */
+@media (prefers-reduced-motion: reduce) {
+  .aqui-ping {
+    display: none;
+  }
+  .aqui-radar {
+    animation: none;
+    background: none;
+    border: 2px solid rgb(57 140 203 / 0.6);
+  }
+  .aqui-cono {
+    transition: none;
+  }
+}

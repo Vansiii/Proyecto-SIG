@@ -1,17 +1,18 @@
-import { Compass, Crosshair, LocateFixed, Maximize } from 'lucide-react'
+import { Compass, LocateFixed, Maximize } from 'lucide-react'
 import IconButton from '@/shared/components/ui/IconButton.jsx'
+import BotonQueHayAqui from './BotonQueHayAqui.jsx'
 
 const pantallaCompleta = () =>
   document.fullscreenElement
     ? document.exitFullscreen()
     : document.documentElement.requestFullscreen()
 
-// Contenedores: la lógica (GPS, ¿qué hay aquí?, brújula) llega en T-012+.
+// «¿Qué hay aquí?» llega en T-013; «Mi ubicación» y «Brújula» siguen como contenedores.
 export default function ControlesMapa() {
   return (
     <div className="absolute top-20 right-4 z-[1300] flex flex-col gap-2">
       <IconButton glass icon={LocateFixed} label="Mi ubicación" disabled />
-      <IconButton glass icon={Crosshair} label="¿Qué hay aquí?" disabled />
+      <BotonQueHayAqui />
       <IconButton glass icon={Compass} label="Brújula" disabled />
       <IconButton glass icon={Maximize} label="Pantalla completa" onClick={pantallaCompleta} />
     </div>
