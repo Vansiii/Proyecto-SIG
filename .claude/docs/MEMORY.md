@@ -4,11 +4,11 @@ Lo que un agente o compañero necesita saber y **no** se deduce del código ni d
 
 ## Estado actual
 
-- **Fecha:** 2026-12-01
+- **Fecha:** 2026-12-02
 - **Fase PUDS:** fin de Elaboración → inicio de Construcción.
 - **Hecho:** documentación PUDS completa; contexto para agentes (AGENTS, SOUL, STEERING, MEMORY, BACKLOG, DESIGN_SYSTEM, ODD, 9 skills); 35 tareas definidas en `odd/tasks/`.
-- **Hecho en Construcción:** T-001 (repo), T-002 (scaffold `web/`), T-003 (BD en Docker, con smoke test), T-004 (scaffold `api/` + imagen GDAL), T-005 parcial (herramientas de carga), T-006 (router, cliente API, Query), T-007 (sistema de diseño en código), T-020 (auth JWT en la API), T-021 (login web), T-008 (portada y shell; faltan capturas §16), T-014 (recorrido guiado), T-033 (clasificación de ambientes, `clasificacion_confirmada`), T-031 (digitalizar con leaflet-draw, `PUT /organos/:id/geometria`), T-032 (atributos y foto del órgano), T-030 (CRUD de órganos en admin, baja lógica), T-011 y T-012 (buscar y ficha del órgano; `/api/organos`, `horario.js`), T-034 (shell y tablero admin, `/api/admin/resumen`), T-010 casi completa (`/api/capas` + capas, leyenda, estados A1/A2).
-- **Siguiente:** el equipo digitaliza límite/puntos/senderos (T-005 S3); mientras tanto T-013 (¿qué hay aquí?) y T-040 (red de senderos) (buscar y ficha).
+- **Hecho en Construcción:** T-001 (repo), T-002 (scaffold `web/`), T-003 (BD en Docker, con smoke test), T-004 (scaffold `api/` + imagen GDAL), T-005 parcial (herramientas de carga), T-006 (router, cliente API, Query), T-007 (sistema de diseño en código), T-020 (auth JWT en la API), T-021 (login web), T-008 (portada y shell; capturas §16 hechas, falta verificación final del lote), T-014 (recorrido guiado), T-033 (clasificación de ambientes, `clasificacion_confirmada`), T-031 (digitalizar con leaflet-draw, `PUT /organos/:id/geometria`), T-032 (atributos y foto del órgano), T-030 (CRUD de órganos en admin, baja lógica), T-011 y T-012 (buscar y ficha del órgano; `/api/organos`, `horario.js`), T-034 (shell y tablero admin, `/api/admin/resumen`), T-010 (`/api/capas`, capas, leyenda, A1/A2, M2/M3, etiquetas desde zoom 17; falta verificación final del lote y capas con datos de T-005).
+- **Siguiente:** T-040 (red de senderos: el editor con el que el equipo digitaliza T-005 S3), después T-050 y T-013. Verificación final (parte 3 + `--todo`) una sola vez antes de subir, sobre todo el lote (T-008, T-010…).
 
 ## Decisiones (ADR ligeros)
 
@@ -70,6 +70,9 @@ Lo que un agente o compañero necesita saber y **no** se deduce del código ni d
 - **Órgano nuevo sin `ubicacion`** no aparece en `/api/capas` (filtra `ubicacion IS NOT NULL`) hasta digitalizarlo (T-031); sí aparece en la lista de admin y en la búsqueda.
 - **Horarios:** `horario.js` solo interpreta «Lun-Vie HH:MM-HH:MM [y HH:MM-HH:MM]». Sin días (Guardería) no hay badge; no se adivina. Si el equipo completa los días en BD, el badge aparece solo.
 - **`userEvent.click` + hoja móvil (motion `drag`)** no dispara en jsdom: usar `fireEvent.click`.
+- **`.dark` en un subárbol** solo funciona porque `.dark` vuelve a declarar los `--color-*` semánticos: los de `@theme` se resuelven en `:root` y redefinir `--glass` más abajo no los cambia. Un token semántico nuevo se agrega en los dos lugares.
+- **react-leaflet `icon` nuevo en cada render = `setIcon` = elemento nuevo**: se pierden clases y se repiten animaciones CSS. Los íconos se memorizan (`iconos.jsx`) y el estado visual va por clase sobre `getElement()`.
+- **`Tooltip permanent`** solo se lee al crearlo: para cambiarlo con el zoom se recrea con `key`. Las etiquetas fijas van en `shadowPane` (debajo de los marcadores) para no tapar pines vecinos.
 - **cmdk en jsdom** necesita `Element.prototype.scrollIntoView` (polyfill en `test/setup.js`).
 
 ## Datos y supuestos

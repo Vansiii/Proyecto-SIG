@@ -4,7 +4,7 @@
 - **Clase:** Grande · **Riesgo:** 🟠 medio (define la navegación de toda la parte pública)
 - **Rama:** `feat/T-008-portada-shell` · **Pronóstico:** ~800 líneas (en 2 rebanadas)
 - **Skills:** `ui-design-system`, `ux-patterns`, `leaflet-map`
-- **Estado:** 🟡 En curso (falta 2.5: capturas del checklist §16)
+- **Estado:** 🟡 Hecha, sin verificar (verificación final con el lote, antes de subir)
 
 ## Objetivo
 La primera impresión y el armazón donde viven todas las vistas públicas: portada al estilo de la referencia, mapa a pantalla completa, BottomSheet en móvil, SidePanel en escritorio, búsqueda flotante, controles del mapa, tema y paleta de comandos.
@@ -28,8 +28,10 @@ La primera impresión y el armazón donde viven todas las vistas públicas: port
 - [x] **2.2** (S3, S4) SearchBar (visual), MapControls (contenedor) y cabecera de marca · evidencia: buscador, controles y cabecera de marca visibles en navegador · commit: —
 - [x] **2.3** (S5) Command palette y atajos con ayuda `?` · evidencia: `mapa.test.jsx`: Ctrl+K, Esc, `/`, `?` · commit: —
 - [x] **2.4** (S6) Tarjeta de primera visita · evidencia: `mapa.test.jsx`: persistencia de «No mostrar de nuevo» · commit: —
-- [ ] **2.5** Capturas a 375 px y 1280 px, claro y oscuro (checklist §16) · evidencia: — · commit: —
+- [x] **2.5** Capturas a 375 px y 1280 px, claro y oscuro (checklist §16) · evidencia: `.harness/evidencias/T-008/web/` (portada y shell, 375/768/1280, claro y oscuro, `revisadas.md`); contraste de los botones de vidrio corregido · commit: 9f4ef26
+- [ ] **2.6** Verificación final (parte 3 + regresión `--todo`) → lote, antes de subir · evidencia: — · commit: —
 
 ## Log
 - **L1** — Definida en planificación (2026-11-30). Referencia visual del equipo: https://inmuebles.datahuba.com (portada dividida, cabecera azul con filete rojo, botón rojo principal).
 - **L2** — Implementación (2026-11-30). Desvíos: vaul → `motion` (D21, Dialog siempre modal); basemap CARTO → OSM por API key. La portada usa imagen satelital real de Esri (export por bbox) con degradado azul de respaldo. Logo pendiente: `favicon.svg` actúa de marca provisional. Mapa en chunk lazy (MapaPage 82 kB gzip); main 168 kB gzip. 23 tests, lint y build OK.
+- **L3** — 2026-12-02 (modo `partes`, junto con T-010). Capturas §16 con `navegador.mjs capturas`. Defecto encontrado: en tema claro los botones de vidrio de la portada salían gris claro con texto blanco (contraste insuficiente): el panel es azul en los dos temas y `.dark` no valía en un subárbol porque los semánticos de `@theme` se resuelven en `:root`; `.dark` los vuelve a declarar. Observación para T-060: a 375 px la vista inicial muestra solo Canal 11 y a 768 px los órganos quedan contra el borde (el centro no compensa el panel).
