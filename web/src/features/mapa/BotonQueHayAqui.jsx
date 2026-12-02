@@ -18,7 +18,7 @@ export const TEXTOS = {
   sinPermiso: 'No tenemos permiso para tu ubicación. Toca un órgano en el mapa para ver su ficha.',
   sinUbicacion: 'No pudimos obtener tu ubicación. Toca un órgano en el mapa para ver su ficha.',
   aproximada: 'Tu ubicación es aproximada: el resultado puede no ser exacto.',
-  sinBrujula: 'Tu dispositivo no tiene brújula: te mostramos el órgano más cercano.',
+  sinBrujula: 'Sin brújula disponible: te mostramos el órgano más cercano, en cualquier dirección.',
   nada: 'Gira el celular hacia un edificio o toca un órgano en el mapa.',
 }
 
