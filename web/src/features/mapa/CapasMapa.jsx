@@ -1,41 +1,95 @@
-import { useEffect } from 'react'
-import { GeoJSON, Marker, Tooltip, useMap } from 'react-leaflet'
+import { useEffect, useRef, useState } from 'react'
+import { GeoJSON, Marker, Tooltip, useMap, useMapEvents } from 'react-leaflet'
 import { useNavigate, useParams } from 'react-router'
 import { TIPOS_ORGANO, TIPOS_PUNTO } from '@/shared/config/tiposOrgano.js'
 import { iconoMarcador } from './iconos.jsx'
 import { useCapas } from './useCapas.js'
 import { useMapa } from './useMapa.js'
 
+// DESIGN_SYSTEM §9.2: nombres de órganos como etiquetas permanentes desde este zoom; por debajo, solo el marcador.
+export const ZOOM_ETIQUETAS = 17
+const ORDEN_TIPOS = Object.keys(TIPOS_ORGANO)
+
 // GeoJSON usa [lng, lat]; Leaflet [lat, lng]: se invierte solo aquí, en el borde.
 const posicion = ({ geometry }) => [geometry.coordinates[1], geometry.coordinates[0]]
 const estiloAmbiente = ({ properties }) => {
   const color = TIPOS_ORGANO[properties.tipoOrgano]?.color ?? '#6B7489'
-  return { color, weight: 2, fillColor: color, fillOpacity: 0.35 }
+  return { color, weight: 2, fillColor: color, fillOpacity: 0.35, className: 'capa-aparece' }
 }
 
-function Marcadores({ fc, tipos, claveTipo, etiqueta, alElegir }) {
+// M2: fade escalonado por tipo de órgano. M3: relleno 0.35→0.55, borde 2→3 y tooltip con el nombre.
+function alCadaAmbiente({ properties }, capa) {
+  const tipo = TIPOS_ORGANO[properties.tipoOrgano]
+  capa.bindTooltip(
+    [tipo?.etiqueta ?? 'Ambiente', properties.tipoAmbiente].filter(Boolean).join(' · '),
+    { sticky: true },
+  )
+  capa.on({
+    add: () =>
+      capa.getElement()?.style.setProperty('--i', ORDEN_TIPOS.indexOf(properties.tipoOrgano)),
+    mouseover: () => capa.setStyle({ fillOpacity: 0.55, weight: 3 }),
+    mouseout: () => capa.setStyle({ fillOpacity: 0.35, weight: 2 }),
+  })
+}
+
+function useZoom() {
+  const map = useMap()
+  const [zoom, setZoom] = useState(() => map.getZoom())
+  useMapEvents({ zoomend: () => setZoom(map.getZoom()) })
+  return zoom
+}
+
+function Marcador({ f, tipo, indice, etiqueta, resaltado, alElegir, fija }) {
+  const ref = useRef(null)
+  // Por clase y no por ícono nuevo: cambiar el ícono reemplaza el elemento y repetiría la caída M2.
+  useEffect(() => {
+    ref.current?.getElement()?.classList.toggle('marcador-resaltado', resaltado)
+  }, [resaltado])
+  return (
+    <Marker
+      ref={ref}
+      position={posicion(f)}
+      icon={iconoMarcador(tipo, { indice })}
+      eventHandlers={alElegir && { click: () => alElegir(f.properties.idOrgano) }}
+      title={etiqueta}
+    >
+      {/* `permanent` solo se lee al crear el tooltip: la key lo recrea al cruzar el zoom 17.
+          Las fijas van en shadowPane (z 500, debajo de los marcadores, 600): con órganos vecinos una
+          etiqueta tapaba el pin del otro, y el pin es lo que se toca. */}
+      <Tooltip
+        key={fija ? 'fija' : 'hover'}
+        permanent={fija}
+        pane={fija ? 'shadowPane' : undefined}
+        direction="top"
+        offset={[0, -16]}
+        className={fija ? 'etiqueta-mapa' : undefined}
+      >
+        {etiqueta}
+      </Tooltip>
+    </Marker>
+  )
+}
+
+function Marcadores({ fc, tipos, claveTipo, etiqueta, alElegir, desde = 0, etiquetasFijas }) {
   const { ocultos, resaltado } = useMapa()
   const { id } = useParams()
-  return fc.features
-    .filter((f) => tipos[claveTipo(f)] && !ocultos.has(claveTipo(f)))
-    .map((f) => {
-      const clave = claveTipo(f)
-      return (
-        <Marker
-          key={`${clave}-${f.id ?? etiqueta(f)}-${f.geometry.coordinates}`}
-          position={posicion(f)}
-          icon={iconoMarcador(tipos[clave], {
-            resaltado: resaltado === clave || (!!alElegir && String(f.properties.idOrgano) === id),
-          })}
-          eventHandlers={alElegir && { click: () => alElegir(f.properties.idOrgano) }}
-          title={etiqueta(f)}
-        >
-          <Tooltip direction="top" offset={[0, -16]}>
-            {etiqueta(f)}
-          </Tooltip>
-        </Marker>
-      )
-    })
+  // El índice sale de la lista completa (no de la filtrada): ocultar un tipo no cambia el de los demás.
+  return fc.features.map((f, i) => {
+    const clave = claveTipo(f)
+    if (!tipos[clave] || ocultos.has(clave)) return null
+    return (
+      <Marcador
+        key={`${clave}-${f.id ?? etiqueta(f)}-${f.geometry.coordinates}`}
+        f={f}
+        tipo={tipos[clave]}
+        indice={desde + i}
+        etiqueta={etiqueta(f)}
+        resaltado={resaltado === clave || (!!alElegir && String(f.properties.idOrgano) === id)}
+        alElegir={alElegir}
+        fija={etiquetasFijas}
+      />
+    )
+  })
 }
 
 // S2 (CU-07): al abrir /organo/:id la cámara vuela al órgano con la geometría ya cargada, sin otra petición.
@@ -57,18 +111,24 @@ export default function CapasMapa() {
   const { data, dataUpdatedAt } = useCapas()
   const { ocultos } = useMapa()
   const navigate = useNavigate()
+  const zoom = useZoom()
   if (!data) return null
   return (
     <>
       <CamaraOrgano organos={data.organos} />
       {!ocultos.has('ambientes') && (
-        <GeoJSON key={`a${dataUpdatedAt}`} data={data.ambientes} style={estiloAmbiente} />
+        <GeoJSON
+          key={`a${dataUpdatedAt}`}
+          data={data.ambientes}
+          style={estiloAmbiente}
+          onEachFeature={alCadaAmbiente}
+        />
       )}
       {!ocultos.has('senderos') && (
         <GeoJSON
           key={`s${dataUpdatedAt}`}
           data={data.senderos}
-          style={{ color: '#959DB2', weight: 3, dashArray: '6 4' }}
+          style={{ color: '#959DB2', weight: 3, dashArray: '6 4', className: 'capa-aparece' }}
         />
       )}
       <Marcadores
@@ -77,12 +137,14 @@ export default function CapasMapa() {
         claveTipo={(f) => f.properties.tipoOrgano}
         etiqueta={(f) => f.properties.nombre}
         alElegir={(idOrgano) => navigate(`/organo/${idOrgano}`)}
+        etiquetasFijas={zoom >= ZOOM_ETIQUETAS}
       />
       <Marcadores
         fc={data.puntos}
         tipos={TIPOS_PUNTO}
         claveTipo={(f) => f.properties.tipo}
         etiqueta={(f) => f.properties.nombre ?? TIPOS_PUNTO[f.properties.tipo].etiqueta}
+        desde={data.organos.features.length}
       />
     </>
   )

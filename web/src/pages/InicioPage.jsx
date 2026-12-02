@@ -66,7 +66,8 @@ export default function InicioPage() {
               Explorar el mapa
             </Button>
           </motion.div>
-          <motion.div variants={fadeUp}>
+          {/* .dark: el panel es azul en los dos temas; en claro el vidrio salía gris claro con texto blanco (§16, contraste AA). */}
+          <motion.div variants={fadeUp} className="dark">
             <Button
               size="lg"
               variant="glass"
@@ -77,7 +78,7 @@ export default function InicioPage() {
               Ver los 6 órganos
             </Button>
           </motion.div>
-          <motion.div variants={fadeUp}>
+          <motion.div variants={fadeUp} className="dark">
             <Button
               size="lg"
               variant="glass"

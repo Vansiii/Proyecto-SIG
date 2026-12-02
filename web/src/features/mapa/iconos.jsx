@@ -13,19 +13,32 @@ const svgDe = (Glifo) => {
   return html
 }
 // Se calcula al cargar el módulo: flushSync no puede ejecutarse durante un render de React.
-const cache = new Map(
+const svgs = new Map(
   [...Object.values(TIPOS_ORGANO), ...Object.values(TIPOS_PUNTO)].map(({ Glifo }) => [
     Glifo,
     svgDe(Glifo),
   ]),
 )
 
+// Un ícono por (tipo, posición): el mismo objeto en cada render. react-leaflet llama a setIcon si el
+// objeto cambia, y setIcon reemplaza el elemento: la caída M2 se repetiría con cada render.
+const iconos = new Map()
+
 // Pin con glifo (DESIGN_SYSTEM §6). Los íconos por defecto de Leaflet no cargan con Vite, de ahí divIcon.
-export const iconoMarcador = ({ color, Glifo }, { resaltado = false } = {}) => {
-  return L.divIcon({
-    className: `marcador${resaltado ? ' marcador-resaltado' : ''}`,
-    iconSize: [36, 36],
-    iconAnchor: [18, 18],
-    html: `<span style="background:${color}">${cache.get(Glifo)}</span>`,
-  })
+// `indice` escalona la caída M2 (40 ms entre elementos, §7.2). El resaltado se cambia por clase, sin
+// otro ícono (CapasMapa).
+export const iconoMarcador = (tipo, { indice = 0 } = {}) => {
+  const clave = `${tipo.color}|${indice}|${tipo.etiqueta}`
+  if (!iconos.has(clave)) {
+    iconos.set(
+      clave,
+      L.divIcon({
+        className: 'marcador',
+        iconSize: [36, 36],
+        iconAnchor: [18, 18],
+        html: `<span style="background:${tipo.color};--i:${indice}">${svgs.get(tipo.Glifo)}</span>`,
+      }),
+    )
+  }
+  return iconos.get(clave)
 }
