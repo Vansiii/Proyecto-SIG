@@ -157,6 +157,9 @@ describe('Capas ArcMap: subir y analizar (T-071 S1)', () => {
     expect(XhrFalso.enviados[0].get('archivo').name).toBe('UAGRM.gdb.zip')
     await act(async () => XhrFalso.ultimo.responder(200, ANALISIS))
     expect(screen.getByRole('listitem', { current: 'step' })).toHaveTextContent('Revisar capas')
+    // la Dropzone ya no está: el foco no se pierde en <body>
+    expect(document.activeElement).not.toBe(document.body)
+    expect(document.activeElement).toHaveTextContent(/^UAGRM\.gdb\.zip: 3 capas con geometría\.$/)
   })
 
   it('A1: formato no admitido → la instrucción del servidor en la Dropzone', async () => {

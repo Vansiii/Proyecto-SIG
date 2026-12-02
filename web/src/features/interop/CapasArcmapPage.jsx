@@ -1,5 +1,5 @@
 import { Check, Download } from 'lucide-react'
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { toast } from 'sonner'
 import Button from '@/shared/components/ui/Button.jsx'
 import { cx } from '@/shared/lib/cx.js'
@@ -98,6 +98,12 @@ export default function CapasArcmapPage() {
   const [resultados, setResultados] = useState(null)
   const [ocupado, setOcupado] = useState(false)
   const titulo = useRef(null)
+  const revision = useRef(null)
+
+  // Al terminar el análisis la Dropzone desaparece: el foco pasa al resumen del archivo, no se pierde.
+  useEffect(() => {
+    if (analisis && document.activeElement === document.body) revision.current?.focus()
+  }, [analisis])
 
   async function analizar(f, enc = encoding) {
     setArchivo(f)
@@ -239,7 +245,7 @@ export default function CapasArcmapPage() {
           {analisis && (
             <section aria-label="Revisar capas" className="flex flex-col gap-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <p>
+                <p ref={revision} tabIndex={-1} className="outline-none">
                   <strong>{archivo?.name}</strong>: {analisis.capas.length}{' '}
                   {analisis.capas.length === 1 ? 'capa con geometría' : 'capas con geometría'}.
                 </p>
