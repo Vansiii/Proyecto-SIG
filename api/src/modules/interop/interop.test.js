@@ -200,6 +200,7 @@ describe('POST /api/interop/analizar con UAGRM.gdb real (T-070 S2, S6)', () => {
       nombre: 'Modulo',
       dataset: path.join('x', 'UAGRM.gdb'),
       capaOrigen: 'Modulo',
+      formato: 'filegdb',
     })
   })
 })
@@ -232,5 +233,42 @@ describe('Shapefile de otro grupo (T-070 S4: A2 sin .prj, A3 codificación)', ()
     const res = await analizar(app, zip, 'organos.zip', { encoding: 'UTF-8' })
     expect(res.status).toBe(200)
     expect(JSON.stringify(res.body.capas[0].muestra)).not.toMatch(/Pabellón/)
+  })
+})
+
+describe('nombres, formato y SRID que dependen del contenido (revisión del lote)', () => {
+  const punto = JSON.stringify({
+    type: 'FeatureCollection',
+    features: [{ type: 'Feature', properties: { nombre: 'A' }, geometry: { type: 'Point', coordinates: [-63.19, -17.77] } }],
+  })
+  const leer = async (raiz, id) => JSON.parse(await readFile(path.join(raiz, id, 'carga.json'), 'utf8'))
+
+  it('tres datasets con la misma capa → tres nombres distintos, todos en carga.json', async () => {
+    const { app, raiz } = await montar()
+    const zip = zipCrudo(['a', 'b', 'c'].map((d) => [`${d}/calles.geojson`, punto]))
+    const res = await analizar(app, zip, 'calles.zip')
+    expect(res.status).toBe(200)
+    const nombres = res.body.capas.map((c) => c.nombre)
+    expect(new Set(nombres).size).toBe(3)
+    expect((await leer(raiz, res.body.idCarga)).capas.map((c) => c.nombre)).toEqual(nombres)
+  })
+
+  it('el formato sale del dataset con capas, no del primero del comprimido', async () => {
+    const { app, raiz } = await montar()
+    const kml =
+      '<?xml version="1.0"?><kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>pozos</name>' +
+      '<Placemark><name>P1</name><Point><coordinates>-63.19,-17.77</coordinates></Point></Placemark></Document></kml>'
+    const res = await analizar(app, zipCrudo([['a-leeme.json', 'no es geojson'], ['z-pozos.kml', kml]]), 'mixto.zip')
+    expect(res.status).toBe(200)
+    expect(res.body.formato).toBe('kml')
+    expect((await leer(raiz, res.body.idCarga)).capas.every((c) => c.formato === 'kml')).toBe(true)
+  })
+
+  it('CSV con columnas lat/lon → srid 4326 (grados), no el 32720 por defecto', async () => {
+    const { app, raiz } = await montar()
+    const res = await analizar(app, Buffer.from('nombre,lat,lon\nA,-17.77,-63.19\n'), 'organos.csv')
+    expect(res.status).toBe(200)
+    expect(res.body.capas[0].srid).toBe(4326)
+    expect((await leer(raiz, res.body.idCarga)).capas[0]).toMatchObject({ srid: 4326, formato: 'csv' })
   })
 })

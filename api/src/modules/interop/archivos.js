@@ -149,6 +149,7 @@ async function buscarDatasets(dir, prof = 0, hallados = []) {
   return hallados
 }
 
+export const formatoDe = (ruta) => FORMATOS[path.extname(ruta).toLowerCase()] ?? null
 const FORMATOS = { '.gdb': 'filegdb', '.shp': 'shapefile', '.kml': 'kml', '.kmz': 'kml', '.geojson': 'geojson', '.json': 'geojson', '.csv': 'csv' }
 
 // Devuelve los datasets a analizar y el formato de la carga (`capa_externa.formato_origen`).
@@ -158,8 +159,8 @@ export async function prepararCarga(archivo, { timeout }) {
   const destino = path.join(path.dirname(archivo), 'x')
   await extraer(archivo, destino, timeout)
   const datasets = await buscarDatasets(destino)
-  const formato =
-    { '.mpk': 'mpk', '.lpk': 'lpk' }[ext] ?? FORMATOS[path.extname(datasets[0] ?? '').toLowerCase()] ?? null
+  // .zip/.7z: null; el formato sale de cada dataset con capas (interop.routes).
+  const formato = { '.mpk': 'mpk', '.lpk': 'lpk' }[ext] ?? null
   return { formato, datasets }
 }
 

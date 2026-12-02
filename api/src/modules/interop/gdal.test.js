@@ -64,6 +64,13 @@ describe('argumentosOgrinfo (S4: codificación)', () => {
     expect(argumentosOgrinfo(shp, 'ISO-8859-1')).toContain('ENCODING=ISO-8859-1')
   })
 
+  // En Windows el disco no distingue mayúsculas: esta prueba solo muerde en Linux (el contenedor).
+  it('CALLES.CPG en mayúsculas también cuenta como .cpg', async () => {
+    const dir = await mkdtemp(path.join(os.tmpdir(), 't070-'))
+    await writeFile(path.join(dir, 'CALLES.CPG'), 'UTF-8')
+    expect(argumentosOgrinfo(path.join(dir, 'CALLES.SHP')).join(' ')).not.toMatch(/ENCODING/)
+  })
+
   it('la ruta va al final como un solo argumento y la .gdb no lleva ENCODING', () => {
     const args = argumentosOgrinfo('C:/x y/UAGRM.gdb', 'UTF-8')
     expect(args.at(-1)).toBe('C:/x y/UAGRM.gdb')
@@ -83,5 +90,10 @@ describe('ejecutar (S5)', () => {
   it('no pasa por un shell: los metacaracteres llegan literales', async () => {
     const salida = await ejecutar(process.execPath, ['-e', 'console.log(process.argv[1])', '$(whoami) & dir'])
     expect(salida.trim()).toBe('$(whoami) & dir')
+  })
+
+  it('binario ausente (GDAL_BIN_DIR mal puesto) → 500 HERRAMIENTA_NO_DISPONIBLE, no «archivo sin capas»', async () => {
+    const e = await ejecutar(path.join(os.tmpdir(), 'no-existe', 'ogrinfo'), ['-json']).catch((x) => x)
+    expect(e).toMatchObject({ status: 500, codigo: 'HERRAMIENTA_NO_DISPONIBLE' })
   })
 })

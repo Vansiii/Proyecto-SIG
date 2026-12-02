@@ -5,8 +5,8 @@ import { Router } from 'express'
 import { asyncHandler } from '../../lib/async-handler.js'
 import { HttpError } from '../../lib/http-errors.js'
 import { requireAuth } from '../../middlewares/auth.js'
-import { borrarCarga, LIMITES, prepararCarga, RAIZ, subida } from './archivos.js'
-import { convertir, ENCODINGS, leerDataset, normalizar } from './gdal.js'
+import { borrarCarga, formatoDe, LIMITES, prepararCarga, RAIZ, subida } from './archivos.js'
+import { convertir, ENCODINGS, esCsv, leerDataset, normalizar } from './gdal.js'
 import { extensiones4326, guardarCapa } from './interop.repository.js'
 
 // CU-12 pasos 2–3 (T-070) y 5 (T-071). `interop` permite cambiar raíz, binarios y topes (tests y .env).
@@ -46,7 +46,7 @@ export function crearInteropRouter({ pool, jwtSecret, interop = {} }) {
             const capa = {
               nombre: p.nombre,
               grupoOrigen: p.grupoOrigen,
-              formatoOrigen: carga.formato,
+              formatoOrigen: p.origen.formato ?? carga.formato,
               archivoOrigen: carga.archivo,
               capaOrigen: p.origen.capaOrigen,
               sridOrigen: p.origen.srid ?? p.sridSiFalta,
@@ -164,11 +164,13 @@ async function analizarCarga(req, cfg, pool) {
     }
     omitidas.push(...leido.omitidas)
     for (const capa of leido.capas) {
-      const nombre = capas.some((c) => c.nombre === capa.nombre)
-        ? `${path.basename(ds)} · ${capa.nombre}`
-        : capa.nombre
-      capas.push({ ...capa, nombre })
-      indice.push({ nombre, dataset: relativo, capaOrigen: capa.nombre, srid: capa.srid, tipoGeometria: capa.tipoGeometria, campos: capa.campos })
+      const usado = (n) => capas.some((c) => c.nombre === n)
+      let nombre = usado(capa.nombre) ? `${path.basename(ds)} · ${capa.nombre}` : capa.nombre
+      for (let n = 2; usado(nombre); n++) nombre = `${path.basename(ds)} · ${capa.nombre} (${n})`
+      const srid = capa.srid ?? (esCsv(ds) ? 4326 : null)
+      capas.push({ ...capa, nombre, srid })
+      // .zip/.7z: el formato de cada capa sale de su dataset, no del primero que aparece al descomprimir.
+      indice.push({ nombre, dataset: relativo, capaOrigen: capa.nombre, srid, tipoGeometria: capa.tipoGeometria, campos: capa.campos, formato: formato ?? formatoDe(ds) })
     }
   }
   if (!capas.length)
@@ -176,9 +178,10 @@ async function analizarCarga(req, cfg, pool) {
 
   const extensiones = await extensiones4326(pool, capas)
   capas.forEach((c, i) => (c.extension = extensiones[i]))
+  const general = indice[0].formato
   await writeFile(
     path.join(dir, 'carga.json'),
-    JSON.stringify({ archivo: req.file.originalname, formato, encoding, capas: indice }),
+    JSON.stringify({ archivo: req.file.originalname, formato: general, encoding, capas: indice }),
   )
-  return { idCarga: req.idCarga, formato, capas, omitidas }
+  return { idCarga: req.idCarga, formato: general, capas, omitidas }
 }

@@ -18,6 +18,9 @@ export function ejecutar(bin, args, { timeout = 120_000 } = {}) {
       { timeout, maxBuffer: 64 * 1024 * 1024, windowsHide: true },
       (err, stdout, stderr) => {
         if (!err) return resolve(stdout)
+        // Binario ausente (GDAL_BIN_DIR mal puesto): es del servidor, no del archivo del usuario.
+        if (err.code === 'ENOENT')
+          return reject(new HttpError(500, 'HERRAMIENTA_NO_DISPONIBLE', `El servidor no encuentra ${path.basename(bin)}: revisa GDAL_BIN_DIR`))
         if (err.code === 'ERR_CHILD_PROCESS_STDIO_MAXBUFFER')
           return reject(new HttpError(422, 'ARCHIVO_DANADO', 'El análisis del archivo es demasiado grande'))
         if (err.killed) return reject(tiempoAgotado())
@@ -31,13 +34,17 @@ export function ejecutar(bin, args, { timeout = 120_000 } = {}) {
 // GDAL_BIN_DIR vacío = buscar en el PATH (contenedor); en Windows apunta al bin de QGIS.
 export const binGdal = (dir, nombre) => (dir ? path.join(dir, nombre) : nombre)
 
+// El CSV se abre con columnas lon/lat (grados): GDAL no le da SRS, pero es 4326, no el 32720 por defecto de A2.
+export const esCsv = (ruta) => /\.csv$/i.test(ruta)
+
 // Opciones de apertura comunes a ogrinfo y ogr2ogr: codificación del shapefile (A3) y columnas del CSV.
 export function opcionesAbrir(ruta, encoding) {
   const args = []
   if (/\.shp$/i.test(ruta)) {
     // Si el shapefile trae .cpg se respeta, salvo que el admin elija otra codificación (A3).
     // Sin .cpg, CP1252: ArcMap en Windows en español.
-    const cpg = existsSync(ruta.replace(/\.shp$/i, '.cpg'))
+    // .cpg o .CPG: ArcMap también escribe CALLES.CPG y en Linux el sistema de archivos distingue mayúsculas.
+    const cpg = ['.cpg', '.CPG'].some((e) => existsSync(ruta.replace(/\.shp$/i, e)))
     const enc = encoding ?? (cpg ? null : 'CP1252')
     if (enc) args.push('-oo', `ENCODING=${enc}`)
   }
@@ -59,7 +66,7 @@ export function argumentosOgr2ogr(salida, ruta, capa, { encoding, sridSiFalta } 
     '-f', 'GeoJSON', salida, ruta, capa,
     '-t_srs', 'EPSG:4326', '-lco', 'RFC7946=YES',
     '-nlt', 'CONVERT_TO_LINEAR', '-dim', 'XY', '-resolveDomains',
-    ...(sridSiFalta ? ['-s_srs', `EPSG:${sridSiFalta}`] : []),
+    ...(sridSiFalta || esCsv(ruta) ? ['-s_srs', `EPSG:${sridSiFalta ?? 4326}`] : []),
     ...opcionesAbrir(ruta, encoding),
   ]
 }

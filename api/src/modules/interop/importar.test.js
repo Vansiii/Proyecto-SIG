@@ -81,6 +81,8 @@ describe('ogr2ogr y guardado por lotes (T-071 S3)', () => {
     expect(argumentosOgr2ogr('o', 'd/a.shp', 'a', { sridSiFalta: 32720, encoding: 'UTF-8' }).join(' ')).toMatch(
       /-s_srs EPSG:32720 -oo ENCODING=UTF-8$/,
     )
+    // CSV: GDAL no le da SRS a las columnas lon/lat; son grados (4326).
+    expect(argumentosOgr2ogr('o', 'd/o.csv', 'o').join(' ')).toMatch(/-s_srs EPSG:4326/)
   })
 
   it('una capa que empieza con «-» no llega a ogr2ogr como opción', () => {
