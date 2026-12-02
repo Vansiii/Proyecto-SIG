@@ -4,7 +4,7 @@
 - **Clase:** Grande · **Riesgo:** 🔴 alto (topología de la red: si se rompe, se rompen las rutas)
 - **Rama:** `feat/T-040-red-senderos` · **Pronóstico:** ~700 líneas
 - **Skills:** `leaflet-map`, `postgis-sql`, `api-endpoint`, `ui-design-system`
-- **Estado:** ⬜ Pendiente
+- **Estado:** 🟡 En curso (parte 1 hecha; sigue la parte 2 web)
 
 ## Specs
 - **S1** — "El sistema muestra el mapa con los senderos coloreados por tipo de vía, los extintores y centros médicos del campus, y las herramientas de dibujo de líneas y puntos." (paso 2)
@@ -21,11 +21,14 @@
 - **S7** — Panel de salud de la red: total en km, número de componentes conexos (`pgr_connectedComponents`) y lista de tramos aislados con "Ir al tramo".
 
 ## Tasks
-- [ ] **1.1** (S3, S4, S6) Endpoints de senderos y puntos con topología transaccional + tests · evidencia: — · commit: —
-- [ ] **1.2** (S5, S7) Detección de aislados y componentes + endpoint de salud · evidencia: — · commit: —
+- [x] **1.1** (S3, S4, S6) Endpoints de senderos y puntos con topología transaccional + tests · evidencia: `db/tests/red_senderos.sql` (S4: sin camino entre subredes → 264,57 m tras unirlas; falla con umbral roto), 11 tests en `senderos.test.js`, `.harness/evidencias/T-040/api-peticiones.txt` (24 peticiones reales) · commit: 6f411a3
+- [x] **1.2** (S5, S7) Detección de aislados y componentes + endpoint de salud · evidencia: `GET /api/senderos/salud` 2 componentes con aislado [3] → 1 tras unir; `SENDERO_AISLADO` en POST y PUT (`api-peticiones.txt`) · commit: 6f411a3
 - [ ] **1.3** (S1, S2) `EditorSenderos` con snapping y tipos de vía · evidencia: — · commit: —
 - [ ] **1.4** (S2) Edición de puntos de seguridad · evidencia: — · commit: —
 - [ ] **1.5** (S5, S6, S7) Avisos, eliminación y panel de salud · evidencia: — · commit: —
 
 ## Log
 - **L1** — Definida en planificación (2026-11-30).
+- **L2** — 2026-12-02 · Parte 1 (BD + API). Rama apilada sobre `feat/T-010-visualizar-mapa` (lote sin subir; evita choques en MEMORY). Migración `002_red_senderos.sql`: `fn_conectar_sendero`, `fn_reconstruir_red`, `fn_componentes_red`. Decisiones D22 y D23 en MEMORY.
+- **L3** — Contrato: `GET /api/senderos` (FC con `aislado`), `GET /api/senderos/salud` → `{totalKm, componentes, aislados:[{idSendero,nombre,longitudM}], nodos: FC(idNodo, aislado)}`, `POST/PUT` → Feature + `advertencias`, `DELETE` 204. `/api/puntos` solo maneja extintores y centros médicos **sin órgano** (CU-11 «generales del campus»); las entradas del campus (D7) siguen viniendo de la carga de T-005.
+- **L4** — `nombre` del sendero es opcional (los senderos de la carga inicial no lo traen); en puntos es obligatorio («escribe su nombre o referencia»). Una línea que se cruza a sí misma es válida en OGC: `GEOMETRIA_INVALIDA` solo atrapa la de largo 0.

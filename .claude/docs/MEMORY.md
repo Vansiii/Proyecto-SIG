@@ -8,7 +8,7 @@ Lo que un agente o compañero necesita saber y **no** se deduce del código ni d
 - **Fase PUDS:** fin de Elaboración → inicio de Construcción.
 - **Hecho:** documentación PUDS completa; contexto para agentes (AGENTS, SOUL, STEERING, MEMORY, BACKLOG, DESIGN_SYSTEM, ODD, 9 skills); 35 tareas definidas en `odd/tasks/`.
 - **Hecho en Construcción:** T-001 (repo), T-002 (scaffold `web/`), T-003 (BD en Docker, con smoke test), T-004 (scaffold `api/` + imagen GDAL), T-005 parcial (herramientas de carga), T-006 (router, cliente API, Query), T-007 (sistema de diseño en código), T-020 (auth JWT en la API), T-021 (login web), T-008 (portada y shell; capturas §16 hechas, falta verificación final del lote), T-014 (recorrido guiado), T-033 (clasificación de ambientes, `clasificacion_confirmada`), T-031 (digitalizar con leaflet-draw, `PUT /organos/:id/geometria`), T-032 (atributos y foto del órgano), T-030 (CRUD de órganos en admin, baja lógica), T-011 y T-012 (buscar y ficha del órgano; `/api/organos`, `horario.js`), T-034 (shell y tablero admin, `/api/admin/resumen`), T-010 (`/api/capas`, capas, leyenda, A1/A2, M2/M3, etiquetas desde zoom 17; falta verificación final del lote y capas con datos de T-005).
-- **Siguiente:** T-040 (red de senderos: el editor con el que el equipo digitaliza T-005 S3), después T-050 y T-013. Verificación final (parte 3 + `--todo`) una sola vez antes de subir, sobre todo el lote (T-008, T-010…).
+- **Siguiente:** T-040 parte 2 (editor web; la API y la BD ya están, `/api/senderos` y `/api/puntos`), después T-050 y T-013. Verificación final (parte 3 + `--todo`) una sola vez antes de subir, sobre todo el lote (T-008, T-010…).
 
 ## Decisiones (ADR ligeros)
 
@@ -35,6 +35,8 @@ Lo que un agente o compañero necesita saber y **no** se deduce del código ni d
 | D19 | 2026-11-30 | Imagen `pgrouting/pgrouting:16-3.4-3.6.1` fijada; topología con `pgr_createTopology` (deprecada en ≥ 3.8) | Es lo que dice el script del PUDS y evita reescribirlo. **Antes de subir de versión de pgRouting hay que migrar a `pgr_extractVertices`** (T-040 centraliza la reconstrucción) |
 | D20 | 2026-11-30 | Los 6 órganos quedan **sin `ambiente`** hasta digitalizarlos (CU-03/T-031); no se usa el módulo cercano | Ningún órgano cae dentro de un módulo (a 102–373 m); usar el cercano cargaría superficies ajenas en CU-10. Decisión del equipo; sustituye el "o el más cercano" de T-005 S2 |
 | D21 | 2026-11-30 | La hoja inferior móvil se implementa con `motion` (drag + anclajes 96 px/50 %/92 %), **no con vaul**; mapa base OSM (y filtro CSS para noche) en vez de CARTO | vaul monta un Radix Dialog siempre modal: oculta el mapa y el buscador a lectores de pantalla y atrapa el foco, incompatible con una hoja persistente. CARTO responde "API KEY REQUIRED" sin clave |
+| D22 | 2026-12-02 | **Sendero aislado** (CU-11 A1) = tramo fuera del componente conexo principal (el de mayor longitud, `fn_componentes_red`), no «algún extremo a > 1 m» | Es lo que de verdad «no podrá usarse en las rutas»: un ramal sin salida hacia una puerta no se marca, y una unión que solo *parece* tocar la red sí. Mismo criterio en el aviso y en el panel de salud (S7) |
+| D23 | 2026-12-02 | **Unión en T**: al guardar, si un extremo cae a ≤ 1 m del interior de otro tramo, ese tramo se parte ahí (`fn_conectar_sendero`) y el extremo se pega al corte | `pgr_createTopology` solo une extremo con extremo; sin esto un sendero visualmente conectado queda fuera de la red. Solo mira los extremos del tramo escrito |
 
 ## Trampas conocidas
 
@@ -61,6 +63,8 @@ Lo que un agente o compañero necesita saber y **no** se deduce del código ni d
 - **Shapefile:** nombres de campo de ≤ 10 caracteres, un solo tipo de geometría por archivo, codificación según `.cpg` (sin `.cpg`, ArcMap en español usa CP1252).
 - **Leaflet ocupa z-index 200–1000:** toda UI flotante va en ≥ 1100 (DESIGN_SYSTEM §5.1). Los portales de Radix necesitan `z-[1400]`.
 - **`backdrop-filter`** cuesta en celulares de gama baja: un solo panel de vidrio grande a la vez y nunca vidrio animado.
+- **`ST_IsValid` de una LineString que se cruza a sí misma es `true`** (OGC): no sirve para rechazar senderos raros; solo atrapa largo 0.
+- **`pgr_createTopology` reescribe `source/target` y recrea `sendero_vertices_pgr` en cada llamada** (`clean := true`): los ids de nodo cambian; nunca guardarlos fuera de la red.
 - **vaul no sirve para hojas persistentes:** `modal={false}` no llega al Dialog de Radix (aria-hidden sobre el resto + focus trap). Ver D21.
 - **Teselas CARTO:** exigen API key (marca de agua "API KEY REQUIRED"); usar OSM/Esri.
 - **No llames `flushSync`/`createRoot` durante un render** (p. ej. al generar `divIcon`): hazlo al cargar el módulo (`features/mapa/iconos.jsx`). Tampoco uses `react-dom/server` en el cliente: pesa ~65 kB gzip.
