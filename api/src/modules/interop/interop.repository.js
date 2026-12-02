@@ -21,7 +21,7 @@ export async function extensiones4326(pool, capas) {
 export const PALETA = ['#64748B', '#A16207', '#4D7C0F', '#0369A1', '#7E22CE', '#BE123C']
 export const LOTE = 1000
 
-const CAPA_EXTERNA = `id_capa AS id, nombre, grupo_origen AS "grupoOrigen", formato_origen AS "formatoOrigen",
+export const CAPA_EXTERNA = `id_capa AS id, nombre, grupo_origen AS "grupoOrigen", formato_origen AS "formatoOrigen",
   archivo_origen AS "archivoOrigen", capa_origen AS "capaOrigen", srid_origen AS "sridOrigen",
   tipo_geometria AS "tipoGeometria", campos, campo_etiqueta AS "campoEtiqueta", estilo,
   visible_publico AS "visiblePublico", total_entidades AS "totalEntidades", importado_en AS "importadoEn"`
