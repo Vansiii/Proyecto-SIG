@@ -155,6 +155,22 @@
   --color-secondary: var(--secondary);
 }
 
+/* CU-10 S5: se imprime siempre en claro (el navegador quita los fondos y el texto claro desaparecería). */
+@media print {
+  .dark {
+    --bg: #fff;
+    --surface: #fff;
+    --surface-2: var(--color-niebla-100);
+    --border: var(--color-niebla-200);
+    --text: var(--color-niebla-900);
+    --text-muted: var(--color-niebla-600);
+    color-scheme: light;
+  }
+  @page {
+    margin: 12mm;
+  }
+}
+
 @layer base {
   body {
     background: var(--color-bg);

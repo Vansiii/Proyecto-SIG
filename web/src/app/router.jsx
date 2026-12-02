@@ -57,6 +57,13 @@ export const rutas = [
             }),
           },
           {
+            path: 'infraestructura',
+            lazy: async () => ({
+              Component: (await import('@/features/reportes/TablaInfraestructuraPage.jsx'))
+                .default,
+            }),
+          },
+          {
             path: '*',
             lazy: async () => ({
               Component: (await import('@/features/admin/ProximamentePage.jsx')).default,
