@@ -79,7 +79,7 @@ describe('«¿Qué hay aquí?» (CU-08 A1, T-013)', () => {
     await userEvent.click(boton())
     expect(requestPermission).toHaveBeenCalledOnce()
     // M9/M10: aparece mi ubicación; la brújula marca el norte mientras barre el radar.
-    await vi.waitFor(() => expect(document.querySelector('.aqui.aqui-buscando')).toBeTruthy())
+    await vi.waitFor(() => expect(document.querySelector('.aqui-buscando .aqui')).toBeTruthy())
     act(() =>
       window.dispatchEvent(
         Object.assign(new Event('deviceorientation'), { webkitCompassHeading: 359.5 }),
@@ -98,7 +98,7 @@ describe('«¿Qué hay aquí?» (CU-08 A1, T-013)', () => {
     expect(toast.success).toHaveBeenCalledWith('Defensoría Universitaria · a 40 m')
     expect(toast.info).not.toHaveBeenCalled()
     // Hallado: el cono y mi ubicación siguen hasta cerrar la ficha.
-    expect(document.querySelector('.aqui:not(.aqui-buscando)')).toBeTruthy()
+    expect(document.querySelector('.leaflet-container:not(.aqui-buscando) .aqui')).toBeTruthy()
     await userEvent.click(screen.getByRole('button', { name: 'Volver' }))
     await vi.waitFor(() => expect(document.querySelector('.aqui')).toBeNull())
   })
@@ -157,6 +157,7 @@ describe('«¿Qué hay aquí?» (CU-08 A1, T-013)', () => {
     expect(toast.info).toHaveBeenLastCalledWith(
       `No hay un órgano especial a menos de 150 m en esa dirección. ${TEXTOS.nada}`,
     )
+    expect(document.querySelector('.aqui-buscando')).toBeNull()
     expect(document.querySelector('.aqui')).toBeNull()
   })
 })

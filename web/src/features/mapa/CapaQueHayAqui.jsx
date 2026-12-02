@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect } from 'react'
 import L from 'leaflet'
 import { Circle, Marker, useMap } from 'react-leaflet'
 import { useDeviceOrientation } from './dispositivo.js'
@@ -8,7 +8,8 @@ const CELESTE = '#398ccb' // --color-celeste-500
 const reducido = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
 // M9 (punto con pulso) + M10 (cono ±30° que gira con la brújula y radar mientras busca). Un solo
-// ícono fijo: el giro y las fases van por estilo/clase sobre su elemento (setIcon reiniciaría el barrido).
+// ícono fijo: el giro (--rumbo) y las fases van como clase/variable en el contenedor del mapa, que es
+// estable. En el elemento del ícono no: Leaflet rehace su className al volver a agregar la capa.
 const ICONO = L.divIcon({
   className: 'aqui',
   iconSize: [160, 160],
@@ -26,7 +27,6 @@ export default function CapaQueHayAqui() {
   const map = useMap()
   const { aqui, rumboRef } = useMapa()
   const rumbo = useDeviceOrientation(!!aqui?.conBrujula)
-  const marcador = useRef(null)
   const posicion = aqui?.posicion
   const lat = posicion?.lat
   const lng = posicion?.lng
@@ -35,13 +35,14 @@ export default function CapaQueHayAqui() {
     rumboRef.current = rumbo
   }, [rumbo, rumboRef])
 
+  const buscando = aqui?.fase === 'buscando'
   useEffect(() => {
-    const el = marcador.current?.getElement()
-    if (!el) return
-    el.classList.toggle('aqui-buscando', aqui?.fase === 'buscando')
+    const el = map.getContainer()
+    el.classList.toggle('aqui-buscando', buscando)
     el.classList.toggle('aqui-con-rumbo', rumbo !== null)
     if (rumbo !== null) el.style.setProperty('--rumbo', `${rumbo}deg`)
-  }, [aqui?.fase, rumbo, lat])
+    return () => el.classList.remove('aqui-buscando', 'aqui-con-rumbo')
+  }, [buscando, rumbo, map])
 
   // Al tener la posición, la cámara va a «mi ubicación» (sin vuelo con movimiento reducido).
   useEffect(() => {
@@ -62,7 +63,6 @@ export default function CapaQueHayAqui() {
         pathOptions={{ color: CELESTE, weight: 1, opacity: 0.6, fillOpacity: 0.12 }}
       />
       <Marker
-        ref={marcador}
         position={centro}
         icon={ICONO}
         interactive={false}
