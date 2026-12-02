@@ -270,7 +270,7 @@
 
 /* Móvil: el zoom queda sobre la hoja inferior (anclaje de 96 px) */
 @media (max-width: 767px) {
-  .leaflet-bottom.leaflet-right {
+  .mapa-vineta .leaflet-bottom.leaflet-right {
     margin-bottom: 108px;
   }
 }
