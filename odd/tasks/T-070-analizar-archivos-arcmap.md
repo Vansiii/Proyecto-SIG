@@ -32,7 +32,7 @@
 - [x] **1.3** (S2, S4) `interop/gdal.js`: `leerDataset(ruta, {encoding})` con ogrinfo → modelo normalizado + tests · evidencia: `gdal.test.js` (omitidas, srid EPSG/CRS84/null, CP1252 sin .cpg, sin shell, 422 por tiempo) · commit: 3428336
 - [x] **1.4** (S2, S3) Endpoint `analizar` + test 415 por formato · evidencia: 415 con la instrucción para .mxd/.lyr/.mdb/.shp suelto; 13 peticiones reales contra `entorno.py` (`.harness/evidencias/T-070/api-peticiones.txt`) · commit: 8943283
 - [x] **1.5** (S6) Fixture `api/test/fixtures/UAGRM.gdb.zip` y test de integración · evidencia: Modulo 38 MultiPolygon, OrganoEspecial 6 Point, Infraestructura 1, Facultad omitida, srid 32720, «Pabellón» bien; real: extensión 4326 de PostGIS [-63.199, -17.777, -63.193, -17.773] · commit: 8943283
-- [ ] **1.6** Pasada de escritorio (ArcMap 10.8 y QGIS contra lo que dijo la API) · evidencia: `.harness/evidencias/T-070/escritorio/guion.md` listo → 3e
+- [x] **1.6** Pasada de escritorio (ArcMap 10.8 y QGIS contra lo que dijo la API) · evidencia: `escritorio.py revisar T-070` en verde; 9/9 pasos con capturas revisadas en `.harness/evidencias/T-070/escritorio/` (paso 6 repetido, L7) · commit: (docs de este cierre)
 - [ ] Verificación final (`--cambiados --todo`, `--dependencias`) → lote
 
 ## Log
@@ -41,4 +41,5 @@
 - **L3** — Sin 7-Zip en las PC del equipo: el usuario eligió `7zip-bin` (D28). En el contenedor, `USE_SYSTEM_7ZA=true` usa el p7zip de apt; la imagen no se construyó en esta sesión → lote/T-061.
 - **L4** — Decisiones de contrato en D29: `carga.json` como lista blanca para T-071, A3 = volver a subir con `encoding`, extensión en 4326 desde PostGIS, códigos `ARCHIVO_INSEGURO` (400), `ARCHIVO_GRANDE` (413), `TIEMPO_AGOTADO`/`ARCHIVO_DANADO`/`SIN_CAPAS` (422). Cualquier falla del análisis borra la carga (A4).
 - **L5** — Seguridad: nombre del usuario nunca forma la ruta (`original.<ext>`), `7za l -slt` antes de extraer (rechaza `..`, rutas absolutas, enlaces simbólicos, > 10 000 archivos o > 500 MB declarados), `-pX` para que un comprimido con contraseña falle en vez de esperar teclado, `execFile` sin shell con tope de tiempo y de salida. Límite conocido: los tamaños son los declarados en el índice (lo acota el tope de tiempo).
+- **L7** (2026-12-02, 3e) — Escritorio: pasos 1–5 y 7–9 coinciden con la API. El paso 6 falló por la expectativa, no por la API: el `.dbf` sin `.cpg` (LDID 0) guarda `ó`=0xF3 (CP1252) y la API lo lee bien, pero ArcMap 10.8 lo decodifica con su valor por defecto («Pabellen»). Se reescribió el paso: sin `.cpg` → «Pabellen» (justifica A3); el mismo `.dbf` con `.cpg` «1252» → «Pabellón». Para T-072/T-073: todo shapefile exportado lleva `.cpg`.
 - **L6** — `harness.json › escritorio.patron` apuntaba a `api/src/modules/arcmap/` (no existe); corregido a `interop/` para que la 3e se exija.
