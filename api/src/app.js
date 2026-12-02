@@ -8,6 +8,7 @@ import { crearAmbientesRouter, crearGeometriaRouter } from './modules/geometria/
 import { crearOrganosRouter } from './modules/organos/organos.routes.js'
 import { crearCapasRouter } from './modules/capas/capas.routes.js'
 import { crearPuntosRouter, crearSenderosRouter } from './modules/senderos/senderos.routes.js'
+import { crearReportesRouter } from './modules/reportes/reportes.routes.js'
 import { manejarErrores, noEncontrado } from './middlewares/error.js'
 
 export function crearApp({
@@ -45,6 +46,7 @@ export function crearApp({
   app.use('/api/capas', crearCapasRouter({ pool }))
   app.use('/api/senderos', crearSenderosRouter({ pool, jwtSecret }))
   app.use('/api/puntos', crearPuntosRouter({ pool, jwtSecret }))
+  app.use('/api/reportes', crearReportesRouter({ pool, jwtSecret }))
 
   app.use(noEncontrado)
   app.use(manejarErrores)
