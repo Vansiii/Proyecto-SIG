@@ -19,14 +19,17 @@
 - [x] **1.2** (S3) Endpoint `importar` + tests (éxito, rollback por capa, idCarga vencido) · evidencia: `importar.test.js` (201 38+6+1, ROLLBACK de la capa que falla y el resto guardado, 410, 422 lista blanca/SRID/etiqueta, 401) · commit: 2c84058
 - [x] **1.3** (S4) Mínimo de T-072/T-073 para el resumen: `GET /capas-externas/:id/geojson` y `PUT /capas-externas/:id` solo `{visiblePublico}` + tests · evidencia: `capas-externas.test.js`; 5/6 mutaciones fallan, la del filtro SQL se prueba en PostGIS (peticiones 14–17) · commit: 265ad6e
 - [x] **1.4** Peticiones reales contra `entorno.py` (caso feliz, errores, S5 en PostGIS) · evidencia: 18 peticiones en `.harness/evidencias/T-071/api-peticiones.txt`: 38+6+1 en 4326 todas válidas, S5 a ≤ 0,007 m de `organos_datos.json`, SRID 999999 → 422 sin dejar capa y reintento con 32720 → 201 · commit: (docs)
-- [ ] **2.1** (S1) Dropzone + stepper + progreso · evidencia: — · commit: —
-- [ ] **2.2** (S2) Tarjetas de revisión con mini-mapa y muestra · evidencia: — · commit: —
-- [ ] **2.3** (S4) Resumen y acciones · evidencia: — · commit: —
-- [ ] **2.4** (S5) Prueba de integración con `UAGRM.gdb` · evidencia: — · commit: —
+- [x] **2.1** (S1) Dropzone + stepper + progreso · evidencia: `interop.test.jsx` (XHR: 50 % → `aria-valuenow`, A1 con la instrucción); capturas `capas-arcmap-*` revisadas · commit: be0721c, 76d7467
+- [x] **2.2** (S2) Tarjetas de revisión con mini-mapa y muestra · evidencia: tests A2 (SRID 32720, «¿SRID correcto?»), A3 (reanaliza con `encoding` y conserva lo escrito); capturas `revision-*` · commit: be0721c, 86e57ec
+- [x] **2.3** (S4) Resumen y acciones · evidencia: tests (texto de ux-patterns, PUT por capa, GeoJSON al «Ver en el mapa», reintento solo de las fallidas); capturas `resumen-*` · commit: be0721c, 0f777d2
+- [x] **2.4** (S5) Prueba de integración con `UAGRM.gdb` · evidencia: `importar.test.js` (6 órganos a < 1 m) y PostGIS real (máx. 0,007 m, petición 8 de `api-peticiones.txt`); en el navegador real se importó la gdb completa (capturas `resumen-*`) · commit: 2c84058
+- [ ] **3e** Pasada de escritorio: lo importado en PostGIS sobre `UAGRM.gdb` en ArcMap 10.8 y QGIS (`.harness/evidencias/T-071/escritorio/guion.md`) · evidencia: — · commit: —
+- [ ] Verificación final (`--cambiados --todo`, `--dependencias`) → lote
 
 ## Log
 - **L1** — Definida en planificación (2026-11-30).
 - **L2** (2026-12-02, /partes) — Rama apilada sobre `feat/T-070-analizar-arcmap` (lote sin subir).
 - **L3** — Contrato de `importar` (D30): valida todo antes de convertir (422 y nada importado); `idCarga` no UUID → 422, sin `carga.json` → 410 `CARGA_VENCIDA`; respuesta `201` en orden del pedido con `CapaExterna` o `{nombreOrigen, error}` por capa; si todas fallan → 422 `IMPORTACION_FALLIDA`; la carga se borra solo si no falló ninguna (así se reintenta). `carga.json` suma `srid`, `tipoGeometria` y `campos` por capa. Capa de origen que empieza con «-» se rechaza (no llega a ogr2ogr como opción).
 - **L5** — La base del entorno (`sig_h_12020319`) no tenía la 004 (se creó antes de T-070): se aplicó a mano. Tras reiniciar la PC hay que levantar Docker y `docker compose up -d db` antes de `entorno.py reiniciar`.
+- **L6** — Parte 2: 13 mutaciones de la web fallan; teclado en Chrome real (`teclado.txt`): el foco caía en `<body>` al terminar el análisis, corregido (76d7467). Capturas en tres tandas: la barra fija quedaba bajo los mini-mapas (`isolate`), la vista previa mostraba `Shape_*` y el mapa del resumen no encuadraba en oscuro (encuadre único al cargar todas las capas). Decisiones en D30.
 - **L4** — S4 pide «Ver en el mapa» y «Publicar» que usan endpoints de T-072/T-073 (que dependen de esta). Usuario: adelantar lo mínimo aquí (1.3); T-072/T-073 lo amplían.
