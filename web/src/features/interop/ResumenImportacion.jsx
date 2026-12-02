@@ -1,7 +1,7 @@
 import { useMutation, useQueries } from '@tanstack/react-query'
 import L from 'leaflet'
 import { CircleCheck, CircleX, Globe, Map as IconoMapa, RotateCcw, Upload } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { GeoJSON, MapContainer, TileLayer, useMap } from 'react-leaflet'
 import { toast } from 'sonner'
 import Button from '@/shared/components/ui/Button.jsx'
@@ -11,15 +11,18 @@ import { obtenerGeojsonCapa, publicarCapa } from './api.js'
 import { textoResumen } from './revision.js'
 import 'leaflet/dist/leaflet.css'
 
-// Encuadra todas las capas recién importadas.
+// Encuadra una sola vez, cuando llegaron todas las capas (así no deshace el zoom del usuario).
 function Encuadre({ colecciones }) {
   const map = useMap()
+  const listas = colecciones.every(Boolean)
+  const hecho = useRef(false)
   useEffect(() => {
-    const features = colecciones.filter(Boolean).flatMap((c) => c.features)
-    if (!features.length) return
-    const b = L.geoJSON({ type: 'FeatureCollection', features }).getBounds()
-    if (b.isValid()) map.fitBounds(b, { padding: [24, 24], maxZoom: 19 })
-  }, [colecciones, map])
+    if (!listas || hecho.current) return
+    hecho.current = true
+    const features = colecciones.flatMap((c) => c.features)
+    const b = features.length && L.geoJSON({ type: 'FeatureCollection', features }).getBounds()
+    if (b && b.isValid()) map.invalidateSize().fitBounds(b, { padding: [24, 24], maxZoom: 19 })
+  }, [listas, colecciones, map])
   return null
 }
 
