@@ -59,8 +59,13 @@ export const rutas = [
           {
             path: 'infraestructura',
             lazy: async () => ({
-              Component: (await import('@/features/reportes/TablaInfraestructuraPage.jsx'))
-                .default,
+              Component: (await import('@/features/reportes/TablaInfraestructuraPage.jsx')).default,
+            }),
+          },
+          {
+            path: 'capas-arcmap',
+            lazy: async () => ({
+              Component: (await import('@/features/interop/CapasArcmapPage.jsx')).default,
             }),
           },
           {
