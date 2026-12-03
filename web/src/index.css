@@ -428,3 +428,56 @@
     transition: none;
   }
 }
+
+/* M7 (§7.2, CU-09): la ruta se dibuja sola (stroke-dashoffset; --len lo pone CapaRuta) y los puntos de
+   seguridad laten con un anillo escalonado. Con movimiento reducido aparece todo ya dibujado. */
+@keyframes ruta-trazar {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.ruta-trazo {
+  stroke-dasharray: var(--len);
+  stroke-dashoffset: var(--len);
+  animation: ruta-trazar 1400ms ease-out forwards;
+}
+@keyframes ruta-ping {
+  from {
+    transform: scale(0.6);
+    opacity: 0.9;
+  }
+  to {
+    transform: scale(1.9);
+    opacity: 0;
+  }
+}
+.ruta-ping > span {
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  border: 2px solid var(--color-rojo-600);
+  animation: ruta-ping 1.8s ease-out infinite;
+}
+.ruta-destino > span {
+  display: block;
+  width: 22px;
+  height: 22px;
+  border-radius: 9999px;
+  background: var(--color-rojo-600);
+  border: 3px solid #fff;
+  box-shadow: var(--shadow-2, 0 2px 8px rgb(0 0 0 / 0.35));
+}
+.modo-mira,
+.modo-mira .leaflet-interactive {
+  cursor: crosshair !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ruta-trazo {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+  .ruta-ping > span {
+    animation: none;
+    opacity: 0.35;
+  }
+}

@@ -198,7 +198,7 @@ describe('T-012 ficha', () => {
     expect(screen.getByText('Función de Corte Electoral Universitaria')).toBeInTheDocument()
     expect(screen.getAllByText('(sin dato)').length).toBeGreaterThan(0)
     expect(screen.getByRole('link', { name: /Llamar/ })).toHaveAttribute('href', 'tel:3365533')
-    expect(screen.getByRole('button', { name: 'Cómo llegar' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Cómo llegar' })).toBeEnabled() // T-041
   })
 
   it('S4: Compartir copia el enlace si no hay Web Share API', async () => {

@@ -1,4 +1,5 @@
-import { useNavigate, useParams } from 'react-router'
+import { useLocation, useNavigate, useParams } from 'react-router'
+import { PanelRuta, urlRuta } from '@/features/rutas'
 import { Tabs } from '@/shared/components/ui/Tabs.jsx'
 import FichaOrgano from './FichaOrgano.jsx'
 import ListaOrganos from './ListaOrganos.jsx'
@@ -10,7 +11,16 @@ const Pronto = ({ children }) => <p className="text-text-muted p-2 text-sm">{chi
 export default function ContenidoPanel() {
   const { id } = useParams()
   const navigate = useNavigate()
-  if (id) return <FichaOrgano id={id} onCerrar={() => navigate('/')} />
+  const { pathname } = useLocation()
+  if (pathname === '/ruta') return <PanelRuta />
+  if (id)
+    return (
+      <FichaOrgano
+        id={id}
+        onCerrar={() => navigate('/')}
+        onComoLlegar={() => navigate(urlRuta(id))}
+      />
+    )
   return (
     <Tabs
       defaultValue="explorar"
@@ -23,7 +33,11 @@ export default function ContenidoPanel() {
         {
           value: 'ruta',
           label: 'Ruta',
-          content: <Pronto>Elige un órgano para trazar tu ruta a pie.</Pronto>,
+          content: (
+            <Pronto>
+              Abre la ficha de un órgano y toca «Cómo llegar» para trazar tu ruta a pie.
+            </Pronto>
+          ),
         },
         {
           value: 'capas',
