@@ -4,7 +4,7 @@
 - **Clase:** Grande · **Riesgo:** 🔴 alto (cálculo de rutas, GPS)
 - **Rama:** `feat/T-041-trazar-ruta` · **Pronóstico:** ~750 líneas
 - **Skills:** `postgis-sql`, `api-endpoint`, `geo-mobile`, `leaflet-map`, `ui-design-system`, `ux-patterns`
-- **Estado:** ⬜ Pendiente
+- **Estado:** ✅ Hecha
 
 ## Objetivo
 La experiencia estrella: elegir "Cómo llegar" y ver la ruta dibujarse sola por los senderos, con los puntos de seguridad latiendo a lo largo del camino.
@@ -23,12 +23,13 @@ La experiencia estrella: elegir "Cómo llegar" y ver la ruta dibujarse sola por 
 - **S7** — "**A3.** GPS no disponible: si en el paso 2 no se obtiene la ubicación, el sistema pide elegir el punto de inicio en el mapa."
 
 ## Tasks
-- [ ] **1.1** (S2, S3, S5, S6) Módulo `rutas` (nodo más cercano, Dijkstra, unión de geometría, seguridad, fuera del campus) + tests · evidencia: — · commit: —
-- [ ] **1.2** (S4) Generación de `pasos` (rumbo entre tramos → "gira a la izquierda/derecha", distancia) + tests · evidencia: — · commit: —
-- [ ] **2.1** (S1, S7) `SelectorOrigen` con GPS, mapa y entradas · evidencia: — · commit: —
-- [ ] **2.2** (S4) `RutaView`: capa de ruta con casing y animación M7, marcadores de seguridad · evidencia: — · commit: —
-- [ ] **2.3** (S4) `RouteSummary` + `StepList` (al tocar un paso, la cámara va al tramo) · evidencia: — · commit: —
-- [ ] **2.4** (S4) URL compartible y botón "Cómo llegar" habilitado en la ficha · evidencia: — · commit: —
+- [x] **1.1** (S2, S3, S5, S6) Módulo `rutas` (nodo más cercano, Dijkstra, unión de geometría, seguridad, fuera del campus) + tests · evidencia: `db/migrations/005_ruta_corta.sql` (`fn_ruta_corta`) + `db/tests/rutas.sql` OK (106,0 m ±1, orden de seguridad, aislado/vacío sin filas); `api/src/modules/rutas` + `rutas.test.js` (19 tests con pasos); probado contra PostGIS real con supertest · commit: b3767ae
+- [x] **1.2** (S4) Generación de `pasos` (rumbo entre tramos → "gira a la izquierda/derecha", distancia) + tests · evidencia: `pasos.js` (giro ≥ 30° también dentro de un tramo) + `pasos.test.js` · commit: b3767ae
+- [x] **2.1** (S1, S7) `SelectorOrigen` con GPS, mapa y entradas · evidencia: `SelectorOrigen.jsx`, test A3 (sin GPS → modo mapa) · commit: 30d97b1
+- [x] **2.2** (S4) `RutaView`: capa de ruta con casing y animación M7, marcadores de seguridad · evidencia: `CapaRuta.jsx` + CSS M7 (trazo, punto, ping); sin verificación visual en navegador (extensión Chrome no conectada) · commit: 30d97b1
+- [x] **2.3** (S4) `RouteSummary` + `StepList` (al tocar un paso, la cámara va al tramo) · evidencia: `ResumenRuta.jsx`, `ListaPasos.jsx` (tocar paso → cámara) · commit: 30d97b1
+- [x] **2.4** (S4) URL compartible y botón "Cómo llegar" habilitado en la ficha · evidencia: URL `/ruta?hasta=&desde=` y «Cómo llegar» habilitado en la ficha; `rutas.test.jsx` (7) · commit: 30d97b1
 
 ## Log
 - **L1** — Definida en planificación (2026-11-30).
+- **L2** — Implementada (2026-12-02). Origen fuera del campus → entrada del campus más cercana con aviso; origen > 50 m de la red → aviso (primer tramo en línea recta); origen y destino en el mismo nodo = sin camino (ponytail en la migración). `GET /api/rutas/entradas` alimenta el selector. Pendiente fuera de código: verificación visual de M7 en navegador y caminata real (T-063).
