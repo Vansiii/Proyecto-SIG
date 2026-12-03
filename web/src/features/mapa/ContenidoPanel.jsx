@@ -1,9 +1,11 @@
 import { useLocation, useNavigate, useParams } from 'react-router'
+import { FichaEntidadExterna } from '@/features/capas-externas'
 import { PanelRuta, urlRuta } from '@/features/rutas'
 import { Tabs } from '@/shared/components/ui/Tabs.jsx'
 import FichaOrgano from './FichaOrgano.jsx'
 import ListaOrganos from './ListaOrganos.jsx'
 import PanelCapas from './PanelCapas.jsx'
+import { useMapa } from './useMapa.js'
 
 const Pronto = ({ children }) => <p className="text-text-muted p-2 text-sm">{children}</p>
 
@@ -12,7 +14,10 @@ export default function ContenidoPanel() {
   const { id } = useParams()
   const navigate = useNavigate()
   const { pathname } = useLocation()
+  const { entidadExterna, setEntidadExterna } = useMapa()
   if (pathname === '/ruta') return <PanelRuta />
+  if (!id && entidadExterna)
+    return <FichaEntidadExterna entidad={entidadExterna} onCerrar={() => setEntidadExterna(null)} />
   if (id)
     return (
       <FichaOrgano

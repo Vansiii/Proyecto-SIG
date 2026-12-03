@@ -87,6 +87,8 @@ function montar(responder) {
     'fetch',
     vi.fn(async (url, op = {}) => {
       peticiones.push({ url, metodo: op.method ?? 'GET', cuerpo: op.body && JSON.parse(op.body) })
+      // T-073: la página también lista las capas ya importadas.
+      if (url === '/api/capas-externas' && (op.method ?? 'GET') === 'GET') return new Response('[]')
       const [status, cuerpo] = responder(url, op)
       return new Response(JSON.stringify(cuerpo), { status })
     }),

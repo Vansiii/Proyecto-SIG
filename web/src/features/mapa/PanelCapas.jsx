@@ -1,3 +1,8 @@
+import { Download } from 'lucide-react'
+import { Suspense, useState } from 'react'
+import { useCapasExternas } from '@/features/capas-externas'
+import { ExportarDialog } from '@/features/interop'
+import Button from '@/shared/components/ui/Button.jsx'
 import Switch from '@/shared/components/ui/Switch.jsx'
 import { BASEMAPS } from '@/shared/config/basemaps.js'
 import { TIPOS_ORGANO, TIPOS_PUNTO } from '@/shared/config/tiposOrgano.js'
@@ -14,7 +19,9 @@ const Grupo = ({ titulo, children }) => (
 
 // Leyenda interactiva (§9.3): glifo + etiqueta + interruptor; el cursor resalta sus elementos.
 export default function PanelCapas() {
-  const { ocultos, alternar, setResaltado, base, setBase } = useMapa()
+  const { ocultos, alternar, setResaltado, base, setBase, externas, alternarExterna } = useMapa()
+  const { data: capasExternas } = useCapasExternas()
+  const [exportando, setExportando] = useState(false)
   const fila = (clave, { etiqueta, color, Glifo }) => (
     <div
       key={clave}
@@ -51,6 +58,43 @@ export default function PanelCapas() {
         {lineal('ambientes', 'Ambientes de los órganos', '#1D327B')}
         {lineal('senderos', 'Senderos', '#959DB2')}
       </Grupo>
+      {capasExternas?.length > 0 && (
+        <Grupo titulo="Otros grupos (ArcMap)">
+          {capasExternas.map((c) => (
+            <div key={c.id} className="flex items-center gap-2 px-2">
+              <span
+                aria-hidden
+                className="size-7 shrink-0 rounded-full border-2 border-dashed"
+                style={{ borderColor: c.estilo?.color, background: `${c.estilo?.color}33` }}
+              />
+              <div className="flex-1">
+                <Switch
+                  label={c.grupoOrigen ? `${c.nombre} · ${c.grupoOrigen}` : c.nombre}
+                  checked={externas.has(c.id)}
+                  onCheckedChange={() => alternarExterna(c.id)}
+                />
+              </div>
+            </div>
+          ))}
+        </Grupo>
+      )}
+      <Grupo titulo="Descargar">
+        <div className="px-2">
+          <Button
+            variant="glass"
+            icon={Download}
+            onClick={() => setExportando(true)}
+            className="w-full"
+          >
+            Descargar datos
+          </Button>
+        </div>
+      </Grupo>
+      {exportando && (
+        <Suspense fallback={null}>
+          <ExportarDialog open onOpenChange={setExportando} />
+        </Suspense>
+      )}
       <Grupo titulo="Mapa base">
         <div role="radiogroup" aria-label="Mapa base" className="flex flex-wrap gap-2 px-2">
           {[['auto', 'Automático'], ...Object.entries(BASEMAPS).map(([k, b]) => [k, b.nombre])].map(

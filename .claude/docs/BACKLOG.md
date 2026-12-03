@@ -54,9 +54,9 @@ Orden: primero lo de **riesgo alto**, porque fija la arquitectura y los datos (P
 |---|---|---|---|---|---|---|
 | [T-050](../../odd/tasks/T-050-tabla-infraestructura.md) | Tabla de infraestructura | 10 | P | 🟢 | T-033 | ✅ |
 | [T-051](../../odd/tasks/T-051-exportar-tabla.md) | Exportar tabla a PDF y Excel | 10 | P | 🟠 | T-050 | ✅ |
-| [T-072](../../odd/tasks/T-072-capas-externas-mapa.md) | Capas de otros grupos en el mapa público | 06/08 ext. | P | 🟠 | T-071, T-010 | ⬜ |
-| [T-073](../../odd/tasks/T-073-gestionar-capas-externas.md) | Gestionar capas externas | 12 | P | 🟢 | T-071 | ⬜ |
-| [T-074](../../odd/tasks/T-074-exportar-arcmap.md) | Exportar capas para ArcMap | 13 | G | 🟠 | T-071 | ⬜ |
+| [T-072](../../odd/tasks/T-072-capas-externas-mapa.md) | Capas de otros grupos en el mapa público | 06/08 ext. | P | 🟠 | T-071, T-010 | ✅ |
+| [T-073](../../odd/tasks/T-073-gestionar-capas-externas.md) | Gestionar capas externas | 12 | P | 🟢 | T-071 | ✅ |
+| [T-074](../../odd/tasks/T-074-exportar-arcmap.md) | Exportar capas para ArcMap | 13 | G | 🟠 | T-071 | 🟡 |
 | [T-060](../../odd/tasks/T-060-auditoria-ux-a11y.md) | Auditoría responsive y de accesibilidad | 06–13 | P | 🟢 | T-041, T-072 | ⬜ |
 | [T-065](../../odd/tasks/T-065-pulido-rendimiento.md) | Pulido de microinteracciones y rendimiento | — | P | 🟠 | T-060 | ⬜ |
 | [T-061](../../odd/tasks/T-061-despliegue.md) | Despliegue con Docker Compose y HTTPS | — | G | 🔴 | T-051, T-074 | ⬜ |
