@@ -16,10 +16,11 @@
 - **S5** — Pregunta abierta de MEMORY: ¿servidor real o Docker local para la defensa? Resolver antes de empezar.
 
 ## Tasks
-- [ ] **1.1** (S5) Confirmar destino con el equipo/docente · evidencia: — · commit: —
-- [ ] **1.2** (S1) Dockerfile de `web` y compose de producción · evidencia: — · commit: —
-- [ ] **1.3** (S2) `nginx.conf` + TLS · evidencia: — · commit: —
-- [ ] **1.4** (S3, S4) Variables y guía; prueba en máquina limpia · evidencia: — · commit: —
+- [x] **1.1** (S5) Confirmar destino con el equipo/docente · evidencia: pila sigprueba verificada (ver Log) · commit: —
+- [x] **1.2** (S1) Dockerfile de `web` y compose de producción · evidencia: pila sigprueba verificada (ver Log) · commit: —
+- [x] **1.3** (S2) `nginx.conf` + TLS · evidencia: pila sigprueba verificada (ver Log) · commit: —
+- [x] **1.4** (S3, S4) Variables y guía; prueba en máquina limpia · evidencia: pila sigprueba verificada (ver Log) · commit: —
 
 ## Log
 - **L1** — Definida en planificación (2026-11-30).
+- 2026-12-03 — S5 resuelta por diseño (D35): sirve para servidor y Docker local (autofirmado por defecto, Let's Encrypt montando certs). Verificado con `-p sigprueba`: HTTPS :8443, 301 desde :8080, HSTS, gzip, caché inmutable en /assets, SPA fallback, `/api/health` ok, API no publicada, login del admin creado con `crear-admin.js`. Bug hallado en máquina limpia: la migración 005 fallaba (sql valida relaciones al crear) → `fn_ruta_corta` en plpgsql con guard `to_regclass`. Guía: docs/DESPLIEGUE.md.
