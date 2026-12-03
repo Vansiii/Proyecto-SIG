@@ -30,6 +30,16 @@ export const obtenerFicha = async (pool, id) =>
     )
   ).rows[0]
 
+// CU-08 A1: la consulta espacial vive en fn_organo_en_direccion (db/migrations/003) y se prueba en db/tests.
+export const organoEnDireccion = async (pool, { lng, lat, rumbo, radioM, toleranciaGrados }) =>
+  (
+    await pool.query(
+      `SELECT id_organo AS "idOrgano", distancia_m AS "distanciaM"
+       FROM fn_organo_en_direccion($1, $2, $3, $4, $5)`,
+      [lng, lat, rumbo, radioM, toleranciaGrados],
+    )
+  ).rows[0]
+
 const ADMIN = `id_organo AS "idOrgano", nombre, tipo AS "tipoOrgano", descripcion, estado,
   fecha_actualizacion AS "fechaActualizacion"`
 

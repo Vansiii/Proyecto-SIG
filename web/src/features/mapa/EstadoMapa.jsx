@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { MapaContext } from './useMapa.js'
 
 // Estado compartido entre el mapa y el panel: capas ocultas, mapa base elegido,
@@ -10,6 +10,11 @@ export default function EstadoMapa({ children }) {
   const [filtro, setFiltro] = useState(null)
   // Recorrido guiado: null (apagado) | { indice, pausado }.
   const [recorrido, setRecorrido] = useState(null)
+  // «¿Qué hay aquí?» (T-013): null | { fase: 'ubicando'|'buscando'|'hallado', posicion, conBrujula, idOrgano }.
+  // El rumbo vivo va en un ref (cambia ~60 veces por segundo): lo escribe la capa y lo lee el botón.
+  const [aqui, setAqui] = useState(null)
+  const rumboRef = useRef(null)
+  const [sinPermiso, setSinPermiso] = useState(false) // CU-08 A2: el GPS fue denegado
   const valor = useMemo(
     () => ({
       ocultos,
@@ -27,8 +32,13 @@ export default function EstadoMapa({ children }) {
       setFiltro,
       recorrido,
       setRecorrido,
+      aqui,
+      setAqui,
+      rumboRef,
+      sinPermiso,
+      setSinPermiso,
     }),
-    [ocultos, base, resaltado, filtro, recorrido],
+    [ocultos, base, resaltado, filtro, recorrido, aqui, sinPermiso],
   )
   return <MapaContext.Provider value={valor}>{children}</MapaContext.Provider>
 }

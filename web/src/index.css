@@ -140,6 +140,35 @@
   --error: #f87171;
   --info: #60a5fa;
   color-scheme: dark;
+  /* Los semánticos de @theme se resuelven en :root; se vuelven a declarar para que `.dark` también valga
+     en un subárbol (botones de vidrio de la portada, que es azul en los dos temas). */
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-glass: var(--glass);
+  --color-border: var(--border);
+  --color-text: var(--text);
+  --color-text-muted: var(--text-muted);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-on-primary: var(--on-primary);
+  --color-secondary: var(--secondary);
+}
+
+/* CU-10 S5: se imprime siempre en claro (el navegador quita los fondos y el texto claro desaparecería). */
+@media print {
+  .dark {
+    --bg: #fff;
+    --surface: #fff;
+    --surface-2: var(--color-niebla-100);
+    --border: var(--color-niebla-200);
+    --text: var(--color-niebla-900);
+    --text-muted: var(--color-niebla-600);
+    color-scheme: light;
+  }
+  @page {
+    margin: 12mm;
+  }
 }
 
 @layer base {
@@ -257,7 +286,7 @@
 
 /* Móvil: el zoom queda sobre la hoja inferior (anclaje de 96 px) */
 @media (max-width: 767px) {
-  .leaflet-bottom.leaflet-right {
+  .mapa-vineta .leaflet-bottom.leaflet-right {
     margin-bottom: 108px;
   }
 }
@@ -280,8 +309,122 @@
 .mapa-sin-teselas .leaflet-container {
   background: var(--color-niebla-100);
 }
+
+/* M2 (§7.2): los marcadores caen (y −16 → 0, resorte vivo) y las capas aparecen con fade, 40 ms entre
+   elementos (--i). `translate` y no `transform`: el hover M3 usa transform y no deben pisarse. */
+@keyframes caer {
+  from {
+    translate: 0 -16px;
+    opacity: 0;
+  }
+}
+@keyframes aparecer {
+  from {
+    opacity: 0;
+  }
+}
+.marcador > span {
+  animation: caer 450ms cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
+  animation-delay: calc(var(--i, 0) * 40ms);
+}
+.capa-aparece {
+  animation: aparecer 400ms ease-out backwards;
+  animation-delay: calc(var(--i, 0) * 40ms);
+}
+
+/* §9.2: nombre del órgano en pastilla `caption` desde el zoom 17. Superficie sólida, no vidrio: varias
+   etiquetas a la vez con backdrop-filter cuestan en celulares de gama baja (MEMORY, trampas). */
+.leaflet-tooltip.etiqueta-mapa {
+  padding: 2px 10px;
+  border: 1px solid var(--color-border);
+  border-radius: 9999px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: 500 12px/16px var(--font-sans);
+  box-shadow: var(--shadow-2);
+}
+.leaflet-tooltip.etiqueta-mapa::before {
+  display: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .marcador > span {
+    transition: none;
+  }
+  .marcador > span,
+  .capa-aparece {
+    animation: none;
+  }
+}
+
+/* M9 + M10 (T-013, §7.2): mi ubicación con pulso y cono de visión que gira con la brújula (--rumbo);
+   el radar barre mientras se busca. Sin bloquear gestos del mapa. */
+.aqui {
+  pointer-events: none;
+}
+.aqui > * {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  border-radius: 9999px;
+}
+.aqui-cono,
+.aqui-radar {
+  width: 100%;
+  height: 100%;
+}
+.aqui-cono {
+  display: none;
+  rotate: var(--rumbo, 0deg);
+  transition: rotate 120ms linear;
+}
+.aqui-con-rumbo .aqui-cono {
+  display: block;
+}
+.aqui-punto {
+  width: 16px;
+  height: 16px;
+  background: var(--color-celeste-500);
+  border: 3px solid #fff;
+  box-shadow: var(--shadow-2);
+}
+.aqui-ping {
+  width: 16px;
+  height: 16px;
+  background: var(--color-celeste-400);
+  animation: aqui-ping 2s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+.aqui-radar {
+  display: none;
+  background: conic-gradient(from 0deg, transparent 0deg 300deg, rgb(57 140 203 / 0.45) 360deg);
+  animation: aqui-barrer 1.2s linear infinite;
+}
+.aqui-buscando .aqui-radar {
+  display: block;
+}
+@keyframes aqui-ping {
+  75%,
+  100% {
+    scale: 3;
+    opacity: 0;
+  }
+}
+@keyframes aqui-barrer {
+  to {
+    rotate: 360deg;
+  }
+}
+/* §7.3: sin pulso ni barrido; mientras busca, el radar queda como un anillo quieto. */
+@media (prefers-reduced-motion: reduce) {
+  .aqui-ping {
+    display: none;
+  }
+  .aqui-radar {
+    animation: none;
+    background: none;
+    border: 2px solid rgb(57 140 203 / 0.6);
+  }
+  .aqui-cono {
     transition: none;
   }
 }

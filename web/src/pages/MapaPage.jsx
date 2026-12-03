@@ -9,6 +9,7 @@ import ControlesMapa from '@/features/mapa/ControlesMapa.jsx'
 import HojaInferior from '@/features/mapa/HojaInferior.jsx'
 import CamaraRecorrido from '@/features/mapa/CamaraRecorrido.jsx'
 import CapasMapa from '@/features/mapa/CapasMapa.jsx'
+import CapaQueHayAqui from '@/features/mapa/CapaQueHayAqui.jsx'
 import RecorridoOrganos from '@/features/mapa/RecorridoOrganos.jsx'
 import EstadoMapa from '@/features/mapa/EstadoMapa.jsx'
 import MapaBase from '@/features/mapa/MapaBase.jsx'
@@ -64,6 +65,7 @@ export default function MapaPage() {
         <MapaBase>
           <CapasMapa />
           <CamaraRecorrido />
+          <CapaQueHayAqui />
         </MapaBase>
         <BuscadorFlotante ref={buscador} onAbrirPaleta={() => setPaleta(true)} />
         <ControlesMapa />

@@ -15,7 +15,18 @@ import {
   guardarFoto,
   listarTodos,
   obtenerFicha,
+  organoEnDireccion,
 } from './organos.repository.js'
+
+// CU-08 A1 (T-013): radio de búsqueda y medio ancho del cono de visión.
+export const CERCANO = { radioM: 150, toleranciaGrados: 30 }
+
+// Número decimal finito dentro de [min, max]; '' y '1e3' no pasan (Number('') sería 0).
+const numeroEn = (valor, min, max) => {
+  if (typeof valor !== 'string' || !/^-?\d+(\.\d+)?$/.test(valor)) return null
+  const n = Number(valor)
+  return n >= min && n <= max ? n : null
+}
 
 const TIPOS = [
   'corte_electoral',
@@ -125,6 +136,27 @@ export const crearOrganosRouter = ({ pool, jwtSecret, uploadsDir }) => {
           if (typeof q !== 'string' || (tipo !== null && !TIPOS.includes(tipo)))
             throw new HttpError(422, 'DATOS_INVALIDOS', 'Búsqueda no válida')
           res.json(await buscar(pool, { q, tipo }))
+        }),
+      )
+      // CU-08 A1: ficha del órgano al que apunta el celular. Sin `rumbo` (sin brújula, S3): el más cercano.
+      .get(
+        '/cercano',
+        asyncHandler(async (req, res) => {
+          const lat = numeroEn(req.query.lat, -90, 90)
+          const lng = numeroEn(req.query.lng, -180, 180)
+          const sinRumbo = req.query.rumbo === undefined
+          const rumbo = sinRumbo ? null : numeroEn(req.query.rumbo, 0, 360)
+          if (lat === null || lng === null || (!sinRumbo && rumbo === null))
+            throw new HttpError(422, 'DATOS_INVALIDOS', 'Ubicación o rumbo no válidos')
+          const hallado = await organoEnDireccion(pool, { lng, lat, rumbo, ...CERCANO })
+          const ficha = hallado && (await obtenerFicha(pool, hallado.idOrgano))
+          if (!ficha)
+            throw new HttpError(
+              404,
+              'SIN_ORGANO_CERCANO',
+              `No hay un órgano especial a menos de ${CERCANO.radioM} m en esa dirección`,
+            )
+          res.json({ ...ficha, distanciaM: Math.round(hallado.distanciaM) })
         }),
       )
       .get(
