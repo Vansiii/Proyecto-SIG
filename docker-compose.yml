@@ -18,19 +18,82 @@ services:
       timeout: 3s
       retries: 10
 
+  # T-061: aplica db/migrations (idempotentes) en cada arranque; las de init/ solo corren con el volumen vacío.
+  migrar:
+    profiles: [full]
+    image: pgrouting/pgrouting:16-3.4-3.6.1
+    environment:
+      PGHOST: db
+      PGUSER: ${POSTGRES_USER}
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      PGDATABASE: ${POSTGRES_DB}
+    volumes:
+      - ./db/migrations:/migraciones:ro
+    command: sh -c 'for f in /migraciones/*.sql; do echo "migración $$f"; psql -q -v ON_ERROR_STOP=1 -f "$$f" || exit 1; done'
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: "no"
+
   api:
     profiles: [full]
     build: ./api
+    restart: unless-stopped
     environment:
       DATABASE_URL: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
       JWT_SECRET: ${JWT_SECRET:?defina JWT_SECRET en .env}
       CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost:5173}
       PORT: "3000"
+      TRUST_PROXY: "1" # detrás del Nginx de `web` (límite de login por IP real)
+    volumes:
+      - uploads:/data/uploads
+    # Sin `ports`: la API solo es alcanzable desde `web` por la red interna (S2).
+    expose:
+      - "3000"
+    depends_on:
+      db:
+        condition: service_healthy
+      migrar:
+        condition: service_completed_successfully
+
+  # Nginx: entrega el build de React, reenvía /api y /uploads a `api` y termina TLS (único servicio público).
+  web:
+    profiles: [full]
+    build: ./web
+    restart: unless-stopped
+    environment:
+      HTTPS_PORT: ${HTTPS_PORT:-443}
+      SERVER_NAME: ${SERVER_NAME:-localhost}
     ports:
-      - "127.0.0.1:3000:3000"
+      - "${HTTP_PORT:-80}:80"
+      - "${HTTPS_PORT:-443}:443"
+    volumes:
+      - certs:/etc/nginx/certs
+    depends_on:
+      - api
+
+  # T-062: pg_dump -Fc diario (03:00) + fotos, 14 días. Los archivos quedan en ./backups del servidor.
+  backup:
+    profiles: [full]
+    image: pgrouting/pgrouting:16-3.4-3.6.1
+    restart: unless-stopped
+    environment:
+      PGHOST: db
+      PGUSER: ${POSTGRES_USER}
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      PGDATABASE: ${POSTGRES_DB}
+      RETENCION_DIAS: ${RETENCION_DIAS:-14}
+    volumes:
+      - ./deploy/respaldo.sh:/respaldo.sh:ro
+      - ./deploy/probar-restauracion.sh:/probar-restauracion.sh:ro
+      - ./backups:/backups
+      - uploads:/data/uploads:ro
+    entrypoint: ["sh", "/respaldo.sh", "programado"]
     depends_on:
       db:
         condition: service_healthy
 
 volumes:
   db_data:
+  uploads:
+  certs:

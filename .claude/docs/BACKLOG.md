@@ -59,8 +59,8 @@ Orden: primero lo de **riesgo alto**, porque fija la arquitectura y los datos (P
 | [T-074](../../odd/tasks/T-074-exportar-arcmap.md) | Exportar capas para ArcMap | 13 | G | 🟠 | T-071 | 🟡 |
 | [T-060](../../odd/tasks/T-060-auditoria-ux-a11y.md) | Auditoría responsive y de accesibilidad | 06–13 | P | 🟢 | T-041, T-072 | ⬜ |
 | [T-065](../../odd/tasks/T-065-pulido-rendimiento.md) | Pulido de microinteracciones y rendimiento | — | P | 🟠 | T-060 | ⬜ |
-| [T-061](../../odd/tasks/T-061-despliegue.md) | Despliegue con Docker Compose y HTTPS | — | G | 🔴 | T-051, T-074 | ⬜ |
-| [T-062](../../odd/tasks/T-062-respaldos.md) | Respaldo automático de la BD | — | P | 🟠 | T-061 | ⬜ |
+| [T-061](../../odd/tasks/T-061-despliegue.md) | Despliegue con Docker Compose y HTTPS | — | G | 🔴 | T-051, T-074 | ✅ |
+| [T-062](../../odd/tasks/T-062-respaldos.md) | Respaldo automático de la BD | — | P | 🟠 | T-061 | ✅ |
 | [T-063](../../odd/tasks/T-063-pruebas-campo.md) | Pruebas de campo en la Ciudad Universitaria | 08, 09 | P | 🟠 | T-061 | ⬜ |
 | [T-064](../../odd/tasks/T-064-actualizar-puds.md) | Actualizar documento PUDS y manual | — | P | 🟢 | T-063 | ⬜ |
 

@@ -46,6 +46,9 @@ BEGIN
   -- Red vacía → sin filas, sin error.
   DELETE FROM sendero;
   ASSERT NOT EXISTS (SELECT 1 FROM fn_ruta_corta(pa, pc)), 'red vacía';
+  -- BD recién creada: sin tabla de vértices tampoco falla.
+  DROP TABLE sendero_vertices_pgr;
+  ASSERT NOT EXISTS (SELECT 1 FROM fn_ruta_corta(pa, pc)), 'sin topología';
   RAISE NOTICE 'OK rutas: % m', round(esperado::numeric, 1);
 END $$;
 ROLLBACK;

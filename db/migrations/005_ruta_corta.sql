@@ -3,10 +3,16 @@
 --   docker compose exec -T db psql -U sig -d sig_uagrm -v ON_ERROR_STOP=1 < db/migrations/005_ruta_corta.sql
 -- Sin filas = no hay camino entre los nodos más cercanos (A2). La línea resultante empieza en p_origen y
 -- termina en p_destino: el primer y el último tramo son el acceso en línea recta hasta la red (acceso_*_m).
+-- plpgsql y no sql: `sendero_vertices_pgr` solo existe tras la primera topología; una función sql la validaría
+-- al crearla y fallaría en una BD recién creada.
 -- ponytail: origen y destino que caen en el mismo nodo no devuelven fila (la API lo trata como sin camino).
 CREATE OR REPLACE FUNCTION fn_ruta_corta(p_origen geometry, p_destino geometry, p_seguridad_m float8 DEFAULT 30)
 RETURNS TABLE (linea geometry, distancia_m float8, tramos jsonb, seguridad jsonb,
                acceso_origen_m float8, acceso_destino_m float8) AS $$
+BEGIN
+  -- BD recién creada y sin senderos: aún no hay topología (A2: sin camino, no un error).
+  IF to_regclass('sendero_vertices_pgr') IS NULL THEN RETURN; END IF;
+  RETURN QUERY
   WITH a AS (SELECT id, the_geom FROM sendero_vertices_pgr ORDER BY the_geom <-> p_origen LIMIT 1),
   b AS (SELECT id, the_geom FROM sendero_vertices_pgr ORDER BY the_geom <-> p_destino LIMIT 1),
   r AS (
@@ -34,5 +40,5 @@ RETURNS TABLE (linea geometry, distancia_m float8, tramos jsonb, seguridad jsonb
                 AND ST_DWithin(p.geom::geography, l.g::geography, p_seguridad_m)), '[]'::jsonb),
     ST_Distance(p_origen::geography, (SELECT the_geom FROM a)::geography),
     ST_Distance(p_destino::geography, (SELECT the_geom FROM b)::geography)
-  FROM l
-$$ LANGUAGE sql STABLE;
+  FROM l;
+END $$ LANGUAGE plpgsql STABLE;

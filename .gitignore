@@ -13,3 +13,4 @@ coverage/
 Thumbs.db
 .vitest/
 api/uploads/
+backups/

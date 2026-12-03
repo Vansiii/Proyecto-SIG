@@ -23,8 +23,11 @@ export function crearApp({
   limiteLogin,
   uploadsDir = 'uploads',
   interop,
+  trustProxy,
 }) {
   const app = express()
+  // Detrás de Nginx (T-061): sin esto el límite del login cuenta la IP del proxy, no la del cliente.
+  if (trustProxy) app.set('trust proxy', trustProxy)
   app.use(helmet())
   app.use(cors({ origin: corsOrigin, exposedHeaders: ['Content-Disposition'] }))
   app.use(express.json({ limit: '1mb' }))

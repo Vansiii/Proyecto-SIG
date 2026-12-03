@@ -12,6 +12,9 @@ COPY src ./src
 COPY scripts ./scripts
 # logo del PDF de la tabla de infraestructura (T-051)
 COPY assets ./assets
+# T-061: carpeta de fotos subidas; el volumen nombrado hereda este dueño en el primer montaje
+RUN mkdir -p /data/uploads && chown ubuntu:ubuntu /data/uploads
+ENV UPLOADS_DIR=/data/uploads
 EXPOSE 3000
 USER ubuntu
 CMD ["node", "src/server.js"]
