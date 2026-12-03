@@ -283,6 +283,10 @@ export const stagger = (s = 0.04) => ({ animate: { transition: { staggerChildren
 | M14 | Cambio de página (admin) | `AnimatePresence` con `fadeUp` del contenido; la navegación lateral queda fija | base |
 | M15 | Cambio de tema | View Transitions API: revelado circular desde el botón del tema (si no hay soporte, cambio directo) | 500 ms |
 | M16 | Guardar en el editor (admin) | El polígono guardado parpadea en verde éxito y su superficie aparece con el contador M8 | base |
+| M17 | Aurora y grano (portada, login, tablero) | Manchas de luz que derivan con `transform` en `.aurora::before` (26 s, alterna) y grano SVG en `::after`; quieta con movimiento reducido | CSS |
+| M18 | Pestaña activa | La pastilla de `Tabs` se desliza con `layoutId` (resorte vivo) y el contenido entra con fade + 6 px | motion |
+| M19 | Portada | Límite real del campus se dibuja sobre el satélite (2,2 s) y los 6 órganos caen escalonados con anillo; titular «llega caminando» con degradado que brilla | CSS |
+| M20 | Botón primario | Degradado rojo 600→800 (texto blanco ≥ 5:1 en los dos temas) con destello diagonal al pasar (`.relleno-primario`) | CSS |
 
 ### 7.3 Movimiento reducido (obligatorio)
 
