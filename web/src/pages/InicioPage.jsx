@@ -6,6 +6,7 @@ import Button from '@/shared/components/ui/Button.jsx'
 import { CLAVE_PORTADA } from '@/shared/config/constants.js'
 import { fadeUp, stagger } from '@/shared/config/motion.js'
 import { revelarDesde } from '@/shared/lib/revelado.js'
+import LogoUagrm from '@/shared/components/ui/LogoUagrm.jsx'
 
 // Imagen satelital real del campus (Esri World Imagery); si no carga queda el degradado azul.
 const FOTO =
@@ -44,7 +45,7 @@ export default function InicioPage() {
           className="mx-auto flex w-full max-w-md flex-col gap-4"
         >
           <motion.div variants={fadeUp} className="flex items-center gap-3">
-            <img src="/favicon.svg" alt="" className="size-12" />
+            <LogoUagrm className="px-3 py-1.5 [&>img]:h-10" />
             <span className="text-sm font-semibold tracking-widest uppercase">
               Órganos Especiales · UAGRM
             </span>
