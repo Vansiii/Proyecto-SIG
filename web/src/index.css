@@ -317,27 +317,6 @@
     translate: 110% 0;
   }
 
-  /* Titular con degradado de marca (portada) */
-  .texto-degradado {
-    background: linear-gradient(
-      100deg,
-      #fff 0%,
-      var(--color-celeste-300) 40%,
-      var(--color-rojo-300) 80%,
-      #fff 100%
-    );
-    background-size: 200% 100%;
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-    animation: brillo-texto 9s ease-in-out infinite alternate;
-  }
-  @keyframes brillo-texto {
-    to {
-      background-position: 100% 0;
-    }
-  }
-
   /* Trama de puntos para cabeceras de color (ficha) */
   .trama-puntos {
     background-image: radial-gradient(rgb(255 255 255 / 0.22) 1px, transparent 1.5px);
@@ -714,9 +693,9 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .aurora::before,
-  .texto-degradado,
-  .pin-portada,
-  .pin-portada::before {
+  .plano-modulo,
+  .plano-pin,
+  .plano-halo {
     animation: none !important;
   }
   .relleno-primario::after {
@@ -724,39 +703,79 @@
   }
 }
 
-/* Portada: el límite del campus se dibuja solo (como M7) y queda con un resplandor celeste. */
-.limite-portada {
-  fill: rgb(57 140 203 / 0.12);
-  stroke: var(--color-celeste-300);
-  stroke-width: 3;
+/* Portada (M19): plano del campus. Primero se dibuja el límite, después aparecen los módulos y al final
+   brotan los órganos. Pasar por una fila del directorio enciende su órgano y apaga los demás. */
+.plano-limite {
+  fill: #fff;
+  stroke: var(--color-azul-800);
+  stroke-width: 2px;
+  vector-effect: non-scaling-stroke;
   stroke-linejoin: round;
-  filter: drop-shadow(0 0 8px rgb(102 174 221 / 0.9));
   stroke-dasharray: 1;
   stroke-dashoffset: 1;
-  animation:
-    ruta-trazar 2200ms var(--ease-emphasized) 300ms forwards,
-    aparecer 1200ms ease-out 300ms backwards;
+  animation: ruta-trazar 1400ms var(--ease-emphasized) forwards;
+  filter: drop-shadow(0 10px 24px rgb(29 50 123 / 0.12));
+}
+.plano-modulo {
+  fill: var(--color-azul-100);
+  stroke: var(--color-azul-300);
+  stroke-width: 1px;
+  vector-effect: non-scaling-stroke;
+  animation: aparecer 500ms ease-out backwards;
+  animation-delay: calc(500ms + var(--i, 0) * 14ms);
+}
+.plano-pin {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition:
+    scale 220ms var(--ease-standard),
+    opacity 220ms;
+  animation: brotar 520ms cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
+  animation-delay: calc(1100ms + var(--i, 0) * 90ms);
+}
+.plano-halo {
+  opacity: 0;
+  transition: opacity 220ms;
+}
+.plano-pin-on {
+  scale: 1.35;
+}
+.plano-pin-on .plano-halo {
+  opacity: 0.22;
+}
+.plano-enfocado .plano-pin:not(.plano-pin-on) {
+  opacity: 0.3;
+}
+.plano-rotulo {
+  fill: var(--color-azul-950);
+  font-family: var(--font-sans);
+  font-weight: 700;
+  stroke: #fff;
+  stroke-width: 0.35em;
+  stroke-linejoin: round;
+  paint-order: stroke;
+  animation: aparecer 180ms ease-out;
+}
+.plano-escala {
+  fill: var(--color-niebla-600);
+  stroke: var(--color-niebla-600);
+}
+.plano-escala text {
+  stroke: none;
+  font-family: var(--font-sans);
+  font-weight: 600;
+}
+@keyframes brotar {
+  from {
+    scale: 0;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
-  .limite-portada {
+  .plano-limite {
     animation: none;
     stroke-dashoffset: 0;
   }
-}
-/* Portada: órganos reales sobre el satélite. Caen escalonados (M2) y laten con un anillo. */
-.pin-portada {
-  position: absolute;
-  translate: -50% -50%;
-  animation: caer 600ms cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
-  animation-delay: calc(600ms + var(--i, 0) * 120ms);
-}
-.pin-portada::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: 9999px;
-  background: var(--c);
-  animation: aqui-ping 2.6s cubic-bezier(0, 0, 0.2, 1) infinite;
-  animation-delay: calc(1.4s + var(--i, 0) * 300ms);
-  opacity: 0.6;
+  .plano-pin {
+    transition: none;
+  }
 }

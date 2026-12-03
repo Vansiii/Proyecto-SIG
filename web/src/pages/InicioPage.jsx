@@ -1,62 +1,199 @@
-import { motion } from 'motion/react'
-import { ArrowRight, Footprints, List, Lock, MapPin } from 'lucide-react'
+import { ChevronRight, Lock, RefreshCw } from 'lucide-react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { useNavigate } from 'react-router'
 import Button from '@/shared/components/ui/Button.jsx'
 import LogoUagrm from '@/shared/components/ui/LogoUagrm.jsx'
-import { useContador } from '@/shared/components/ui/StatTile.jsx'
+import Skeleton from '@/shared/components/ui/Skeleton.jsx'
 import { CLAVE_PORTADA } from '@/shared/config/constants.js'
-import { fadeUp, stagger } from '@/shared/config/motion.js'
 import { TIPOS_ORGANO } from '@/shared/config/tiposOrgano.js'
+import { estadoHorario } from '@/shared/lib/horario.js'
 import { revelarDesde } from '@/shared/lib/revelado.js'
 import { useCampus } from '@/features/mapa/useCampus.js'
 import { useCapas } from '@/features/mapa/useCapas.js'
+import { useBuscar } from '@/features/mapa/useOrganos.js'
 
-// Satélite del campus (Esri World Imagery) pedido en Web Mercator con una extensión exacta de 4:3: así los
-// pines de los órganos caen en su sitio dentro de la imagen. Es solo proyección de pantalla, como hace
-// Leaflet; ningún cálculo espacial (regla 7). El campus queda a la derecha (68 %) y arriba (35 %), libre del texto.
+// Portada como directorio del campus (P-01): a un lado el plano real (módulos y límite de /api/campus),
+// al otro el tablero con los 6 órganos. Pasar por una fila enciende su órgano en el plano.
+// Web Mercator solo para dibujar en pantalla, como Leaflet (regla 7: ningún cálculo espacial aquí).
 const R = 6378137
-const mx = (lng) => (lng * Math.PI * R) / 180
-const my = (lat) => R * Math.log(Math.tan(Math.PI / 4 + (lat * Math.PI) / 360))
-const ANCHO = mx(0.016)
-const ALTO = ANCHO * 0.75
-const X0 = mx(-63.1942) - 0.68 * ANCHO
-const Y1 = my(-17.7774) + 0.35 * ALTO
-const FOTO = `https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=${[
-  X0,
-  Y1 - ALTO,
-  X0 + ANCHO,
-  Y1,
-].join(',')}&bboxSR=3857&imageSR=3857&size=1600,1200&format=jpg&f=image`
-// Anillos del límite del campus como trazo SVG en el sistema de la imagen (1600 × 1200).
-const trazoLimite = (limite) =>
-  (limite?.features ?? [])
-    .flatMap(({ geometry: g }) => (g.type === 'Polygon' ? [g.coordinates] : g.coordinates))
-    .map(
-      ([anillo]) =>
-        anillo
-          .map(([lng, lat], i) => {
-            const x = ((mx(lng) - X0) / ANCHO) * 1600
-            const y = ((Y1 - my(lat)) / ALTO) * 1200
-            return `${i ? 'L' : 'M'}${x.toFixed(1)} ${y.toFixed(1)}`
-          })
-          .join('') + 'Z',
-    )
-    .join('')
-const enFoto = ([lng, lat]) => ({
-  left: `${((mx(lng) - X0) / ANCHO) * 100}%`,
-  top: `${((Y1 - my(lat)) / ALTO) * 100}%`,
-})
+const aPlano = ([lng, lat]) => [
+  (lng * Math.PI * R) / 180,
+  -R * Math.log(Math.tan(Math.PI / 4 + (lat * Math.PI) / 360)),
+]
+const anillos = (g) => (g.type === 'Polygon' ? g.coordinates : g.coordinates.flat())
+const trazo = (anillo) =>
+  anillo
+    .map((c, i) => {
+      const [x, y] = aPlano(c)
+      return `${i ? 'L' : 'M'}${x.toFixed(1)} ${y.toFixed(1)}`
+    })
+    .join('') + 'Z'
 
-function Cifra({ valor, etiqueta }) {
-  const texto = useContador(valor ?? 0)
+const ESTADO = { abierto: 'Abierto ahora', pronto: 'Pronto cierra', cerrado: 'Cerrado' }
+
+function usePlano(campus) {
+  return useMemo(() => {
+    if (!campus) return null
+    const limite = campus.limite.features.flatMap((f) => anillos(f.geometry).map(trazo)).join('')
+    const modulos = campus.modulos.features.map((f) => anillos(f.geometry).map(trazo).join(''))
+    const pts = campus.limite.features.flatMap((f) => anillos(f.geometry).flat().map(aPlano))
+    const xs = pts.map((p) => p[0])
+    const ys = pts.map((p) => p[1])
+    const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)]
+    const m = (x1 - x0) * 0.06
+    const caja = [x0 - m, y0 - m, x1 - x0 + 2 * m, y1 - y0 + 2 * m]
+    // Barra de 100 m: a la latitud del campus 1 m real = 1/cos(φ) unidades de Mercator.
+    const lat = -17.777
+    const cien = 100 / Math.cos((lat * Math.PI) / 180)
+    return { limite, modulos, caja, cien }
+  }, [campus])
+}
+
+function Plano({ plano, organos, activo, onActivo, onElegir }) {
+  const [x, y, w, h] = plano.caja
+  // Pines y rótulos con tamaño fijo en pantalla: unidades del plano por píxel (preserveAspectRatio meet).
+  const ref = useRef(null)
+  const [porPx, setPorPx] = useState(w / 800)
+  useEffect(() => {
+    if (!window.ResizeObserver) return
+    const obs = new ResizeObserver(([e]) => {
+      const { width, height } = e.contentRect
+      if (width && height) setPorPx(Math.max(w / width, h / height))
+    })
+    obs.observe(ref.current)
+    return () => obs.disconnect()
+  }, [w, h])
+  const r = 13 * porPx
   return (
-    <div className="border-l border-white/15 pl-4 first:border-l-0 first:pl-0">
-      <p className="font-display text-4xl leading-none font-semibold tabular-nums">
-        {valor == null ? '—' : texto}
-      </p>
-      <p className="mt-1 text-xs font-medium tracking-wide text-white/70 uppercase">{etiqueta}</p>
-    </div>
+    <svg
+      ref={ref}
+      viewBox={plano.caja.join(' ')}
+      preserveAspectRatio="xMidYMid meet"
+      className={`plano size-full ${activo ? 'plano-enfocado' : ''}`}
+      role="img"
+      aria-label="Plano de la Ciudad Universitaria con los órganos especiales"
+    >
+      <path d={plano.limite} className="plano-limite" pathLength="1" />
+      {plano.modulos.map((d, i) => (
+        <path key={i} d={d} className="plano-modulo" style={{ '--i': i }} />
+      ))}
+      {/* El encendido se dibuja al final: su rótulo queda encima de los pines vecinos. */}
+      {[...organos.map((o, i) => ({ ...o, i }))]
+        .sort((a, b) => (a.idOrgano === activo) - (b.idOrgano === activo))
+        .map(({ i, ...o }) => {
+          const [cx, cy] = aPlano(o.coordenadas)
+          const { color, Glifo } = TIPOS_ORGANO[o.tipoOrgano]
+          const encendido = activo === o.idOrgano
+          return (
+            // Solo puntero: el teclado usa las filas del directorio, que hacen lo mismo.
+            <g
+              key={o.idOrgano}
+              transform={`translate(${cx} ${cy})`}
+              className="cursor-pointer"
+              onMouseEnter={() => onActivo(o.idOrgano)}
+              onMouseLeave={() => onActivo(null)}
+              onClick={(e) => onElegir(o, e)}
+            >
+              <g
+                className={`plano-pin ${encendido ? 'plano-pin-on' : ''}`}
+                style={{ '--i': i, '--c': color }}
+              >
+                <circle r={r * 2.2} className="plano-halo" fill={color} />
+                <circle r={r} fill={color} stroke="#fff" strokeWidth={r * 0.22} />
+                <Glifo x={-r * 0.55} y={-r * 0.55} width={r * 1.1} height={r * 1.1} color="#fff" />
+              </g>
+              {encendido && (
+                <text
+                  y={-r * 1.9}
+                  textAnchor="middle"
+                  className="plano-rotulo"
+                  style={{ fontSize: 14 * porPx }}
+                >
+                  {o.nombre}
+                </text>
+              )}
+            </g>
+          )
+        })}
+      {/* Escala y norte: el plano es un mapa de verdad, con medida. */}
+      <g transform={`translate(${x + w * 0.04} ${y + h * 0.95})`} className="plano-escala">
+        <path d={`M0 0H${plano.cien}`} strokeWidth={r * 0.18} />
+        <path
+          d={`M0 ${-r * 0.4}V${r * 0.4}M${plano.cien} ${-r * 0.4}V${r * 0.4}`}
+          strokeWidth={r * 0.14}
+        />
+        <text x={plano.cien + r * 0.6} y={r * 0.38} style={{ fontSize: 12 * porPx }}>
+          100 m
+        </text>
+      </g>
+      <g transform={`translate(${x + w * 0.95} ${y + h * 0.07})`} className="plano-escala">
+        <path d={`M0 ${-r * 1.4}L${r * 0.6} ${r * 0.5}L0 0L${-r * 0.6} ${r * 0.5}Z`} />
+        <text y={r * 1.9} textAnchor="middle" style={{ fontSize: 12 * porPx }}>
+          N
+        </text>
+      </g>
+    </svg>
+  )
+}
+
+function Directorio({ organos, isPending, isError, refetch, activo, onActivo, onElegir }) {
+  if (isPending)
+    return (
+      <div className="flex flex-col gap-3" aria-busy>
+        {[0, 1, 2, 3, 4, 5].map((i) => (
+          <Skeleton key={i} className="h-12 bg-white/10" />
+        ))}
+      </div>
+    )
+  if (isError)
+    return (
+      <div role="alert" className="flex flex-col items-start gap-3 py-4">
+        <p>No se pudo cargar la lista de órganos. Revisa tu conexión e inténtalo otra vez.</p>
+        <span className="dark">
+          <Button variant="glass" icon={RefreshCw} onClick={() => refetch()}>
+            Reintentar
+          </Button>
+        </span>
+      </div>
+    )
+  return (
+    <ul className="divide-y divide-white/12 border-y border-white/12">
+      {organos.map((o) => {
+        const { color, Glifo } = TIPOS_ORGANO[o.tipoOrgano]
+        const estado = estadoHorario(o.horario)
+        return (
+          <li key={o.idOrgano}>
+            <button
+              type="button"
+              onMouseEnter={() => onActivo(o.idOrgano)}
+              onMouseLeave={() => onActivo(null)}
+              onFocus={() => onActivo(o.idOrgano)}
+              onBlur={() => onActivo(null)}
+              onClick={(e) => onElegir(o, e)}
+              className={`group flex min-h-16 w-full items-center gap-4 py-3 text-left transition-colors duration-200 focus-visible:outline-offset-[-2px] ${activo && activo !== o.idOrgano ? 'text-white/55' : ''}`}
+            >
+              <span
+                className="grid size-10 shrink-0 place-items-center rounded-[10px] text-white transition-transform duration-200 group-hover:scale-110 group-focus-visible:scale-110"
+                style={{ background: color }}
+              >
+                <Glifo aria-hidden className="size-5" strokeWidth={1.75} />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block text-[17px] leading-6 font-semibold">{o.nombre}</span>
+                <span className="block text-sm text-white/65">
+                  {estado ? ESTADO[estado] : 'Horario sin publicar'}
+                </span>
+              </span>
+              <ChevronRight
+                aria-hidden
+                className="size-5 shrink-0 text-white/50 transition-transform duration-200 group-hover:translate-x-1 group-hover:text-white"
+              />
+            </button>
+          </li>
+        )
+      })}
+    </ul>
   )
 }
 
@@ -64,141 +201,91 @@ export default function InicioPage() {
   const navigate = useNavigate()
   const capas = useCapas()
   const campus = useCampus()
-  const organos = capas.data?.organos.features ?? []
-  const ir = (destino) => (e) => {
+  const lista = useBuscar()
+  const plano = usePlano(campus.data)
+  const [activo, setActivo] = useState(null)
+
+  // Posición de /api/capas + horario de /api/organos/buscar, en el orden alfabético del buscador.
+  const organos = useMemo(() => {
+    const pos = new Map(
+      (capas.data?.organos.features ?? []).map((f) => [
+        f.properties.idOrgano,
+        f.geometry.coordinates,
+      ]),
+    )
+    return (lista.data ?? [])
+      .filter((o) => TIPOS_ORGANO[o.tipoOrgano])
+      .map((o) => ({ ...o, coordenadas: pos.get(o.idOrgano) }))
+  }, [capas.data, lista.data])
+
+  const ir = (destino, e) => {
     sessionStorage.setItem(CLAVE_PORTADA, '1')
-    // M1: barrido circular desde el botón pulsado (se omite con movimiento reducido)
+    // M1: barrido circular desde lo pulsado (se omite con movimiento reducido)
     revelarDesde(e.currentTarget, () => flushSync(() => navigate(destino)))
   }
+  const elegir = (o, e) => ir(`/organo/${o.idOrgano}`, e)
 
   return (
-    <main className="bg-azul-950 relative isolate min-h-dvh overflow-hidden text-white">
-      {/* Caja 4:3 que cubre la pantalla como object-cover; en móvil se corre para que el campus quede a la vista. */}
-      <div
-        aria-hidden
-        className="absolute top-1/2 left-1/2 -z-20 aspect-[4/3] w-[max(100%,calc(100dvh*4/3))] -translate-x-[74%] -translate-y-[64%] md:-translate-x-1/2 md:-translate-y-1/2"
-      >
-        <div className="size-full animate-[kenburns_24s_ease-out_forwards]">
-          <img
-            src={FOTO}
-            alt=""
-            className="size-full object-cover"
-            onError={(e) => e.currentTarget.remove()}
-          />
-          {campus.data && (
-            <svg viewBox="0 0 1600 1200" className="absolute inset-0 size-full">
-              <path d={trazoLimite(campus.data.limite)} className="limite-portada" pathLength="1" />
-            </svg>
-          )}
-          {organos.map(({ geometry, properties }, i) => {
-            const tipo = TIPOS_ORGANO[properties.tipoOrgano]
-            if (!tipo) return null
-            const { color, Glifo } = tipo
-            return (
-              <span
-                key={properties.idOrgano}
-                className="pin-portada grid size-9 place-items-center"
-                style={{ ...enFoto(geometry.coordinates), '--i': i, '--c': color }}
-              >
-                <span
-                  className="relative grid size-9 place-items-center rounded-full border-2 border-white shadow-[0_6px_16px_rgb(0_0_0/0.45)]"
-                  style={{ backgroundColor: color }}
-                >
-                  <Glifo className="size-4" strokeWidth={2} />
-                </span>
-              </span>
-            )
-          })}
-        </div>
-      </div>
-
-      {/* Velos: oscurecen bajo el texto y tiñen con la luz de marca. */}
-      <div
-        aria-hidden
-        className="from-azul-950 via-azul-950/85 to-azul-950/5 md:via-azul-950/70 absolute inset-0 -z-10 bg-gradient-to-t md:bg-gradient-to-r md:to-transparent"
-      />
-      <div
-        aria-hidden
-        className="aurora absolute inset-0 -z-10 opacity-45 mix-blend-screen [background:transparent]"
-      />
-
-      <header className="relative flex items-center justify-between gap-3 p-5 md:px-12 md:py-8">
-        <div className="flex items-center gap-3">
-          <LogoUagrm className="px-3 py-1.5 [&>img]:h-8" />
-          <span className="hidden text-xs font-semibold tracking-[0.2em] uppercase sm:inline">
+    <main className="bg-niebla-100 text-azul-950 flex min-h-dvh flex-col md:flex-row">
+      <section className="relative flex h-[42dvh] flex-col md:h-auto md:flex-1">
+        <header className="flex items-center gap-3 p-5 md:p-8">
+          <LogoUagrm className="px-2.5 py-1 [&>img]:h-8" />
+          <span className="text-sm leading-tight font-semibold">
             Órganos Especiales
+            <span className="text-niebla-600 block font-normal">Ciudad Universitaria</span>
           </span>
+        </header>
+        <div className="min-h-0 flex-1 px-3 pb-3 md:px-8 md:pb-8">
+          {plano ? (
+            <Plano
+              plano={plano}
+              organos={organos.filter((o) => o.coordenadas)}
+              activo={activo}
+              onActivo={setActivo}
+              onElegir={elegir}
+            />
+          ) : (
+            <div className="size-full animate-pulse rounded-2xl bg-white/60" />
+          )}
         </div>
-        <span className="dark">
-          <Button size="sm" variant="ghost" icon={Lock} onClick={() => navigate('/admin/login')}>
-            Ingreso administrativo
-          </Button>
-        </span>
-      </header>
-
-      <section className="relative flex min-h-[calc(100dvh-88px)] items-end px-5 pb-10 md:min-h-[calc(100dvh-112px)] md:items-center md:px-12 md:pb-24">
-        <motion.div
-          variants={stagger(0.09)}
-          initial="initial"
-          animate="animate"
-          className="flex w-full max-w-xl flex-col gap-6"
-        >
-          <motion.p
-            variants={fadeUp}
-            className="inline-flex w-fit items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1 text-xs font-semibold tracking-wide backdrop-blur-sm"
-          >
-            <span className="bg-rojo-500 shadow-rojo-500 size-1.5 rounded-full shadow-[0_0_10px]" />
-            Sistema de Información Geográfica · UAGRM
-          </motion.p>
-          <motion.h1
-            variants={fadeUp}
-            className="font-display text-[clamp(2.1rem,5.4vw,4.5rem)] leading-[1.02] font-semibold"
-          >
-            Encuentra la Corte Electoral, la Defensoría y 4 órganos más, y{' '}
-            <em className="texto-degradado font-semibold italic">llega caminando.</em>
-          </motion.h1>
-          <motion.p variants={fadeUp} className="max-w-md text-base text-white/75 md:text-lg">
-            Fichas de atención, horarios y rutas a pie por los senderos de la Ciudad Universitaria,
-            con los extintores y centros médicos del camino.
-          </motion.p>
-
-          <motion.div variants={fadeUp} className="flex flex-col gap-3 sm:flex-row">
-            <Button
-              size="lg"
-              icon={ArrowRight}
-              iconRight
-              className="group sm:flex-1 [&>svg]:transition-transform hover:[&>svg]:translate-x-1"
-              onClick={ir('/')}
-            >
-              Explorar el mapa
-            </Button>
-            {/* .dark: vidrio oscuro también en tema claro (la portada siempre es azul, §16 contraste AA). */}
-            <span className="dark sm:flex-1">
-              <Button size="lg" variant="glass" icon={List} className="w-full" onClick={ir('/')}>
-                Ver los 6 órganos
-              </Button>
-            </span>
-          </motion.div>
-
-          <motion.div
-            variants={fadeUp}
-            className="mt-2 grid max-w-md grid-cols-3 gap-4 border-t border-white/10 pt-6"
-          >
-            <Cifra valor={capas.data ? organos.length : null} etiqueta="Órganos" />
-            <Cifra valor={campus.data?.modulos.features.length ?? null} etiqueta="Módulos" />
-            <div className="border-l border-white/15 pl-4">
-              <Footprints aria-hidden className="text-celeste-300 size-9" strokeWidth={1.5} />
-              <p className="mt-1 text-xs font-medium tracking-wide text-white/70 uppercase">
-                Rutas a pie
-              </p>
-            </div>
-          </motion.div>
-        </motion.div>
+        <p className="text-niebla-600 absolute right-5 bottom-3 hidden text-xs md:block">
+          Plano: módulos UAGRM y OpenStreetMap
+        </p>
       </section>
 
-      <p className="absolute right-4 bottom-3 flex items-center gap-1.5 text-[11px] text-white/60">
-        <MapPin aria-hidden className="size-3" /> Ciudad Universitaria, Santa Cruz · Imagen © Esri
-      </p>
+      <section className="bg-azul-800 relative flex flex-col px-6 pt-8 pb-6 text-white md:w-[440px] md:px-10 md:pt-24 lg:w-[480px]">
+        <span aria-hidden className="bg-rojo-600 absolute inset-x-0 top-0 h-1.5" />
+        <h1 className="font-display text-[44px] leading-[1.05] font-semibold md:text-[56px]">
+          ¿A qué órgano vas?
+        </h1>
+        <p className="mt-3 mb-8 max-w-sm text-white/75">
+          Elige uno para ver dónde atiende, a qué hora y cómo llegar a pie.
+        </p>
+        <Directorio
+          organos={organos}
+          isPending={lista.isPending}
+          isError={lista.isError}
+          refetch={lista.refetch}
+          activo={activo}
+          onActivo={setActivo}
+          onElegir={elegir}
+        />
+        <div className="mt-auto flex flex-col gap-2 pt-8">
+          <Button size="lg" className="w-full" onClick={(e) => ir('/', e)}>
+            Abrir el mapa del campus
+          </Button>
+          <span className="dark">
+            <Button
+              variant="ghost"
+              icon={Lock}
+              className="w-full text-sm"
+              onClick={() => navigate('/admin/login')}
+            >
+              Ingreso administrativo
+            </Button>
+          </span>
+        </div>
+      </section>
     </main>
   )
 }
