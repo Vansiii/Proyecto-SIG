@@ -1,4 +1,4 @@
-import { Check, Download } from 'lucide-react'
+import { Check, Download, Upload } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { toast } from 'sonner'
 import Button from '@/shared/components/ui/Button.jsx'
@@ -7,6 +7,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { invalidarCapasExternas } from '@/features/capas-externas'
 import { analizarArchivo, importarCapas } from './api.js'
 import CapasImportadas from './CapasImportadas.jsx'
+import ExportarDialog from './ExportarDialog.jsx'
 import Dropzone from './Dropzone.jsx'
 import ResumenImportacion from './ResumenImportacion.jsx'
 import { gruposUsados, pedidoInicial, recordarGrupos } from './revision.js'
@@ -91,6 +92,7 @@ const erroresPorCapa = (campos = {}) =>
 // CU-12 pasos 1–5 (T-071): Dropzone → stepper Subir → Analizar → Revisar capas → Importar → resumen.
 export default function CapasArcmapPage() {
   const [paso, setPaso] = useState('subir')
+  const [exportando, setExportando] = useState(false)
   const [archivo, setArchivo] = useState(null)
   const [progreso, setProgreso] = useState(0)
   const [error, setError] = useState(null)
@@ -227,7 +229,13 @@ export default function CapasArcmapPage() {
           Importa las capas que te pasaron otros grupos (.gdb, shapefile, .mpk, .lpk, KML, GeoJSON o
           CSV). Se reproyectan a WGS 84 y quedan sin publicar hasta que lo decidas.
         </p>
-        <Stepper paso={paso} />
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <Stepper paso={paso} />
+          <Button variant="glass" size="sm" icon={Upload} onClick={() => setExportando(true)}>
+            Exportar para ArcMap
+          </Button>
+        </div>
+        <ExportarDialog open={exportando} onOpenChange={setExportando} />
       </header>
 
       {paso === 'listo' ? (

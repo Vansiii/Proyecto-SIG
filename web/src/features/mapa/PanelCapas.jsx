@@ -1,4 +1,8 @@
+import { Download } from 'lucide-react'
+import { Suspense, useState } from 'react'
 import { useCapasExternas } from '@/features/capas-externas'
+import { ExportarDialog } from '@/features/interop'
+import Button from '@/shared/components/ui/Button.jsx'
 import Switch from '@/shared/components/ui/Switch.jsx'
 import { BASEMAPS } from '@/shared/config/basemaps.js'
 import { TIPOS_ORGANO, TIPOS_PUNTO } from '@/shared/config/tiposOrgano.js'
@@ -17,6 +21,7 @@ const Grupo = ({ titulo, children }) => (
 export default function PanelCapas() {
   const { ocultos, alternar, setResaltado, base, setBase, externas, alternarExterna } = useMapa()
   const { data: capasExternas } = useCapasExternas()
+  const [exportando, setExportando] = useState(false)
   const fila = (clave, { etiqueta, color, Glifo }) => (
     <div
       key={clave}
@@ -72,6 +77,23 @@ export default function PanelCapas() {
             </div>
           ))}
         </Grupo>
+      )}
+      <Grupo titulo="Descargar">
+        <div className="px-2">
+          <Button
+            variant="glass"
+            icon={Download}
+            onClick={() => setExportando(true)}
+            className="w-full"
+          >
+            Descargar datos
+          </Button>
+        </div>
+      </Grupo>
+      {exportando && (
+        <Suspense fallback={null}>
+          <ExportarDialog open onOpenChange={setExportando} />
+        </Suspense>
       )}
       <Grupo titulo="Mapa base">
         <div role="radiogroup" aria-label="Mapa base" className="flex flex-wrap gap-2 px-2">
