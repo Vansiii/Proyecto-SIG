@@ -8,7 +8,7 @@
 set -e
 cd "$(dirname "$0")/../.."
 [ -f .env ] && . ./.env
-for f in limite_campus puntos_interes senderos; do
+for f in limite_campus puntos_interes senderos modulos; do
   if [ -f "db/seeds/geojson/$f.geojson" ]; then
     echo "cargando $f"
     docker compose exec -T db psql -q -U "${POSTGRES_USER:-sig}" -d "${POSTGRES_DB:-sig_uagrm}" -v ON_ERROR_STOP=1 < "db/seeds/sql/$f.sql"

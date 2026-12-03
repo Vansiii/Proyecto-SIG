@@ -247,15 +247,6 @@
   }
 }
 
-/* §8 viñeta del mapa: oscurece bordes sin bloquear gestos (z por debajo de los controles) */
-.mapa-vineta::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: 450;
-  pointer-events: none;
-  background: radial-gradient(120% 120% at 50% 50%, transparent 60%, rgb(15 24 56 / 0.28) 100%);
-}
 /* Controles de Leaflet sobre el vidrio (z-index §5.1) */
 .leaflet-control-zoom {
   border: 1px solid var(--color-border) !important;
@@ -479,5 +470,133 @@
   .ruta-ping > span {
     animation: none;
     opacity: 0.35;
+  }
+}
+
+/* ---- Campus (módulos, límite, velo) ---- */
+.tiles-claro {
+  filter: grayscale(0.6) saturate(0.85) contrast(0.92) brightness(1.06);
+}
+.modulo-poligono {
+  cursor: pointer;
+  transition:
+    fill-opacity 180ms,
+    stroke-width 180ms;
+  animation: aparecer 500ms ease-out backwards;
+  animation-delay: calc(var(--i, 0) * 30ms);
+}
+/* Fuera de los predios: velo claro que desatura y aparta lo que no es UAGRM; dentro, el mapa se ve nítido. */
+.velo-campus {
+  fill: #e9edf5;
+  fill-opacity: 0.62;
+  animation: aparecer 900ms ease-out;
+}
+.dark .velo-campus {
+  fill: #0a1230;
+  fill-opacity: 0.55;
+}
+.resplandor-campus {
+  stroke: var(--color-azul-600);
+  stroke-width: 12px;
+  stroke-opacity: 0.14;
+  stroke-linejoin: round;
+}
+.contorno-campus {
+  stroke: var(--color-azul-800);
+  stroke-width: 2.5px;
+  stroke-linejoin: round;
+}
+.dark .contorno-campus {
+  stroke: var(--color-celeste-300);
+}
+.dark .resplandor-campus {
+  stroke: var(--color-celeste-400);
+  stroke-opacity: 0.2;
+}
+.etiqueta-predio {
+  pointer-events: none;
+}
+.etiqueta-predio > span {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  white-space: nowrap;
+  padding: 4px 14px;
+  border-radius: 9999px;
+  background: var(--color-azul-800);
+  color: #fff;
+  font: 700 11px/16px var(--font-sans);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  box-shadow: var(--shadow-3);
+  border: 2px solid #fff;
+}
+.etiqueta-modulo {
+  pointer-events: none;
+}
+.etiqueta-modulo > span {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  padding: 1px 7px;
+  border-radius: 9999px;
+  background: rgb(255 255 255 / 0.88);
+  color: var(--color-azul-900);
+  font: 700 11px/16px var(--font-sans);
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  box-shadow: 0 1px 3px rgb(15 24 56 / 0.25);
+  animation: aparecer 300ms ease-out;
+}
+.dark .etiqueta-modulo > span {
+  background: rgb(20 32 74 / 0.9);
+  color: #fff;
+}
+.leaflet-tooltip.tooltip-modulo {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: 600 12px/16px var(--font-sans);
+  box-shadow: var(--shadow-2);
+}
+.leaflet-tooltip.tooltip-modulo::before {
+  display: none;
+}
+/* Entrada escalonada de filas de lista */
+.entra {
+  animation: subir 350ms var(--ease-standard) backwards;
+  animation-delay: calc(var(--i, 0) * 35ms);
+}
+@keyframes subir {
+  from {
+    opacity: 0;
+    translate: 0 8px;
+  }
+}
+/* Los pines de los órganos laten suavemente para atraer la mirada */
+@keyframes latido {
+  0%,
+  100% {
+    box-shadow:
+      var(--shadow-2),
+      0 0 0 0 rgb(255 255 255 / 0);
+  }
+  50% {
+    box-shadow:
+      var(--shadow-2),
+      0 0 0 8px rgb(255 255 255 / 0.28);
+  }
+}
+.marcador > span {
+  animation:
+    caer 450ms cubic-bezier(0.34, 1.56, 0.64, 1) backwards,
+    latido 3.2s ease-in-out 1.2s infinite;
+  animation-delay: calc(var(--i, 0) * 40ms), calc(1.2s + var(--i, 0) * 200ms);
+}
+@media (prefers-reduced-motion: reduce) {
+  .marcador > span,
+  .entra,
+  .modulo-poligono,
+  .velo-campus {
+    animation: none !important;
   }
 }

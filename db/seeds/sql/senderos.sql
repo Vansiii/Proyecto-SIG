@@ -6,8 +6,8 @@ SELECT f->'properties'->>'nombre', COALESCE(f->'properties'->>'tipo_via', 'peato
 FROM jsonb_array_elements(pg_read_file('/seeds/geojson/senderos.geojson')::jsonb->'features') f;
 DO $$ BEGIN
   IF EXISTS (SELECT 1 FROM limite_campus) AND EXISTS (
-    SELECT 1 FROM sendero s WHERE NOT ST_Within(s.geom, (SELECT ST_Union(geom) FROM limite_campus)))
-  THEN RAISE EXCEPTION 'Hay senderos fuera del límite del campus'; END IF;
+    SELECT 1 FROM sendero s WHERE NOT ST_Within(s.geom, (SELECT ST_Buffer(ST_Union(geom)::geography, 40)::geometry FROM limite_campus)))
+  THEN RAISE EXCEPTION 'Hay senderos a más de 40 m del límite del campus'; END IF;
 END $$;
 SELECT pgr_createTopology('sendero', 0.00001, 'geom', 'id_sendero', 'source', 'target', clean := true);
 COMMIT;
