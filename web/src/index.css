@@ -352,12 +352,6 @@
   background: var(--color-bg);
 }
 
-@keyframes kenburns {
-  to {
-    transform: scale(1.06);
-  }
-}
-
 /* Mapa noche: invierte las teselas claras y las vuelve azuladas (paleta azul-950) */
 .tiles-noche {
   filter: invert(1) hue-rotate(200deg) brightness(0.85) contrast(0.9) saturate(0.7);
