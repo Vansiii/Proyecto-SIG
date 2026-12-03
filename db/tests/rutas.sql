@@ -41,8 +41,12 @@ BEGIN
   SELECT * INTO r FROM fn_ruta_corta(ST_SetSRID(ST_MakePoint(-63.1930, -17.77810), 4326), pc);
   ASSERT r.acceso_origen_m BETWEEN 10 AND 12, format('acceso %s', r.acceso_origen_m);
 
-  -- A2: destino en la subred aislada → sin filas.
-  ASSERT NOT EXISTS (SELECT 1 FROM fn_ruta_corta(pa, ST_SetSRID(ST_MakePoint(-63.1895, -17.7780), 4326))), 'no debía haber camino';
+  -- Subred aislada: el destino se pega a la red principal (nunca «sin camino»); el resto va en línea recta.
+  SELECT * INTO r FROM fn_ruta_corta(pa, ST_SetSRID(ST_MakePoint(-63.1895, -17.7780), 4326));
+  ASSERT r.linea IS NOT NULL AND r.acceso_destino_m > 100, format('aislado: acceso %s', r.acceso_destino_m);
+  -- Origen y destino en el mismo punto: ruta de 0 m, sin tramos.
+  SELECT * INTO r FROM fn_ruta_corta(pa, pa);
+  ASSERT r.distancia_m = 0 AND r.tramos = '[]'::jsonb, 'mismo punto';
   -- Red vacía → sin filas, sin error.
   DELETE FROM sendero;
   ASSERT NOT EXISTS (SELECT 1 FROM fn_ruta_corta(pa, pc)), 'red vacía';
