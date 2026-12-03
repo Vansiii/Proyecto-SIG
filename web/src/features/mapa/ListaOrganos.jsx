@@ -1,4 +1,4 @@
-import { Footprints, RefreshCw } from 'lucide-react'
+import { ChevronRight, Footprints, RefreshCw } from 'lucide-react'
 import { useNavigate } from 'react-router'
 import Button from '@/shared/components/ui/Button.jsx'
 import Chip from '@/shared/components/ui/Chip.jsx'
@@ -47,7 +47,7 @@ export default function ListaOrganos() {
     <>
       <Button
         icon={Footprints}
-        className="mb-3 w-full"
+        className="mb-3 w-full text-sm"
         disabled={organos.length === 0}
         onClick={empezarRecorrido}
       >
@@ -79,16 +79,20 @@ export default function ListaOrganos() {
                 <button
                   type="button"
                   onClick={() => navigate(`/organo/${idOrgano}`)}
-                  className="hover:bg-surface-2 flex min-h-11 w-full items-center gap-3 rounded-md px-2 text-left transition"
+                  className="group hover:bg-surface-2 flex min-h-12 w-full items-center gap-3 rounded-lg px-2 text-left transition"
                 >
                   <span
-                    className="grid size-8 shrink-0 place-items-center rounded-full text-white"
+                    className="grid size-9 shrink-0 place-items-center rounded-xl text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.3)] transition-transform group-hover:scale-110 group-hover:-rotate-6"
                     style={{ background: color }}
                   >
                     <Glifo aria-hidden className="size-4" />
                   </span>
                   <span className="text-sm font-medium">{nombre}</span>
                   {bloque && <span className="text-text-muted ml-auto text-xs">{bloque}</span>}
+                  <ChevronRight
+                    aria-hidden
+                    className={`text-text-muted size-4 shrink-0 opacity-0 transition group-hover:translate-x-0.5 group-hover:opacity-100 ${bloque ? '' : 'ml-auto'}`}
+                  />
                 </button>
               </li>
             )
