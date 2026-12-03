@@ -8,6 +8,7 @@ import BuscadorFlotante from '@/features/mapa/BuscadorFlotante.jsx'
 import ControlesMapa from '@/features/mapa/ControlesMapa.jsx'
 import HojaInferior from '@/features/mapa/HojaInferior.jsx'
 import CamaraRecorrido from '@/features/mapa/CamaraRecorrido.jsx'
+import CapaCampus from '@/features/mapa/CapaCampus.jsx'
 import CapasMapa from '@/features/mapa/CapasMapa.jsx'
 import CapaQueHayAqui from '@/features/mapa/CapaQueHayAqui.jsx'
 import { CapasExternasMapa } from '@/features/capas-externas'
@@ -65,6 +66,7 @@ export default function MapaPage() {
       <main className="fixed inset-0">
         <h1 className="sr-only">Mapa</h1>
         <MapaBase>
+          <CapaCampus />
           <CapasMapa />
           <CamaraRecorrido />
           <CapasExternasMapa />

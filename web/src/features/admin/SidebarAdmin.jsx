@@ -2,6 +2,7 @@ import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { NavLink } from 'react-router'
 import { cx } from '@/shared/lib/cx.js'
 import { SECCIONES, VER_MAPA } from './secciones.js'
+import LogoUagrm from '@/shared/components/ui/LogoUagrm.jsx'
 
 const enlace = ({ isActive }) =>
   cx(
@@ -27,7 +28,7 @@ export default function SidebarAdmin({ colapsada, onColapsar, abierta, onCerrar 
       )}
     >
       <div className="mb-4 flex items-center gap-2 px-1">
-        <img src="/favicon.svg" alt="" className="size-9" />
+        <LogoUagrm />
         <p
           className={cx('font-display text-sm font-semibold text-white', colapsada && 'md:hidden')}
         >

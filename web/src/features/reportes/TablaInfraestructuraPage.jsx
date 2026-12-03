@@ -19,6 +19,7 @@ import StatTile, { useContador } from '@/shared/components/ui/StatTile.jsx'
 import { CLASES } from '@/shared/config/ambientes.js'
 import { TIPOS_ORGANO } from '@/shared/config/tiposOrgano.js'
 import { useExportar, useInfraestructura } from './api.js'
+import LogoUagrm from '@/shared/components/ui/LogoUagrm.jsx'
 
 const vacio = (v) => v == null || v === '' || (Array.isArray(v) && v.length === 0)
 const SinDato = () => <span className="text-text-muted whitespace-nowrap italic">sin dato</span>
@@ -108,7 +109,7 @@ export default function TablaInfraestructuraPage() {
   return (
     <>
       <div className="mb-1 hidden items-center gap-3 print:flex">
-        <img src="/favicon.svg" alt="" className="size-10" />
+        <LogoUagrm />
         <div className="border-rojo-600 border-l-2 pl-2 leading-tight">
           <p className="font-display font-semibold">UAGRM · Órganos Especiales</p>
           <p className="text-text-muted text-sm">

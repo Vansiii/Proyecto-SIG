@@ -130,7 +130,13 @@ export default function CapasMapa() {
         <GeoJSON
           key={`s${dataUpdatedAt}`}
           data={data.senderos}
-          style={{ color: '#959DB2', weight: 3, dashArray: '6 4', className: 'capa-aparece' }}
+          style={{
+            color: '#6F86B8',
+            weight: 1.6,
+            opacity: 0.55,
+            lineCap: 'round',
+            className: 'capa-aparece',
+          }}
         />
       )}
       <Marcadores

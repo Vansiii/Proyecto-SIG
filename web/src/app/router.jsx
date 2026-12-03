@@ -12,6 +12,7 @@ export const rutas = [
   { path: '/inicio', element: <InicioPage /> },
   { path: '/', ...mapa },
   { path: '/organo/:id', ...mapa },
+  { path: '/modulo/:id', ...mapa },
   { path: '/ruta', ...mapa },
   {
     path: '/admin/login',
