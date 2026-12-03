@@ -15,6 +15,9 @@ export default function EstadoMapa({ children }) {
   const [aqui, setAqui] = useState(null)
   const rumboRef = useRef(null)
   const [sinPermiso, setSinPermiso] = useState(false) // CU-08 A2: el GPS fue denegado
+  // Ruta (T-041): modo «elegir el inicio tocando el mapa» y paso de las indicaciones al que va la cámara.
+  const [eligiendoOrigen, setEligiendoOrigen] = useState(false)
+  const [pasoRuta, setPasoRuta] = useState(null)
   const valor = useMemo(
     () => ({
       ocultos,
@@ -37,8 +40,12 @@ export default function EstadoMapa({ children }) {
       rumboRef,
       sinPermiso,
       setSinPermiso,
+      eligiendoOrigen,
+      setEligiendoOrigen,
+      pasoRuta,
+      setPasoRuta,
     }),
-    [ocultos, base, resaltado, filtro, recorrido, aqui, sinPermiso],
+    [ocultos, base, resaltado, filtro, recorrido, aqui, sinPermiso, eligiendoOrigen, pasoRuta],
   )
   return <MapaContext.Provider value={valor}>{children}</MapaContext.Provider>
 }

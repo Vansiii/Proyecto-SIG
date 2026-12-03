@@ -1,6 +1,6 @@
 import { motion } from 'motion/react'
 import { useEffect, useState } from 'react'
-import { useParams } from 'react-router'
+import { useLocation, useParams } from 'react-router'
 import { springs } from '@/shared/config/motion.js'
 import ContenidoPanel from './ContenidoPanel.jsx'
 
@@ -12,8 +12,11 @@ const anclas = (alto) => [96, alto * 0.5, alto * 0.92]
 export default function HojaInferior() {
   const [alto, setAlto] = useState(window.innerHeight)
   const { id } = useParams()
-  const [indice, setIndice] = useState(id ? 1 : 0)
-  const [idPrevio, setIdPrevio] = useState(id)
+  // Ficha o ruta abiertas: la hoja sube a la mitad.
+  const { pathname } = useLocation()
+  const abierta = id ?? (pathname === '/ruta' ? 'ruta' : undefined)
+  const [indice, setIndice] = useState(abierta ? 1 : 0)
+  const [idPrevio, setIdPrevio] = useState(abierta)
   const puntos = anclas(alto)
   const total = puntos[2]
 
@@ -29,9 +32,9 @@ export default function HojaInferior() {
   }, [])
 
   // Al abrir una ficha la hoja sube a la mitad (M5); al cerrarla vuelve a asomar.
-  if (id !== idPrevio) {
-    setIdPrevio(id)
-    setIndice(id ? 1 : 0)
+  if (abierta !== idPrevio) {
+    setIdPrevio(abierta)
+    setIndice(abierta ? 1 : 0)
   }
 
   // Al soltar: ancla más cercana a la posición proyectada con la velocidad.

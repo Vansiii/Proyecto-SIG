@@ -11,6 +11,7 @@ import { crearPuntosRouter, crearSenderosRouter } from './modules/senderos/sende
 import { crearReportesRouter } from './modules/reportes/reportes.routes.js'
 import { crearInteropRouter } from './modules/interop/interop.routes.js'
 import { crearCapasExternasRouter } from './modules/capas-externas/capas-externas.routes.js'
+import { crearRutasRouter } from './modules/rutas/rutas.routes.js'
 import { manejarErrores, noEncontrado } from './middlewares/error.js'
 
 export function crearApp({
@@ -49,6 +50,7 @@ export function crearApp({
   app.use('/api/capas', crearCapasRouter({ pool }))
   app.use('/api/senderos', crearSenderosRouter({ pool, jwtSecret }))
   app.use('/api/puntos', crearPuntosRouter({ pool, jwtSecret }))
+  app.use('/api/rutas', crearRutasRouter({ pool }))
   app.use('/api/reportes', crearReportesRouter({ pool, jwtSecret }))
   app.use('/api/interop', crearInteropRouter({ pool, jwtSecret, interop }))
   app.use('/api/capas-externas', crearCapasExternasRouter({ pool, jwtSecret }))
