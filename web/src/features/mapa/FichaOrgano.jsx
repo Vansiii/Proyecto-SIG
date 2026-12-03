@@ -7,6 +7,7 @@ import Skeleton from '@/shared/components/ui/Skeleton.jsx'
 import StatTile from '@/shared/components/ui/StatTile.jsx'
 import { TIPOS_ORGANO } from '@/shared/config/tiposOrgano.js'
 import { estadoHorario } from '@/shared/lib/horario.js'
+import { BotonQueHayAquiFicha } from './BotonQueHayAqui.jsx'
 import { useOrgano } from './useOrganos.js'
 
 const SIN_DATO = '(sin dato)'
@@ -35,7 +36,8 @@ const Esqueleto = () => (
 )
 
 // Presentación pura de la ficha: la usa la vista pública y la vista previa del formulario de atributos (CU-04).
-export function FichaContenido({ o, volver = null }) {
+// `queHayAqui`: la acción viva solo en el mapa público; la vista previa no tiene GPS ni estado de mapa.
+export function FichaContenido({ o, volver = null, queHayAqui = null }) {
   const { etiqueta, color, Glifo } = TIPOS_ORGANO[o.tipoOrgano]
   const estado = estadoHorario(o.horario)
   return (
@@ -75,11 +77,13 @@ export function FichaContenido({ o, volver = null }) {
         <Button variant="glass" icon={Share2} onClick={() => compartir(o)}>
           Compartir
         </Button>
-        <span title="Próximamente" className="col-span-2">
-          <Button disabled variant="glass" icon={Crosshair} className="w-full">
-            ¿Qué hay aquí?
-          </Button>
-        </span>
+        {queHayAqui ?? (
+          <span title="Disponible en el mapa" className="col-span-2">
+            <Button disabled variant="glass" icon={Crosshair} className="w-full">
+              ¿Qué hay aquí?
+            </Button>
+          </span>
+        )}
       </div>
 
       <dl className="flex flex-col gap-3">
@@ -142,5 +146,5 @@ export default function FichaOrgano({ id, onCerrar }) {
       </>
     )
 
-  return <FichaContenido o={o} volver={volver} />
+  return <FichaContenido o={o} volver={volver} queHayAqui={<BotonQueHayAquiFicha />} />
 }

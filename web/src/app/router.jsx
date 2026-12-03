@@ -51,6 +51,24 @@ export const rutas = [
             }),
           },
           {
+            path: 'senderos',
+            lazy: async () => ({
+              Component: (await import('@/features/senderos/EditorSenderos.jsx')).default,
+            }),
+          },
+          {
+            path: 'infraestructura',
+            lazy: async () => ({
+              Component: (await import('@/features/reportes/TablaInfraestructuraPage.jsx')).default,
+            }),
+          },
+          {
+            path: 'capas-arcmap',
+            lazy: async () => ({
+              Component: (await import('@/features/interop/CapasArcmapPage.jsx')).default,
+            }),
+          },
+          {
             path: '*',
             lazy: async () => ({
               Component: (await import('@/features/admin/ProximamentePage.jsx')).default,

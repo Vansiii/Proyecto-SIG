@@ -68,7 +68,7 @@ export default function AdminLayout() {
         />
       )}
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="border-border bg-surface flex min-h-14 items-center gap-2 border-b px-3">
+        <header className="border-border bg-surface flex min-h-14 items-center gap-2 border-b px-3 print:hidden">
           <IconButton
             icon={Menu}
             label="Abrir menú"

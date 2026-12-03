@@ -21,7 +21,7 @@ export default function SidebarAdmin({ colapsada, onColapsar, abierta, onCerrar 
   return (
     <aside
       className={cx(
-        'bg-azul-800 fixed inset-y-0 left-0 z-40 flex w-64 flex-col p-3 transition-transform duration-200 md:sticky md:top-0 md:h-dvh md:translate-x-0',
+        'bg-azul-800 fixed inset-y-0 left-0 z-40 flex w-64 flex-col p-3 transition-transform duration-200 md:sticky md:top-0 md:h-dvh md:translate-x-0 print:hidden',
         abierta ? 'translate-x-0' : '-translate-x-full',
         colapsada ? 'md:w-[72px]' : 'md:w-64',
       )}
