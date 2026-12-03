@@ -7,22 +7,34 @@ import { HttpError } from '../../lib/http-errors.js'
 export const ENCODINGS = ['UTF-8', 'CP1252', 'ISO-8859-1']
 
 const tiempoAgotado = () =>
-  new HttpError(422, 'TIEMPO_AGOTADO', 'El archivo tardó demasiado en procesarse. Prueba con uno más pequeño.')
+  new HttpError(
+    422,
+    'TIEMPO_AGOTADO',
+    'El archivo tardó demasiado en procesarse. Prueba con uno más pequeño.',
+  )
 
 // S5: siempre execFile con arreglo de argumentos (sin shell), con tope de tiempo y de salida.
-export function ejecutar(bin, args, { timeout = 120_000 } = {}) {
+export function ejecutar(bin, args, { timeout = 120_000, cwd } = {}) {
   return new Promise((resolve, reject) => {
     execFile(
       bin,
       args,
-      { timeout, maxBuffer: 64 * 1024 * 1024, windowsHide: true },
+      { timeout, cwd, maxBuffer: 64 * 1024 * 1024, windowsHide: true },
       (err, stdout, stderr) => {
         if (!err) return resolve(stdout)
         // Binario ausente (GDAL_BIN_DIR mal puesto): es del servidor, no del archivo del usuario.
         if (err.code === 'ENOENT')
-          return reject(new HttpError(500, 'HERRAMIENTA_NO_DISPONIBLE', `El servidor no encuentra ${path.basename(bin)}: revisa GDAL_BIN_DIR`))
+          return reject(
+            new HttpError(
+              500,
+              'HERRAMIENTA_NO_DISPONIBLE',
+              `El servidor no encuentra ${path.basename(bin)}: revisa GDAL_BIN_DIR`,
+            ),
+          )
         if (err.code === 'ERR_CHILD_PROCESS_STDIO_MAXBUFFER')
-          return reject(new HttpError(422, 'ARCHIVO_DANADO', 'El análisis del archivo es demasiado grande'))
+          return reject(
+            new HttpError(422, 'ARCHIVO_DANADO', 'El análisis del archivo es demasiado grande'),
+          )
         if (err.killed) return reject(tiempoAgotado())
         err.stderr = stderr
         reject(err)
@@ -55,26 +67,54 @@ export function opcionesAbrir(ruta, encoding) {
 
 // ogrinfo -json de un dataset: capas, campos, SRS, conteo, extensión y 5 filas de atributos.
 export const argumentosOgrinfo = (ruta, encoding) => [
-  '-json', '-ro', '-al', '-features', '-limit', '5', '-geom=NO', ...opcionesAbrir(ruta, encoding), ruta,
+  '-json',
+  '-ro',
+  '-al',
+  '-features',
+  '-limit',
+  '5',
+  '-geom=NO',
+  ...opcionesAbrir(ruta, encoding),
+  ruta,
 ]
 
 // T-071 S3: una capa → GeoJSON 4326 (curvas a segmentos, sin Z/M, dominios de ArcMap a texto).
 // `capa` sale de carga.json (lista blanca de ogrinfo); `sridSiFalta` solo cuando el origen no trae SRS (A2).
 export function argumentosOgr2ogr(salida, ruta, capa, { encoding, sridSiFalta } = {}) {
-  if (capa.startsWith('-')) throw new HttpError(422, 'CAPA_INVALIDA', 'El nombre de la capa no es válido')
+  if (capa.startsWith('-'))
+    throw new HttpError(422, 'CAPA_INVALIDA', 'El nombre de la capa no es válido')
   return [
-    '-f', 'GeoJSON', salida, ruta, capa,
-    '-t_srs', 'EPSG:4326', '-lco', 'RFC7946=YES',
-    '-nlt', 'CONVERT_TO_LINEAR', '-dim', 'XY', '-resolveDomains',
+    '-f',
+    'GeoJSON',
+    salida,
+    ruta,
+    capa,
+    '-t_srs',
+    'EPSG:4326',
+    '-lco',
+    'RFC7946=YES',
+    '-nlt',
+    'CONVERT_TO_LINEAR',
+    '-dim',
+    'XY',
+    '-resolveDomains',
     ...(sridSiFalta || esCsv(ruta) ? ['-s_srs', `EPSG:${sridSiFalta ?? 4326}`] : []),
     ...opcionesAbrir(ruta, encoding),
   ]
 }
 
 // ponytail: lee el GeoJSON entero en memoria; el tope de 100 MB de la subida lo acota.
-export async function convertir(ruta, capa, { salida, encoding, sridSiFalta, gdalDir, timeout } = {}) {
+export async function convertir(
+  ruta,
+  capa,
+  { salida, encoding, sridSiFalta, gdalDir, timeout } = {},
+) {
   try {
-    await ejecutar(binGdal(gdalDir, 'ogr2ogr'), argumentosOgr2ogr(salida, ruta, capa, { encoding, sridSiFalta }), { timeout })
+    await ejecutar(
+      binGdal(gdalDir, 'ogr2ogr'),
+      argumentosOgr2ogr(salida, ruta, capa, { encoding, sridSiFalta }),
+      { timeout },
+    )
     return JSON.parse(await readFile(salida, 'utf8')).features ?? []
   } finally {
     await rm(salida, { force: true })
@@ -82,7 +122,9 @@ export async function convertir(ruta, capa, { salida, encoding, sridSiFalta, gda
 }
 
 export const leerDataset = async (ruta, { encoding, gdalDir, timeout } = {}) =>
-  JSON.parse(await ejecutar(binGdal(gdalDir, 'ogrinfo'), argumentosOgrinfo(ruta, encoding), { timeout }))
+  JSON.parse(
+    await ejecutar(binGdal(gdalDir, 'ogrinfo'), argumentosOgrinfo(ruta, encoding), { timeout }),
+  )
 
 const sridDe = (cs) => {
   const id = cs?.projjson?.id

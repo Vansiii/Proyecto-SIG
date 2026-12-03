@@ -11,6 +11,7 @@ const app = crearApp({
   jwtExpiresIn: env.jwtExpiresIn,
   uploadsDir: env.uploadsDir,
   interop: env.interop,
+  trustProxy: env.trustProxy,
 })
 programarLimpieza(env.interop.raiz ?? RAIZ)
 app.listen(env.port, () => console.log(`API en http://localhost:${env.port}`))

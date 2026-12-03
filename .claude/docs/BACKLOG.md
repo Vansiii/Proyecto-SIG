@@ -44,7 +44,7 @@ Orden: primero lo de **riesgo alto**, porque fija la arquitectura y los datos (P
 | [T-032](../../odd/tasks/T-032-editar-atributos.md) | Editar atributos | 04 | P | 🟢 | T-030 | ✅ |
 | [T-033](../../odd/tasks/T-033-superficie-clasificacion.md) | Superficie y clasificación de ambientes | 05 | P | 🟠 | T-031 | ✅ |
 | [T-040](../../odd/tasks/T-040-red-senderos.md) | Red de senderos y puntos de seguridad | 11 | G | 🔴 | T-034, T-005 | ✅ |
-| [T-041](../../odd/tasks/T-041-trazar-ruta.md) | Trazar ruta animada con pgRouting | 09 | G | 🔴 | T-040, T-012 | ⬜ |
+| [T-041](../../odd/tasks/T-041-trazar-ruta.md) | Trazar ruta animada con pgRouting | 09 | G | 🔴 | T-040, T-012 | ✅ |
 | [T-070](../../odd/tasks/T-070-analizar-archivos-arcmap.md) | Analizar archivos de ArcMap (GDAL) | 12 | G | 🔴 | T-004, T-034 | ✅ |
 | [T-071](../../odd/tasks/T-071-importar-capas-arcmap.md) | Importar capas de ArcMap a PostGIS | 12 | G | 🔴 | T-070 | ✅ |
 
@@ -54,13 +54,13 @@ Orden: primero lo de **riesgo alto**, porque fija la arquitectura y los datos (P
 |---|---|---|---|---|---|---|
 | [T-050](../../odd/tasks/T-050-tabla-infraestructura.md) | Tabla de infraestructura | 10 | P | 🟢 | T-033 | ✅ |
 | [T-051](../../odd/tasks/T-051-exportar-tabla.md) | Exportar tabla a PDF y Excel | 10 | P | 🟠 | T-050 | ✅ |
-| [T-072](../../odd/tasks/T-072-capas-externas-mapa.md) | Capas de otros grupos en el mapa público | 06/08 ext. | P | 🟠 | T-071, T-010 | ⬜ |
-| [T-073](../../odd/tasks/T-073-gestionar-capas-externas.md) | Gestionar capas externas | 12 | P | 🟢 | T-071 | ⬜ |
-| [T-074](../../odd/tasks/T-074-exportar-arcmap.md) | Exportar capas para ArcMap | 13 | G | 🟠 | T-071 | ⬜ |
+| [T-072](../../odd/tasks/T-072-capas-externas-mapa.md) | Capas de otros grupos en el mapa público | 06/08 ext. | P | 🟠 | T-071, T-010 | ✅ |
+| [T-073](../../odd/tasks/T-073-gestionar-capas-externas.md) | Gestionar capas externas | 12 | P | 🟢 | T-071 | ✅ |
+| [T-074](../../odd/tasks/T-074-exportar-arcmap.md) | Exportar capas para ArcMap | 13 | G | 🟠 | T-071 | 🟡 |
 | [T-060](../../odd/tasks/T-060-auditoria-ux-a11y.md) | Auditoría responsive y de accesibilidad | 06–13 | P | 🟢 | T-041, T-072 | ⬜ |
 | [T-065](../../odd/tasks/T-065-pulido-rendimiento.md) | Pulido de microinteracciones y rendimiento | — | P | 🟠 | T-060 | ⬜ |
-| [T-061](../../odd/tasks/T-061-despliegue.md) | Despliegue con Docker Compose y HTTPS | — | G | 🔴 | T-051, T-074 | ⬜ |
-| [T-062](../../odd/tasks/T-062-respaldos.md) | Respaldo automático de la BD | — | P | 🟠 | T-061 | ⬜ |
+| [T-061](../../odd/tasks/T-061-despliegue.md) | Despliegue con Docker Compose y HTTPS | — | G | 🔴 | T-051, T-074 | ✅ |
+| [T-062](../../odd/tasks/T-062-respaldos.md) | Respaldo automático de la BD | — | P | 🟠 | T-061 | ✅ |
 | [T-063](../../odd/tasks/T-063-pruebas-campo.md) | Pruebas de campo en la Ciudad Universitaria | 08, 09 | P | 🟠 | T-061 | ⬜ |
 | [T-064](../../odd/tasks/T-064-actualizar-puds.md) | Actualizar documento PUDS y manual | — | P | 🟢 | T-063 | ⬜ |
 

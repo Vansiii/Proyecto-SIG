@@ -37,7 +37,7 @@ const Esqueleto = () => (
 
 // Presentación pura de la ficha: la usa la vista pública y la vista previa del formulario de atributos (CU-04).
 // `queHayAqui`: la acción viva solo en el mapa público; la vista previa no tiene GPS ni estado de mapa.
-export function FichaContenido({ o, volver = null, queHayAqui = null }) {
+export function FichaContenido({ o, volver = null, queHayAqui = null, onComoLlegar = null }) {
   const { etiqueta, color, Glifo } = TIPOS_ORGANO[o.tipoOrgano]
   const estado = estadoHorario(o.horario)
   return (
@@ -61,8 +61,13 @@ export function FichaContenido({ o, volver = null, queHayAqui = null }) {
       {estado && <Badge variant={estado} className="mb-3" />}
 
       <div className="mb-4 grid grid-cols-2 gap-2">
-        <span title="Próximamente" className="col-span-2">
-          <Button disabled icon={Navigation} className="w-full">
+        <span title={onComoLlegar ? undefined : 'Disponible en el mapa'} className="col-span-2">
+          <Button
+            disabled={!onComoLlegar}
+            icon={Navigation}
+            onClick={onComoLlegar}
+            className="w-full"
+          >
             Cómo llegar
           </Button>
         </span>
@@ -107,7 +112,7 @@ export function FichaContenido({ o, volver = null, queHayAqui = null }) {
 }
 
 // CU-08: ficha del órgano. `onCerrar` vuelve al mapa; la URL /organo/:id es el enlace compartible.
-export default function FichaOrgano({ id, onCerrar }) {
+export default function FichaOrgano({ id, onCerrar, onComoLlegar }) {
   const { data: o, isPending, isError, error, refetch, isFetching } = useOrgano(id)
 
   const volver = (
@@ -146,5 +151,12 @@ export default function FichaOrgano({ id, onCerrar }) {
       </>
     )
 
-  return <FichaContenido o={o} volver={volver} queHayAqui={<BotonQueHayAquiFicha />} />
+  return (
+    <FichaContenido
+      o={o}
+      volver={volver}
+      queHayAqui={<BotonQueHayAquiFicha />}
+      onComoLlegar={onComoLlegar}
+    />
+  )
 }

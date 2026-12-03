@@ -11,6 +11,8 @@ import { crearPuntosRouter, crearSenderosRouter } from './modules/senderos/sende
 import { crearReportesRouter } from './modules/reportes/reportes.routes.js'
 import { crearInteropRouter } from './modules/interop/interop.routes.js'
 import { crearCapasExternasRouter } from './modules/capas-externas/capas-externas.routes.js'
+import { crearExportarRouter } from './modules/exportar/exportar.routes.js'
+import { crearRutasRouter } from './modules/rutas/rutas.routes.js'
 import { manejarErrores, noEncontrado } from './middlewares/error.js'
 
 export function crearApp({
@@ -21,8 +23,11 @@ export function crearApp({
   limiteLogin,
   uploadsDir = 'uploads',
   interop,
+  trustProxy,
 }) {
   const app = express()
+  // Detrás de Nginx (T-061): sin esto el límite del login cuenta la IP del proxy, no la del cliente.
+  if (trustProxy) app.set('trust proxy', trustProxy)
   app.use(helmet())
   app.use(cors({ origin: corsOrigin, exposedHeaders: ['Content-Disposition'] }))
   app.use(express.json({ limit: '1mb' }))
@@ -49,8 +54,10 @@ export function crearApp({
   app.use('/api/capas', crearCapasRouter({ pool }))
   app.use('/api/senderos', crearSenderosRouter({ pool, jwtSecret }))
   app.use('/api/puntos', crearPuntosRouter({ pool, jwtSecret }))
+  app.use('/api/rutas', crearRutasRouter({ pool }))
   app.use('/api/reportes', crearReportesRouter({ pool, jwtSecret }))
   app.use('/api/interop', crearInteropRouter({ pool, jwtSecret, interop }))
+  app.use('/api/exportar', crearExportarRouter({ pool, jwtSecret, interop }))
   app.use('/api/capas-externas', crearCapasExternasRouter({ pool, jwtSecret }))
 
   app.use(noEncontrado)

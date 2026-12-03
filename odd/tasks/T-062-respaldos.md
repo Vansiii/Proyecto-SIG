@@ -17,3 +17,4 @@
 
 ## Log
 - **L1** — Definida en planificación (2026-11-30).
+- 2026-12-03 — `deploy/respaldo.sh` (dump -Fc + fotos, 14 días) y `probar-restauracion.sh`. Verificado: respaldo manual y restauración con los 8 conteos iguales. Trampa: un respaldo tomado antes de que `migrar` termine no trae las tablas nuevas; en Git Bash anteponer `MSYS_NO_PATHCONV=1` a los `exec` con rutas.

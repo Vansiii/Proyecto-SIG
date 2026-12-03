@@ -4,7 +4,7 @@
 - **Clase:** Pequeña · **Riesgo:** 🟠 medio (rendimiento con capas grandes)
 - **Rama:** `feat/T-072-capas-externas-mapa` · **Pronóstico:** ~400 líneas
 - **Skills:** `leaflet-map`, `api-endpoint`, `ui-design-system`
-- **Estado:** ⬜ Pendiente
+- **Estado:** ✅ Hecha
 
 ## Specs
 - **S1** — `GET /api/capas-externas` (solo `visible_publico`) y `GET /api/capas-externas/:id/geojson?bbox=` (filtra con `&&` sobre el índice GiST).
@@ -15,9 +15,10 @@
   - Verificación: con `Modulo` de UAGRM.gdb (38) y una capa sintética de 5000 puntos, el mapa se mantiene fluido (perfil de rendimiento en el Log).
 
 ## Tasks
-- [ ] **1.1** (S1) Endpoints públicos + tests (oculta = 404 en público) · evidencia: — · commit: —
-- [ ] **1.2** (S2, S3, S5) `CapaExterna` + grupo en la leyenda + carga por bbox · evidencia: — · commit: —
-- [ ] **1.3** (S4) `FichaEntidadExterna` · evidencia: — · commit: —
+- [x] **1.1** (S1) Endpoints públicos + tests (oculta = 404 en público) · evidencia: api `capas-externas.test.js` (17): lista pública/admin, bbox con `&&` y validación, oculta = 404; probado contra PostGIS real · commit: feat/T-072-073-capas-externas
+- [x] **1.2** (S2, S3, S5) `CapaExterna` + grupo en la leyenda + carga por bbox · evidencia: `features/capas-externas` (CapaExterna, leyenda «Otros grupos (ArcMap)», lazy, canvas y bbox con debounce 300 ms > 2000) + `capas-externas.test.jsx` · commit: feat/T-072-073-capas-externas
+- [x] **1.3** (S4) `FichaEntidadExterna` · evidencia: `FichaEntidadExterna` + test · commit: feat/T-072-073-capas-externas
 
 ## Log
 - **L1** — Definida en planificación (2026-11-30).
+- **L2** — Hecha (2026-12-02). Sin perfil de rendimiento con 5000 puntos en navegador (extensión Chrome no conectada): la rama por bbox/canvas está probada solo por test; medir en T-065. Elemento tocado → ficha genérica en el panel.

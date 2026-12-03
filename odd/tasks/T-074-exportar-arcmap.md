@@ -4,7 +4,7 @@
 - **Clase:** Grande · **Riesgo:** 🟠 medio (compatibilidad de formatos, verificación manual en ArcMap)
 - **Rama:** `feat/T-074-exportar-arcmap` · **Pronóstico:** ~450 líneas
 - **Skills:** `arcmap-interop`, `api-endpoint`, `react-feature`
-- **Estado:** ⬜ Pendiente
+- **Estado:** 🟡 Falta la prueba en ArcMap 10.8 (equipo)
 
 ## CU-13 · Exportar capas para ArcMap (especificación propia, a agregar al PUDS en T-064)
 **Actores:** Administrador SIG y Visitante (este último solo con capas públicas).
@@ -24,11 +24,12 @@
 - **S6** — **Verificación manual en ArcMap 10.8:** abrir el `.shp` y la `.gdb` exportados sobre `Proyecto SIG/UAGRM.mxd`; superposición correcta, tildes legibles y tabla de atributos completa. Capturas en el Log.
 
 ## Tasks
-- [ ] **1.1** (S1, S2, S3) `interop/exportar.js` (consultas → GeoJSON temporal → ogr2ogr → zip) + tests de formato · evidencia: — · commit: —
-- [ ] **1.2** (S2) Mapeo de campos ≤ 10 caracteres + LEEME · evidencia: — · commit: —
-- [ ] **1.3** (S4) `ExportarDialog` público y admin · evidencia: — · commit: —
-- [ ] **1.4** (S5) Test de ida y vuelta · evidencia: — · commit: —
+- [x] **1.1** (S1, S2, S3) `interop/exportar.js` (consultas → GeoJSON temporal → ogr2ogr → zip) + tests de formato · evidencia: `api/src/modules/exportar` (formatos.js, exportar.js, routes): shp/gdb/kml/geojson; 20 tests, los de GDAL real pasan en la imagen `api` (GDAL 3.9.3) · commit: feat/T-074-exportar-arcmap
+- [x] **1.2** (S2) Mapeo de campos ≤ 10 caracteres + LEEME · evidencia: `mapearCampos` (≤ 10, único, sin tildes) + `LEEME.txt` con «nuevo ← original»; tests en `formatos.test.js` · commit: feat/T-074-exportar-arcmap
+- [x] **1.3** (S4) `ExportarDialog` público y admin · evidencia: `ExportarDialog.jsx` en «Capas» del mapa público (lazy) y en `/admin/capas-arcmap`; `exportar.test.jsx` (6) · commit: feat/T-074-exportar-arcmap
+- [x] **1.4** (S5) Test de ida y vuelta · evidencia: `exportar.test.js` «exportar → reimportar»: .shp (.prj, .cpg UTF-8, conteos, tildes, `sup_m2`), srid 32720 en metros y .gdb con capas y nombres largos, releídos con `leerDataset`/`normalizar` · commit: feat/T-074-exportar-arcmap
 - [ ] **1.5** (S6) Prueba en ArcMap 10.8 (equipo) · evidencia: — · commit: —
 
 ## Log
 - **L1** — Definida en planificación (2026-11-30). La compatibilidad con ArcMap la pidió el equipo; exportar completa el intercambio con los otros grupos.
+- **L2** — Implementada (2026-12-02). KML se genera en JS (estilo por capa, sin GDAL, siempre 4326). Shapefile: un `.shp` por capa y familia de geometría; la reimportación de la ida y vuelta usa el mismo analizador de T-070. Pendiente: 1.5 (abrir en ArcMap 10.8 sobre `UAGRM.mxd`, equipo). Las pruebas con GDAL se saltan si no hay GDAL local: correrlas en el contenedor (`USE_SYSTEM_7ZA=true`).

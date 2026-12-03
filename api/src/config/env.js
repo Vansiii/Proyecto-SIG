@@ -11,6 +11,8 @@ export function leerEnv(fuente = process.env) {
     corsOrigin: fuente.CORS_ORIGIN,
     port: Number(fuente.PORT),
     uploadsDir: fuente.UPLOADS_DIR ?? 'uploads',
+    // Saltos de proxy confiables (1 = Nginx del compose). Vacío = sin proxy.
+    trustProxy: fuente.TRUST_PROXY ? Number(fuente.TRUST_PROXY) : false,
     // CU-12: carpeta de ogrinfo/ogr2ogr (vacía = PATH) y de las cargas temporales (vacía = tmp del SO).
     interop: {
       gdalDir: fuente.GDAL_BIN_DIR ?? '',
