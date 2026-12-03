@@ -19,7 +19,13 @@ const SENDEROS = fc([
   {
     type: 'Feature',
     geometry: linea(-63.193),
-    properties: { idSendero: 1, nombre: 'Av. central', tipoVia: 'peatonal', longitudM: 53, aislado: false },
+    properties: {
+      idSendero: 1,
+      nombre: 'Av. central',
+      tipoVia: 'peatonal',
+      longitudM: 53,
+      aislado: false,
+    },
   },
   {
     type: 'Feature',
@@ -36,7 +42,12 @@ const SALUD = {
   totalKm: 0.094,
   componentes: 2,
   aislados: [{ idSendero: 8, nombre: null, longitudM: 41 }],
-  nodos: fc([nodo(1, -63.193, false), nodo(2, -63.1925, false), nodo(3, -63.19, true), nodo(4, -63.1895, true)]),
+  nodos: fc([
+    nodo(1, -63.193, false),
+    nodo(2, -63.1925, false),
+    nodo(3, -63.19, true),
+    nodo(4, -63.1895, true),
+  ]),
   limite: fc(),
 }
 const PUNTOS = fc([
@@ -57,7 +68,9 @@ const montar = () =>
       client={(cliente = new QueryClient({ defaultOptions: { queries: { retry: false } } }))}
     >
       <AuthProvider>
-        <RouterProvider router={createMemoryRouter(rutas, { initialEntries: ['/admin/senderos'] })} />
+        <RouterProvider
+          router={createMemoryRouter(rutas, { initialEntries: ['/admin/senderos'] })}
+        />
       </AuthProvider>
     </QueryClientProvider>,
   )
@@ -65,7 +78,10 @@ const montar = () =>
 beforeEach(() => {
   sessionStorage.clear()
   sessionStorage.setItem('sig_token', 't')
-  sessionStorage.setItem('sig_usuario', JSON.stringify({ id: 1, nombre: 'Ana', rol: 'administrador' }))
+  sessionStorage.setItem(
+    'sig_usuario',
+    JSON.stringify({ id: 1, nombre: 'Ana', rol: 'administrador' }),
+  )
   llamadas = []
   senderosRespuesta = SENDEROS
   escritura = () => json({})
@@ -91,7 +107,9 @@ const elegir = async (texto) =>
 describe('red de senderos y seguridad (CU-11)', () => {
   it('S1/S7: muestra la red, sus herramientas y la salud con los tramos aislados', async () => {
     montar()
-    expect(await screen.findByRole('heading', { name: 'Red de senderos y seguridad' })).toBeInTheDocument()
+    expect(
+      await screen.findByRole('heading', { name: 'Red de senderos y seguridad' }),
+    ).toBeInTheDocument()
     expect(await screen.findByRole('button', { name: 'Dibujar sendero' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Marcar punto' })).toBeInTheDocument()
     const salud = screen.getByRole('region', { name: 'Salud de la red' })
@@ -119,9 +137,15 @@ describe('red de senderos y seguridad (CU-11)', () => {
     await waitFor(() => expect(llamadas.some((l) => l.method === 'PUT')).toBe(true))
     const { url, body } = llamadas.find((l) => l.method === 'PUT')
     expect(url).toBe('/api/senderos/1')
-    expect(body).toMatchObject({ nombre: 'Av. central', tipoVia: 'vehicular', geometry: linea(-63.193) })
+    expect(body).toMatchObject({
+      nombre: 'Av. central',
+      tipoVia: 'vehicular',
+      geometry: linea(-63.193),
+    })
     // Tras guardar se recarga la red (topología reconstruida en el servidor).
-    await waitFor(() => expect(llamadas.filter((l) => l.url === '/api/senderos/salud')).toHaveLength(2))
+    await waitFor(() =>
+      expect(llamadas.filter((l) => l.url === '/api/senderos/salud')).toHaveLength(2),
+    )
   })
 
   it('un refetch mientras se edita no quita el sendero elegido del mapa', async () => {
@@ -130,7 +154,13 @@ describe('red de senderos y seguridad (CU-11)', () => {
     const vertices = () => container.querySelectorAll('.leaflet-editing-icon').length
     expect(vertices()).toBeGreaterThan(0)
     // Otro admin cambió la red: datos distintos (con datos iguales React Query conserva las referencias).
-    senderosRespuesta = fc([SENDEROS.features[0], { ...SENDEROS.features[1], properties: { ...SENDEROS.features[1].properties, nombre: 'Rampa norte' } }])
+    senderosRespuesta = fc([
+      SENDEROS.features[0],
+      {
+        ...SENDEROS.features[1],
+        properties: { ...SENDEROS.features[1].properties, nombre: 'Rampa norte' },
+      },
+    ])
     await cliente.refetchQueries()
     await waitFor(() => expect(llamadas.filter((l) => l.url === '/api/senderos')).toHaveLength(2))
     expect(vertices()).toBeGreaterThan(0)
@@ -165,7 +195,11 @@ describe('red de senderos y seguridad (CU-11)', () => {
       within(await screen.findByRole('dialog')).getByRole('button', { name: 'Eliminar' }),
     )
     await waitFor(() =>
-      expect(llamadas).toContainEqual({ method: 'DELETE', url: '/api/senderos/8', body: undefined }),
+      expect(llamadas).toContainEqual({
+        method: 'DELETE',
+        url: '/api/senderos/8',
+        body: undefined,
+      }),
     )
   })
 

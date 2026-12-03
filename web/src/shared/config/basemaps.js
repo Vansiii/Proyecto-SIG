@@ -4,7 +4,7 @@ const URL_OSM = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png'
 // CARTO exige API key desde 2025 (devolvía "API KEY REQUIRED"): se usa OSM estándar.
 // El modo noche aplica un filtro CSS sobre las mismas teselas (clase en index.css).
 export const BASEMAPS = {
-  claro: { nombre: 'Claro', url: URL_OSM, attribution: OSM },
+  claro: { nombre: 'Claro', url: URL_OSM, attribution: OSM, className: 'tiles-claro' },
   noche: { nombre: 'Noche', url: URL_OSM, attribution: OSM, className: 'tiles-noche' },
   satelite: {
     nombre: 'Satélite',

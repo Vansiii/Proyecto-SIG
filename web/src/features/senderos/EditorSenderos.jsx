@@ -19,7 +19,13 @@ import 'leaflet/dist/leaflet.css'
 
 const ROJO = '#D20A18'
 const TIPOS_SEGURIDAD = { extintor: 'Extintor', centro_medico: 'Centro médico' }
-const ESTILO_LIMITE = { color: '#6B7489', weight: 2, dashArray: '8 6', fill: false, interactive: false }
+const ESTILO_LIMITE = {
+  color: '#6B7489',
+  weight: 2,
+  dashArray: '8 6',
+  fill: false,
+  interactive: false,
+}
 const estiloVia = ({ tipoVia, aislado }, elegido = false) => {
   const v = TIPOS_VIA[tipoVia] ?? TIPOS_VIA.peatonal
   return {
@@ -164,7 +170,8 @@ function marcarPunto(mapa, alTerminar) {
 function FormElemento({ sel, setSel, error, guardando, onGuardar, onEliminar, onCancelar }) {
   const esSendero = sel.clase === 'sendero'
   const id = esSendero ? sel.f?.properties.idSendero : sel.f?.properties.idPunto
-  const cambiar = (k) => (e) => setSel((s) => ({ ...s, datos: { ...s.datos, [k]: e.target.value } }))
+  const cambiar = (k) => (e) =>
+    setSel((s) => ({ ...s, datos: { ...s.datos, [k]: e.target.value } }))
   const tipos = Object.keys(esSendero ? TIPOS_VIA : TIPOS_SEGURIDAD)
   const clave = esSendero ? 'tipoVia' : 'tipo'
   return (
@@ -178,7 +185,13 @@ function FormElemento({ sel, setSel, error, guardando, onGuardar, onEliminar, on
     >
       <div className="flex items-start justify-between gap-2">
         <h2 className="text-lg font-semibold">
-          {id ? (esSendero ? 'Sendero' : 'Punto de seguridad') : esSendero ? 'Sendero nuevo' : 'Punto nuevo'}
+          {id
+            ? esSendero
+              ? 'Sendero'
+              : 'Punto de seguridad'
+            : esSendero
+              ? 'Sendero nuevo'
+              : 'Punto nuevo'}
           {esSendero && sel.f?.properties.longitudM != null && (
             <span className="text-text-muted ml-2 text-sm font-normal">
               {sel.f.properties.longitudM.toLocaleString('es-BO')} m
@@ -297,13 +310,17 @@ function PanelSalud({ salud, onIr }) {
       </dl>
       {salud.aislados.length === 0 ? (
         <p className="text-text-muted text-sm">
-          {salud.componentes ? 'Todos los tramos están conectados a la red principal.' : 'Aún no hay senderos: dibuja el primero.'}
+          {salud.componentes
+            ? 'Todos los tramos están conectados a la red principal.'
+            : 'Aún no hay senderos: dibuja el primero.'}
         </p>
       ) : (
         <div>
           <p className="text-aviso-fg mb-2 flex items-center gap-1.5 text-sm font-medium">
             <TriangleAlert aria-hidden className="size-4" />
-            {salud.aislados.length === 1 ? '1 tramo aislado' : `${salud.aislados.length} tramos aislados`}
+            {salud.aislados.length === 1
+              ? '1 tramo aislado'
+              : `${salud.aislados.length} tramos aislados`}
           </p>
           <ul className="flex flex-col gap-1">
             {salud.aislados.map((a) => (
@@ -341,7 +358,8 @@ function Editor({ senderos, salud, puntos }) {
     sel.capa.dragging?.disable()
     if (sel.f) {
       // Deshace lo movido sin guardar.
-      if (sel.clase === 'sendero') sel.capa.setLatLngs(originalRef.current).setStyle(estiloVia(sel.f.properties))
+      if (sel.clase === 'sendero')
+        sel.capa.setLatLngs(originalRef.current).setStyle(estiloVia(sel.f.properties))
       else sel.capa.setLatLng(originalRef.current)
     } else sel.capa.remove()
   }
@@ -385,7 +403,12 @@ function Editor({ senderos, salud, puntos }) {
     mutationFn: () => {
       const { clase, f, capa, datos } = sel
       if (clase === 'sendero') {
-        const lls = pegarExtremos(mapa, capa.getLatLngs(), f && originalRef.current, latlngsNodos(salud))
+        const lls = pegarExtremos(
+          mapa,
+          capa.getLatLngs(),
+          f && originalRef.current,
+          latlngsNodos(salud),
+        )
         return api.guardarSendero(f?.properties.idSendero, {
           ...datos,
           geometry: { type: 'LineString', coordinates: lls.map((ll) => [ll.lng, ll.lat]) },
@@ -404,7 +427,10 @@ function Editor({ senderos, salud, puntos }) {
       // A1: se guarda igual y se avisa; el tramo queda en rojo en el mapa y en el panel de salud.
       if (r?.advertencias?.some((a) => a.codigo === 'SENDERO_AISLADO'))
         toast.warning('Sendero guardado, pero aislado: no podrá usarse en las rutas.')
-      else toast.success(sel.clase === 'sendero' ? 'Sendero guardado; red actualizada' : 'Punto guardado')
+      else
+        toast.success(
+          sel.clase === 'sendero' ? 'Sendero guardado; red actualizada' : 'Punto guardado',
+        )
       terminar()
     },
     // A3 y validaciones: se queda en el paso 3 con el motivo.
@@ -419,7 +445,9 @@ function Editor({ senderos, salud, puntos }) {
       ),
     onSuccess: () => {
       setConfirmar(false)
-      toast.success(sel.clase === 'sendero' ? 'Sendero eliminado; red actualizada' : 'Punto eliminado')
+      toast.success(
+        sel.clase === 'sendero' ? 'Sendero eliminado; red actualizada' : 'Punto eliminado',
+      )
       terminar()
     },
     onError: (e) => {
@@ -466,7 +494,13 @@ function Editor({ senderos, salud, puntos }) {
   return (
     <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_360px]">
       <div className="border-border relative h-[55dvh] overflow-hidden rounded-xl border lg:h-[75dvh]">
-        <MapContainer ref={setMapa} center={centro} zoom={18} maxZoom={ZOOM_MAX} className="size-full">
+        <MapContainer
+          ref={setMapa}
+          center={centro}
+          zoom={18}
+          maxZoom={ZOOM_MAX}
+          className="size-full"
+        >
           {/* Satélite obligatorio en los editores (DESIGN_SYSTEM §9.1). */}
           <TileLayer
             url={BASEMAPS.satelite.url}
@@ -478,11 +512,21 @@ function Editor({ senderos, salud, puntos }) {
 
       <aside className="flex flex-col gap-4" aria-label="Red de senderos y seguridad">
         <div className="grid grid-cols-2 gap-2">
-          <Button variant="secondary" icon={Route} onClick={() => nuevo('sendero')} disabled={!mapa}>
+          <Button
+            variant="secondary"
+            icon={Route}
+            onClick={() => nuevo('sendero')}
+            disabled={!mapa}
+          >
             Dibujar sendero
           </Button>
-          <Button variant="secondary" icon={MapPinPlus} onClick={() => nuevo('punto')}
-            title="Marcar un extintor o un centro médico" disabled={!mapa}>
+          <Button
+            variant="secondary"
+            icon={MapPinPlus}
+            onClick={() => nuevo('punto')}
+            title="Marcar un extintor o un centro médico"
+            disabled={!mapa}
+          >
             Marcar punto
           </Button>
         </div>
@@ -588,7 +632,11 @@ export default function EditorSenderosPage() {
       {todas.some((q) => q.isError) ? (
         <div role="alert" className="flex flex-col items-center gap-3 p-6 text-center">
           <p>No pudimos cargar la red. Revisa tu conexión.</p>
-          <Button variant="secondary" icon={RefreshCw} onClick={() => todas.forEach((q) => q.refetch())}>
+          <Button
+            variant="secondary"
+            icon={RefreshCw}
+            onClick={() => todas.forEach((q) => q.refetch())}
+          >
             Reintentar
           </Button>
         </div>

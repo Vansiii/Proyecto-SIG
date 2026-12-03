@@ -72,18 +72,24 @@ export default function ListaOrganos() {
         <EmptyState title="Aún no hay órganos para mostrar" />
       ) : (
         <ul className="flex flex-col gap-1">
-          {visibles.map(({ idOrgano, nombre, tipoOrgano, bloque }) => {
+          {visibles.map(({ idOrgano, nombre, tipoOrgano, bloque }, i) => {
             const { color, Glifo } = TIPOS_ORGANO[tipoOrgano]
             return (
-              <li key={idOrgano} className="flex min-h-11 items-center gap-3 rounded-md px-2">
-                <span
-                  className="grid size-8 shrink-0 place-items-center rounded-full text-white"
-                  style={{ background: color }}
+              <li key={idOrgano} className="entra" style={{ '--i': i }}>
+                <button
+                  type="button"
+                  onClick={() => navigate(`/organo/${idOrgano}`)}
+                  className="hover:bg-surface-2 flex min-h-11 w-full items-center gap-3 rounded-md px-2 text-left transition"
                 >
-                  <Glifo aria-hidden className="size-4" />
-                </span>
-                <span className="text-sm font-medium">{nombre}</span>
-                {bloque && <span className="text-text-muted ml-auto text-xs">{bloque}</span>}
+                  <span
+                    className="grid size-8 shrink-0 place-items-center rounded-full text-white"
+                    style={{ background: color }}
+                  >
+                    <Glifo aria-hidden className="size-4" />
+                  </span>
+                  <span className="text-sm font-medium">{nombre}</span>
+                  {bloque && <span className="text-text-muted ml-auto text-xs">{bloque}</span>}
+                </button>
               </li>
             )
           })}

@@ -2,7 +2,9 @@ import { useLocation, useNavigate, useParams } from 'react-router'
 import { FichaEntidadExterna } from '@/features/capas-externas'
 import { PanelRuta, urlRuta } from '@/features/rutas'
 import { Tabs } from '@/shared/components/ui/Tabs.jsx'
+import FichaModulo from './FichaModulo.jsx'
 import FichaOrgano from './FichaOrgano.jsx'
+import ListaModulos from './ListaModulos.jsx'
 import ListaOrganos from './ListaOrganos.jsx'
 import PanelCapas from './PanelCapas.jsx'
 import { useMapa } from './useMapa.js'
@@ -18,6 +20,8 @@ export default function ContenidoPanel() {
   if (pathname === '/ruta') return <PanelRuta />
   if (!id && entidadExterna)
     return <FichaEntidadExterna entidad={entidadExterna} onCerrar={() => setEntidadExterna(null)} />
+  if (id && pathname.startsWith('/modulo/'))
+    return <FichaModulo id={id} onCerrar={() => navigate('/')} />
   if (id)
     return (
       <FichaOrgano
@@ -35,6 +39,7 @@ export default function ContenidoPanel() {
           label: 'Explorar',
           content: <ListaOrganos />,
         },
+        { value: 'modulos', label: 'Módulos', content: <ListaModulos /> },
         {
           value: 'ruta',
           label: 'Ruta',
