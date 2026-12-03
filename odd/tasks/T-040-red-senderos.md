@@ -4,7 +4,7 @@
 - **Clase:** Grande · **Riesgo:** 🔴 alto (topología de la red: si se rompe, se rompen las rutas)
 - **Rama:** `feat/T-040-red-senderos` · **Pronóstico:** ~700 líneas
 - **Skills:** `leaflet-map`, `postgis-sql`, `api-endpoint`, `ui-design-system`
-- **Estado:** 🟡 Hecha y verificada; falta la corrida total del lote
+- **Estado:** ✅ Hecha y verificada (lote 2026-12-02)
 
 ## Specs
 - **S1** — "El sistema muestra el mapa con los senderos coloreados por tipo de vía, los extintores y centros médicos del campus, y las herramientas de dibujo de líneas y puntos." (paso 2)
@@ -27,7 +27,7 @@
 - [x] **1.4** (S2) Edición de puntos de seguridad · evidencia: test «paso 4» (PUT `/api/puntos/3` con [lng, lat]); flujo real: punto sin nombre frenado por `required`, extintor guardado (`flujo-6-punto-guardado.png`) · commit: 2db99cc
 - [x] **1.5** (S5, S6, S7) Avisos, eliminación y panel de salud · evidencia: tests A1/A2/A3/S7; flujo real 1 → 2 componentes con tramo suelto (2 nodos rojos, toast) → «Ir al tramo» → eliminar con confirmación → 1 componente (`flujo-3`, `flujo-4`) · commit: 2db99cc
 - [x] **1.6** Parte 3 de la tarea: «falla sin el cambio» 15/15, seguridad, teclado, movimiento reducido, contraste ≥ 6:1 · evidencia: `.harness/evidencias/T-040/verificaciones.md`, `mutaciones.txt` · commit: acda67f
-- [ ] Corrida total `--cambiados --todo` y `--dependencias` → lote
+- [x] Verificación final del lote: verificar.py --cambiados --todo en verde (lint, vitest web/api, build, pantallas 12, sql, escritorio 3e 10) y --dependencias en verde, 2026-12-02 · evidencia: `.harness/evidencias/T-040/verificaciones.md` · commit: f4717e5
 
 ## Log
 - **L1** — Definida en planificación (2026-11-30).
@@ -37,3 +37,4 @@
 - **L7** — 2026-12-02 · Parte 3 en la misma sesión (pedido del usuario). Encontró y arregló 4 fallos: XSS en el tooltip (nombre como HTML), selector que volvía a «— Elige —» (teclado), Esc del diálogo que cerraba el formulario (foco a BODY), encuadre animado con movimiento reducido. Commit acda67f.
 - **L6** — Arreglo colateral: la regla móvil de 108 px de `.leaflet-bottom` (hoja inferior pública) era global y subía la atribución en los editores admin; ahora solo aplica a `.mapa-vineta`. El mapa público mantiene sus 108 px (medido).
 - **L4** — `nombre` del sendero es opcional (los senderos de la carga inicial no lo traen); en puntos es obligatorio («escribe su nombre o referencia»). Una línea que se cruza a sí misma es válida en OGC: `GEOMETRIA_INVALIDA` solo atrapa la de largo 0.
+- **L8** — 2026-12-02 (`/partes lote`). Parte 3 del lote, `/code-review` sobre los 42 commits (9 hallazgos corregidos con prueba que falla sin el arreglo, D31), segunda pasada de escritorio de T-071 y corrida total en verde. La tarea pasa a ✅. EditorSenderos ya no pierde la capa en edición cuando un refetch trae datos nuevos (c51ac1f).

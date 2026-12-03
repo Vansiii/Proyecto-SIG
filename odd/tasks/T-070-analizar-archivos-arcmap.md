@@ -4,7 +4,7 @@
 - **Clase:** Grande · **Riesgo:** 🔴 alto (subida de archivos no confiables, ejecución de procesos externos, migración)
 - **Rama:** `feat/T-070-analizar-arcmap` · **Pronóstico:** ~650 líneas
 - **Skills:** `arcmap-interop`, `api-endpoint`, `postgis-sql`
-- **Estado:** 🟡 En curso
+- **Estado:** ✅ Hecha y verificada (lote 2026-12-02)
 
 ## CU-12 · Importar capas desde ArcMap (especificación propia, a agregar al PUDS en T-064)
 **Actor:** Administrador SIG. **Precondición:** sesión iniciada (CU-01).
@@ -33,7 +33,7 @@
 - [x] **1.4** (S2, S3) Endpoint `analizar` + test 415 por formato · evidencia: 415 con la instrucción para .mxd/.lyr/.mdb/.shp suelto; 13 peticiones reales contra `entorno.py` (`.harness/evidencias/T-070/api-peticiones.txt`) · commit: 8943283
 - [x] **1.5** (S6) Fixture `api/test/fixtures/UAGRM.gdb.zip` y test de integración · evidencia: Modulo 38 MultiPolygon, OrganoEspecial 6 Point, Infraestructura 1, Facultad omitida, srid 32720, «Pabellón» bien; real: extensión 4326 de PostGIS [-63.199, -17.777, -63.193, -17.773] · commit: 8943283
 - [x] **1.6** Pasada de escritorio (ArcMap 10.8 y QGIS contra lo que dijo la API) · evidencia: `escritorio.py revisar T-070` en verde; 9/9 pasos con capturas revisadas en `.harness/evidencias/T-070/escritorio/` (paso 6 repetido, L7) · commit: (docs de este cierre)
-- [ ] Verificación final (`--cambiados --todo`, `--dependencias`) → lote
+- [x] Verificación final del lote: verificar.py --cambiados --todo en verde (lint, vitest web/api, build, pantallas 12, sql, escritorio 3e 10) y --dependencias en verde, 2026-12-02 · evidencia: `.harness/evidencias/T-070/verificaciones.md` · commit: f4717e5
 
 ## Log
 - **L1** — Definida en planificación (2026-11-30). Pedido del equipo: "queremos que nuestro proyecto sea compatible con ArcMap, es decir, si nuestros compañeros de otros grupos nos pasaran sus archivos nosotros podríamos cargarlos".
@@ -43,3 +43,4 @@
 - **L5** — Seguridad: nombre del usuario nunca forma la ruta (`original.<ext>`), `7za l -slt` antes de extraer (rechaza `..`, rutas absolutas, enlaces simbólicos, > 10 000 archivos o > 500 MB declarados), `-pX` para que un comprimido con contraseña falle en vez de esperar teclado, `execFile` sin shell con tope de tiempo y de salida. Límite conocido: los tamaños son los declarados en el índice (lo acota el tope de tiempo).
 - **L7** (2026-12-02, 3e) — Escritorio: pasos 1–5 y 7–9 coinciden con la API. El paso 6 falló por la expectativa, no por la API: el `.dbf` sin `.cpg` (LDID 0) guarda `ó`=0xF3 (CP1252) y la API lo lee bien, pero ArcMap 10.8 lo decodifica con su valor por defecto («Pabellen»). Se reescribió el paso: sin `.cpg` → «Pabellen» (justifica A3); el mismo `.dbf` con `.cpg` «1252» → «Pabellón». Para T-072/T-073: todo shapefile exportado lleva `.cpg`.
 - **L6** — `harness.json › escritorio.patron` apuntaba a `api/src/modules/arcmap/` (no existe); corregido a `interop/` para que la 3e se exija.
+- **L8** — 2026-12-02 (`/partes lote`). Parte 3 del lote, `/code-review` sobre los 42 commits (9 hallazgos corregidos con prueba que falla sin el arreglo, D31), segunda pasada de escritorio de T-071 y corrida total en verde. La tarea pasa a ✅. CSV en 4326, formato por capa, nombres únicos, GDAL ausente → 500 claro, `.CPG` en mayúsculas (484ed2d, D31). Imagen Docker construida: 7za del sistema y GDAL 3.9.3; UAGRM.gdb analizada en Linux.

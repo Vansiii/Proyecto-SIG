@@ -4,7 +4,7 @@
 - **Clase:** Grande · **Riesgo:** 🔴 alto (APIs del dispositivo, iOS/Android distintos, HTTPS obligatorio)
 - **Rama:** `feat/T-013-que-hay-aqui` · **Pronóstico:** ~450 líneas
 - **Skills:** `geo-mobile`, `postgis-sql`, `ui-design-system`
-- **Estado:** 🟡 Hecha y verificada en su sesión; 1.5 (dos celulares reales) → equipo; corrida total → lote
+- **Estado:** ✅ Hecha y verificada (lote 2026-12-02); prueba en dos celulares → equipo
 
 ## Specs
 - **S1** — "**A1.** Apuntar con el celular: en el paso 1 el actor activa la opción \"¿Qué hay aquí?\". El sistema obtiene la posición del GPS y la orientación del dispositivo (brújula), busca el órgano especial más cercano en esa dirección (funciones ST_DWithin y ST_Azimuth) y continúa en el paso 4."
@@ -22,7 +22,7 @@
 - [x] **1.3** (S1, S2) `BotonQueHayAqui` (control del mapa y acción de la ficha): flujo completo y estados · evidencia: `queHayAqui.test.jsx`, `.harness/evidencias/T-013/teclado.txt`, `.harness/evidencias/T-013/web/flujo-4-sin-permiso.png` · commit: aadbfe4, f648dc6, 7d2d6c1
 - [x] **1.4** (S4) M9 y M10 con movimiento reducido · evidencia: capturas §16 `.harness/evidencias/T-013/web/` (revisadas.md), `flujo-2/3-reducido` · commit: aadbfe4, f65b789
 - [ ] **1.5** (S5) Prueba en dos celulares con capturas en el Log → equipo (Android Chrome + iOS Safari, HTTPS por túnel, en el campus; adelanto de T-063)
-- [ ] Verificación final (`--cambiados --todo`) → lote
+- [x] Verificación final del lote: verificar.py --cambiados --todo en verde (lint, vitest web/api, build, pantallas 12, sql, escritorio 3e 10) y --dependencias en verde, 2026-12-02 · evidencia: `.harness/evidencias/T-013/verificaciones.md` · commit: f4717e5
 
 ## Log
 - **L1** — Definida en planificación (2026-11-30).
@@ -30,3 +30,4 @@
 - **L3** — Correcciones vistas en el navegador real (no en jsdom): clases de fase/giro movidas al contenedor del mapa (Leaflet rehace el `className` del divIcon); `girarHacia()` evita la vuelta larga del cono en 359°→0°; la capa ya no se apaga antes de que la URL llegue a la ficha.
 - **L4** — Chrome actual también expone `DeviceOrientationEvent.requestPermission` (como iOS): en headless sin el permiso `sensors` da `denied`. El aviso «sin brújula» quedó neutral. La acción «¿Qué hay aquí?» de la ficha (P-02, punto 21) quedó viva en el mapa público; la vista previa del admin la deja desactivada.
 - **L5** — Verificación de la sesión: `verificar.py db api web --rapido` verde con 10 capturas revisadas; 23 mutaciones «falla sin el cambio» (`.harness/evidencias/T-013/mutaciones.txt`); `.harness/evidencias/T-013/verificaciones.md`.
+- **L6** — 2026-12-02 (`/partes lote`). Parte 3 del lote, `/code-review` sobre los 42 commits (9 hallazgos corregidos con prueba que falla sin el arreglo, D31), segunda pasada de escritorio de T-071 y corrida total en verde. La tarea pasa a ✅.
