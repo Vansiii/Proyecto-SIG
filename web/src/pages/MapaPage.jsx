@@ -10,6 +10,7 @@ import HojaInferior from '@/features/mapa/HojaInferior.jsx'
 import CamaraRecorrido from '@/features/mapa/CamaraRecorrido.jsx'
 import CapasMapa from '@/features/mapa/CapasMapa.jsx'
 import CapaQueHayAqui from '@/features/mapa/CapaQueHayAqui.jsx'
+import { CapasExternasMapa } from '@/features/capas-externas'
 import { CapaRuta } from '@/features/rutas'
 import RecorridoOrganos from '@/features/mapa/RecorridoOrganos.jsx'
 import EstadoMapa from '@/features/mapa/EstadoMapa.jsx'
@@ -66,6 +67,7 @@ export default function MapaPage() {
         <MapaBase>
           <CapasMapa />
           <CamaraRecorrido />
+          <CapasExternasMapa />
           <CapaQueHayAqui />
           <CapaRuta />
         </MapaBase>

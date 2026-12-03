@@ -3,7 +3,10 @@ import { useEffect, useRef, useState } from 'react'
 import { toast } from 'sonner'
 import Button from '@/shared/components/ui/Button.jsx'
 import { cx } from '@/shared/lib/cx.js'
+import { useQueryClient } from '@tanstack/react-query'
+import { invalidarCapasExternas } from '@/features/capas-externas'
 import { analizarArchivo, importarCapas } from './api.js'
+import CapasImportadas from './CapasImportadas.jsx'
 import Dropzone from './Dropzone.jsx'
 import ResumenImportacion from './ResumenImportacion.jsx'
 import { gruposUsados, pedidoInicial, recordarGrupos } from './revision.js'
@@ -97,6 +100,7 @@ export default function CapasArcmapPage() {
   const [errores, setErrores] = useState({})
   const [resultados, setResultados] = useState(null)
   const [ocupado, setOcupado] = useState(false)
+  const cliente = useQueryClient()
   const titulo = useRef(null)
   const revision = useRef(null)
 
@@ -155,6 +159,7 @@ export default function CapasArcmapPage() {
     try {
       const r = await importarCapas(cuerpo)
       recordarGrupos(cuerpo.capas.map((c) => c.grupoOrigen))
+      invalidarCapasExternas(cliente)
       setResultados(r)
       setPaso('listo')
     } catch (e) {
@@ -299,6 +304,7 @@ export default function CapasArcmapPage() {
           )}
         </>
       )}
+      <CapasImportadas onImportar={() => titulo.current?.focus()} />
     </div>
   )
 }
