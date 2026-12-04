@@ -1,4 +1,5 @@
 import { QueryClientProvider } from '@tanstack/react-query'
+import { MotionConfig } from 'motion/react'
 import { lazy, Suspense } from 'react'
 import { RouterProvider } from 'react-router'
 import { AuthProvider } from '@/features/auth'
@@ -17,14 +18,17 @@ const Devtools = import.meta.env.DEV
 export default function App() {
   const { tema } = useTema()
   return (
-    <QueryClientProvider client={queryClient}>
-      <AuthProvider>
-        <RouterProvider router={router} />
-      </AuthProvider>
-      <Toaster tema={tema === 'oscuro' ? 'dark' : 'light'} />
-      <Suspense>
-        <Devtools buttonPosition="bottom-left" />
-      </Suspense>
-    </QueryClientProvider>
+    // §7.3: con movimiento reducido, motion quita desplazamientos y escalas (deja la opacidad).
+    <MotionConfig reducedMotion="user">
+      <QueryClientProvider client={queryClient}>
+        <AuthProvider>
+          <RouterProvider router={router} />
+        </AuthProvider>
+        <Toaster tema={tema === 'oscuro' ? 'dark' : 'light'} />
+        <Suspense>
+          <Devtools buttonPosition="bottom-left" />
+        </Suspense>
+      </QueryClientProvider>
+    </MotionConfig>
   )
 }

@@ -10,7 +10,7 @@ vi.mock('sonner', () => ({
 }))
 
 const fc = (n) => ({ type: 'FeatureCollection', features: Array.from({ length: n }, () => ({})) })
-const CAPAS = { organos: fc(6), ambientes: fc(3), senderos: fc(10), puntos: fc(4) }
+const CAPAS = { organos: fc(6), ambientes: fc(3), senderos: fc(10), puntos: fc(4), modulos: fc(5) }
 const EXTERNAS = [{ id: 7, nombre: 'Módulos', grupoOrigen: 'Grupo 4', totalEntidades: 38 }]
 const json = (c, status = 200) => new Response(JSON.stringify(c), { status })
 let pedidos
@@ -68,7 +68,7 @@ describe('Descargar datos (CU-13, S4)', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Descargar' }))
     await waitFor(() => expect(cerrar).toHaveBeenCalledWith(false))
     expect(pedidos).toEqual([
-      '/api/exportar?capas=organos,ambientes,senderos,puntos&formato=shp&srid=4326',
+      '/api/exportar?capas=organos,ambientes,senderos,puntos,modulos&formato=shp&srid=4326',
     ])
     expect(toast.success).toHaveBeenCalledWith('Descargaste sig-uagrm-shp-2026-12-02.zip')
   })
@@ -82,7 +82,7 @@ describe('Descargar datos (CU-13, S4)', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Descargar' }))
     await waitFor(() => expect(pedidos).toHaveLength(1))
     expect(pedidos[0]).toBe(
-      '/api/exportar?capas=organos,ambientes,puntos,ext:7&formato=gdb&srid=32720',
+      '/api/exportar?capas=organos,ambientes,puntos,modulos,ext:7&formato=gdb&srid=32720',
     )
   })
 
@@ -100,6 +100,7 @@ describe('Descargar datos (CU-13, S4)', () => {
       'Ambientes de los órganos',
       'Senderos',
       'Puntos de interés y seguridad',
+      'Módulos (edificios)',
     ])
       fireEvent.click(await marca(n))
     expect(screen.getByRole('button', { name: 'Descargar' })).toBeDisabled()

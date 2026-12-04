@@ -20,11 +20,20 @@ const CONSULTAS = {
            WHERE p.id_organo IS NULL OR o.estado = 'activo' ORDER BY p.id_punto`,
 }
 
-// CU-13: una sola capa propia (nombre de CONSULTAS) como FeatureCollection.
-export const obtenerCapa = async (pool, nombre) =>
-  featureCollection((await pool.query(CONSULTAS[nombre])).rows)
+// Solo para exportar (CU-13): el mapa público ya recibe los módulos por /api/campus, no por /api/capas.
+const SOLO_EXPORTAR = {
+  modulos: `SELECT id_modulo AS "idModulo", codigo, nombre, tipo, sigla_facultad AS "siglaFacultad",
+              pisos, aulas, laboratorios, banos, estado, area_m2::float AS "areaM2",
+              perimetro_m::float AS "perimetroM", ST_AsGeoJSON(geom)::json AS geom
+            FROM modulo ORDER BY id_modulo`,
+}
+const EXPORTABLES = { ...CONSULTAS, ...SOLO_EXPORTAR }
 
-export const NOMBRES_CAPAS = Object.keys(CONSULTAS)
+// CU-13: una sola capa propia (nombre de EXPORTABLES) como FeatureCollection.
+export const obtenerCapa = async (pool, nombre) =>
+  featureCollection((await pool.query(EXPORTABLES[nombre])).rows)
+
+export const NOMBRES_CAPAS = Object.keys(EXPORTABLES)
 
 export const obtenerCapas = async (pool) => {
   const resultados = await Promise.all(Object.values(CONSULTAS).map((sql) => pool.query(sql)))

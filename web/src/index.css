@@ -1,5 +1,6 @@
 @import 'tailwindcss';
-@import '@fontsource-variable/fraunces';
+/* opsz: Fraunces cambia de dibujo con el tamaño (fino y contrastado en titulares, robusto en texto) */
+@import '@fontsource-variable/fraunces/opsz.css';
 @import '@fontsource-variable/plus-jakarta-sans';
 
 @custom-variant dark (&:where(.dark, .dark *));
@@ -191,6 +192,23 @@
     outline: 2px solid var(--color-focus);
     outline-offset: 2px;
   }
+  ::selection {
+    background: var(--color-rojo-600);
+    color: #fff;
+  }
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in oklab, var(--color-text-muted) 40%, transparent) transparent;
+  }
+  body {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    font-feature-settings: 'ss01', 'cv11';
+  }
+}
+/* Titulares: un poco más apretados; el eje óptico de Fraunces hace el resto. */
+.font-display {
+  letter-spacing: -0.015em;
 }
 
 @keyframes shimmer {
@@ -216,23 +234,93 @@
   }
 }
 
-.aurora {
-  background:
-    radial-gradient(60% 80% at 20% 10%, var(--color-rojo-700) 0%, transparent 60%),
-    radial-gradient(70% 90% at 90% 80%, var(--color-celeste-700) 0%, transparent 55%),
-    var(--color-azul-900);
-  background-size:
-    140% 140%,
-    140% 140%,
-    auto;
-}
-.glass {
-  background: var(--color-surface);
-}
-@supports (backdrop-filter: blur(1px)) {
+/* En @layer components: las utilidades de Tailwind (absolute, bg-*, hover:*) pueden sobrescribirlas. */
+@layer components {
+  .aurora {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    background: var(--color-azul-900);
+  }
+  /* M17: las manchas de luz derivan con transform (compositor, sin repintar) y el grano quita el banding. */
+  .aurora::before {
+    content: '';
+    position: absolute;
+    inset: -30%;
+    z-index: -1;
+    background:
+      radial-gradient(35% 45% at 25% 20%, var(--color-rojo-700) 0%, transparent 70%),
+      radial-gradient(40% 50% at 85% 75%, var(--color-celeste-700) 0%, transparent 70%),
+      radial-gradient(30% 35% at 60% 40%, rgb(71 103 206 / 0.55) 0%, transparent 70%);
+    animation: deriva 26s ease-in-out infinite alternate;
+    will-change: transform;
+  }
+  .aurora::after,
+  .grano::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    opacity: 0.09;
+    mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  @keyframes deriva {
+    to {
+      transform: translate3d(8%, -6%, 0) rotate(10deg) scale(1.08);
+    }
+  }
   .glass {
-    background: var(--color-glass);
-    backdrop-filter: blur(24px) saturate(1.5);
+    background: var(--color-surface);
+  }
+  @supports (backdrop-filter: blur(1px)) {
+    .glass {
+      background-color: var(--color-glass);
+      /* brillo superior: la luz cae desde arriba sobre el vidrio */
+      background-image: linear-gradient(180deg, rgb(255 255 255 / 0.07), transparent 120px);
+      backdrop-filter: blur(24px) saturate(1.6);
+    }
+  }
+
+  /* Botón primario: degradado rojo UAGRM con texto blanco (≥ 5:1 en los dos temas, §16) y destello al pasar. */
+  .relleno-primario {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    color: #fff;
+    background: linear-gradient(135deg, var(--color-rojo-600), var(--color-rojo-800));
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.25),
+      0 8px 20px -8px rgb(210 10 24 / 0.7);
+  }
+  .relleno-primario::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(
+      110deg,
+      transparent 30%,
+      rgb(255 255 255 / 0.3) 50%,
+      transparent 70%
+    );
+    translate: -110% 0;
+    transition: translate 700ms var(--ease-standard);
+  }
+  .relleno-primario:enabled:hover {
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.25),
+      0 12px 28px -8px rgb(210 10 24 / 0.85);
+  }
+  .relleno-primario:enabled:hover::after {
+    translate: 110% 0;
+  }
+
+  /* Trama de puntos para cabeceras de color (ficha) */
+  .trama-puntos {
+    background-image: radial-gradient(rgb(255 255 255 / 0.22) 1px, transparent 1.5px);
+    background-size: 14px 14px;
   }
 }
 
@@ -264,12 +352,6 @@
   background: var(--color-bg);
 }
 
-@keyframes kenburns {
-  to {
-    transform: scale(1.06);
-  }
-}
-
 /* Mapa noche: invierte las teselas claras y las vuelve azuladas (paleta azul-950) */
 .tiles-noche {
   filter: invert(1) hue-rotate(200deg) brightness(0.85) contrast(0.9) saturate(0.7);
@@ -292,6 +374,9 @@
   border: 2px solid #fff;
   box-shadow: var(--shadow-2, 0 2px 8px rgb(0 0 0 / 0.35));
   transition: transform 150ms;
+}
+.marcador > span {
+  background-image: radial-gradient(circle at 32% 26%, rgb(255 255 255 / 0.45), transparent 58%);
 }
 .marcador:hover > span,
 .marcador-resaltado > span {
@@ -598,5 +683,93 @@
   .modulo-poligono,
   .velo-campus {
     animation: none !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .aurora::before,
+  .plano-modulo,
+  .plano-pin,
+  .plano-halo {
+    animation: none !important;
+  }
+  .relleno-primario::after {
+    display: none;
+  }
+}
+
+/* Portada (M19): plano del campus. Primero se dibuja el límite, después aparecen los módulos y al final
+   brotan los órganos. Pasar por una fila del directorio enciende su órgano y apaga los demás. */
+.plano-limite {
+  fill: #fff;
+  stroke: var(--color-azul-800);
+  stroke-width: 2px;
+  vector-effect: non-scaling-stroke;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: ruta-trazar 1400ms var(--ease-emphasized) forwards;
+  filter: drop-shadow(0 10px 24px rgb(29 50 123 / 0.12));
+}
+.plano-modulo {
+  fill: var(--color-azul-100);
+  stroke: var(--color-azul-300);
+  stroke-width: 1px;
+  vector-effect: non-scaling-stroke;
+  animation: aparecer 500ms ease-out backwards;
+  animation-delay: calc(500ms + var(--i, 0) * 14ms);
+}
+.plano-pin {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition:
+    scale 220ms var(--ease-standard),
+    opacity 220ms;
+  animation: brotar 520ms cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
+  animation-delay: calc(1100ms + var(--i, 0) * 90ms);
+}
+.plano-halo {
+  opacity: 0;
+  transition: opacity 220ms;
+}
+.plano-pin-on {
+  scale: 1.35;
+}
+.plano-pin-on .plano-halo {
+  opacity: 0.22;
+}
+.plano-enfocado .plano-pin:not(.plano-pin-on) {
+  opacity: 0.3;
+}
+.plano-rotulo {
+  fill: var(--color-azul-950);
+  font-family: var(--font-sans);
+  font-weight: 700;
+  stroke: #fff;
+  stroke-width: 0.35em;
+  stroke-linejoin: round;
+  paint-order: stroke;
+  animation: aparecer 180ms ease-out;
+}
+.plano-escala {
+  fill: var(--color-niebla-600);
+  stroke: var(--color-niebla-600);
+}
+.plano-escala text {
+  stroke: none;
+  font-family: var(--font-sans);
+  font-weight: 600;
+}
+@keyframes brotar {
+  from {
+    scale: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .plano-limite {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+  .plano-pin {
+    transition: none;
   }
 }
