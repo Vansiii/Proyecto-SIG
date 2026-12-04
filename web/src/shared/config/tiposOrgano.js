@@ -8,6 +8,7 @@ import {
   Scale,
   ShieldCheck,
   Tv,
+  University,
   Vote,
 } from 'lucide-react'
 
@@ -36,6 +37,9 @@ export const TIPOS_PUNTO = {
   centro_medico: { etiqueta: 'Centros médicos', color: '#0E9F6E', Glifo: HeartPulse },
   servicio: { etiqueta: 'Servicios', color: '#6B7489', Glifo: Info },
 }
+
+// T-085: sedes provinciales (facultades integrales), solo su ubicación.
+export const TIPO_SEDE = { etiqueta: 'Sedes provinciales', color: '#B7791F', Glifo: University }
 
 // Vías de la red de senderos (DESIGN_SYSTEM §2.4): el trazo distingue el tipo también sin color.
 export const TIPOS_VIA = {

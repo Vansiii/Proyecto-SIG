@@ -4,6 +4,7 @@ import { ElegirDestino, PanelRuta, urlRuta } from '@/features/rutas'
 import { Tabs } from '@/shared/components/ui/Tabs.jsx'
 import FichaModulo from './FichaModulo.jsx'
 import FichaOrgano from './FichaOrgano.jsx'
+import FichaSede from './FichaSede.jsx'
 import ListaModulos from './ListaModulos.jsx'
 import ListaOrganos from './ListaOrganos.jsx'
 import PanelCapas from './PanelCapas.jsx'
@@ -18,6 +19,7 @@ export default function ContenidoPanel() {
   if (pathname === '/ruta') return <PanelRuta />
   if (!id && entidadExterna)
     return <FichaEntidadExterna entidad={entidadExterna} onCerrar={() => setEntidadExterna(null)} />
+  if (id && pathname.startsWith('/sede/')) return <FichaSede id={id} onCerrar={() => navigate('/')} />
   if (id && pathname.startsWith('/modulo/'))
     return <FichaModulo id={id} onCerrar={() => navigate('/')} />
   if (id)

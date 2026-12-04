@@ -1,11 +1,13 @@
-import { Download } from 'lucide-react'
+import { ChevronRight, Download } from 'lucide-react'
 import { Suspense, useState } from 'react'
+import { useNavigate } from 'react-router'
 import { useCapasExternas } from '@/features/capas-externas'
 import { ExportarDialog } from '@/features/interop'
 import Button from '@/shared/components/ui/Button.jsx'
 import Switch from '@/shared/components/ui/Switch.jsx'
 import { BASEMAPS } from '@/shared/config/basemaps.js'
-import { TIPOS_ORGANO, TIPOS_PUNTO } from '@/shared/config/tiposOrgano.js'
+import { TIPO_SEDE, TIPOS_ORGANO, TIPOS_PUNTO } from '@/shared/config/tiposOrgano.js'
+import { useCampus } from './useCampus.js'
 import { useMapa } from './useMapa.js'
 
 const Grupo = ({ titulo, children }) => (
@@ -21,6 +23,8 @@ const Grupo = ({ titulo, children }) => (
 export default function PanelCapas() {
   const { ocultos, alternar, setResaltado, base, setBase, externas, alternarExterna } = useMapa()
   const { data: capasExternas } = useCapasExternas()
+  const { data: campus } = useCampus()
+  const navigate = useNavigate()
   const [exportando, setExportando] = useState(false)
   const fila = (clave, { etiqueta, color, Glifo }) => (
     <div
@@ -59,6 +63,29 @@ export default function PanelCapas() {
         {lineal('ambientes', 'Ambientes de los órganos', '#1D327B')}
         {lineal('senderos', 'Senderos', '#959DB2')}
       </Grupo>
+      {campus?.sedes?.features.length > 0 && (
+        <Grupo titulo="Sedes provinciales">
+          {fila('sedes', { ...TIPO_SEDE, etiqueta: 'Mostrar en el mapa' })}
+          {/* Lejos del campus: la lista lleva hasta cada una (el mapa vuela al abrir su ficha). */}
+          <ul className="mt-1 flex flex-col">
+            {campus.sedes.features.map(({ properties: s }) => (
+              <li key={s.sigla}>
+                <button
+                  type="button"
+                  onClick={() => navigate(`/sede/${s.sigla}`)}
+                  className="hover:bg-surface-2 flex min-h-10 w-full items-center justify-between gap-2 rounded-md px-2 text-left text-sm transition"
+                >
+                  <span>
+                    {s.nombre}
+                    <span className="text-text-muted block text-xs">{s.municipio}</span>
+                  </span>
+                  <ChevronRight aria-hidden className="text-text-muted size-4 shrink-0" />
+                </button>
+              </li>
+            ))}
+          </ul>
+        </Grupo>
+      )}
       {capasExternas?.length > 0 && (
         <Grupo titulo="Otros grupos (ArcMap)">
           {capasExternas.map((c) => (
