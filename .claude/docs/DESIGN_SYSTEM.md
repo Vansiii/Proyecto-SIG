@@ -338,7 +338,7 @@ Atribución siempre visible y legible. Para producción se revisan las política
 | Ruta | rojo 6 px + casing blanco 10 px (azul-950 en oscuro) | — | — | — |
 
 - **Etiquetas:** nombres de órganos como tooltips permanentes a partir del zoom 17, en pastilla de vidrio `caption`. Por debajo, solo el marcador.
-- **Zoom:** inicial 16 centrado en el campus; mínimo 14; máximo 20; `maxBounds` del campus con margen del 20 %.
+- **Zoom:** inicial 17 centrado en el campus; mínimo 7 (departamento, para ver las sedes provinciales, T-085); máximo 20; `maxBounds` = departamento de Santa Cruz con margen oeste por el panel lateral. Con zoom < 13 se oculta el velo exterior del campus.
 
 ### 9.3 Leyenda
 
