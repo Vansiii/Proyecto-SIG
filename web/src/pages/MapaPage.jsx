@@ -32,6 +32,7 @@ export default function MapaPage() {
   const escritorio = useMediaQuery('(min-width: 768px)')
   const { alternar } = useTema()
   const buscador = useRef(null)
+  const mapaRef = useRef(null)
   const [paleta, setPaleta] = useState(false)
   const [ayuda, setAyuda] = useState(false)
   const portadaVista = !!sessionStorage.getItem(CLAVE_PORTADA)
@@ -65,7 +66,7 @@ export default function MapaPage() {
     <EstadoMapa>
       <main className="fixed inset-0">
         <h1 className="sr-only">Mapa</h1>
-        <MapaBase>
+        <MapaBase mapaRef={mapaRef}>
           <CapaCampus />
           <CapasMapa />
           <CamaraRecorrido />
@@ -74,7 +75,7 @@ export default function MapaPage() {
           <CapaRuta />
         </MapaBase>
         <BuscadorFlotante ref={buscador} onAbrirPaleta={() => setPaleta(true)} />
-        <ControlesMapa />
+        <ControlesMapa mapaRef={mapaRef} />
         <PrimeraVisita />
         <RecorridoOrganos />
         {escritorio ? <SidePanel /> : <HojaInferior />}

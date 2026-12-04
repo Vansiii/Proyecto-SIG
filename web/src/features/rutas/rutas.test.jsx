@@ -193,8 +193,8 @@ describe('Cómo llegar (CU-09, T-041)', () => {
     )
   })
 
-  it('sin `hasta` invita a elegir un órgano', async () => {
+  it('sin `hasta` pide elegir el órgano de destino', async () => {
     montar('/ruta')
-    expect(await screen.findByText('Elige un órgano')).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: '¿A dónde vas?' })).toBeInTheDocument()
   })
 })

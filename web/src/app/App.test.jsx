@@ -18,7 +18,9 @@ beforeEach(() => sessionStorage.clear())
 
 test('la raíz sin portada vista redirige a /inicio', async () => {
   renderEn('/')
-  expect(await screen.findByRole('button', { name: 'Abrir el mapa del campus' })).toBeInTheDocument()
+  expect(
+    await screen.findByRole('button', { name: 'Abrir el mapa del campus' }),
+  ).toBeInTheDocument()
 })
 
 test('la raíz con portada vista muestra el mapa', async () => {
@@ -32,9 +34,9 @@ test('/organo/3 usa la página del mapa', async () => {
   expect(await screen.findByRole('heading', { name: 'Mapa' })).toBeInTheDocument()
 })
 
-test('ruta inexistente muestra 404 con "Volver al mapa"', () => {
+test('ruta inexistente muestra 404 con un enlace al mapa', () => {
   renderEn('/nada')
-  expect(screen.getByRole('link', { name: /volver al mapa/i })).toHaveAttribute('href', '/')
+  expect(screen.getByRole('link', { name: /abrir el mapa/i })).toHaveAttribute('href', '/')
 })
 
 test('el admin se carga bajo demanda', async () => {

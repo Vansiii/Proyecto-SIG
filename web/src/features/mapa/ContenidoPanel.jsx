@@ -1,6 +1,6 @@
 import { useLocation, useNavigate, useParams } from 'react-router'
 import { FichaEntidadExterna } from '@/features/capas-externas'
-import { PanelRuta, urlRuta } from '@/features/rutas'
+import { ElegirDestino, PanelRuta, urlRuta } from '@/features/rutas'
 import { Tabs } from '@/shared/components/ui/Tabs.jsx'
 import FichaModulo from './FichaModulo.jsx'
 import FichaOrgano from './FichaOrgano.jsx'
@@ -8,8 +8,6 @@ import ListaModulos from './ListaModulos.jsx'
 import ListaOrganos from './ListaOrganos.jsx'
 import PanelCapas from './PanelCapas.jsx'
 import { useMapa } from './useMapa.js'
-
-const Pronto = ({ children }) => <p className="text-text-muted p-2 text-sm">{children}</p>
 
 // Compartido por SidePanel y HojaInferior.
 export default function ContenidoPanel() {
@@ -43,11 +41,7 @@ export default function ContenidoPanel() {
         {
           value: 'ruta',
           label: 'Ruta',
-          content: (
-            <Pronto>
-              Abre la ficha de un órgano y toca «Cómo llegar» para trazar tu ruta a pie.
-            </Pronto>
-          ),
+          content: <ElegirDestino />,
         },
         {
           value: 'capas',

@@ -46,7 +46,23 @@ function montar({ zoom, resaltado = null }) {
 
 const etiquetas = (c) => [...c.querySelectorAll('.etiqueta-mapa')].map((e) => e.textContent)
 
+const pantalla = (escritorio) =>
+  vi.stubGlobal('matchMedia', (q) => ({
+    matches: escritorio && q.includes('min-width: 768px'),
+    media: q,
+    addEventListener() {},
+    removeEventListener() {},
+  }))
+
 describe('T-010 etiquetas (S5, §9.2) y M2', () => {
+  beforeEach(() => pantalla(true))
+  afterEach(() => vi.unstubAllGlobals())
+
+  it('en un celular las etiquetas fijas esperan al zoom 18 (no se enciman)', () => {
+    pantalla(false)
+    expect(etiquetas(montar({ zoom: 17 }).container)).toEqual([])
+  })
+
   it('desde el zoom 17 los nombres de los órganos quedan fijos en pastilla', () => {
     const { container } = montar({ zoom: 17 })
     expect(etiquetas(container)).toEqual([

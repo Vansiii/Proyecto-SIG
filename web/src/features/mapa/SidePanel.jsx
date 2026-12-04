@@ -17,7 +17,7 @@ export default function SidePanel() {
       transition={springs.suave}
       className="glass border-border shadow-3 absolute top-4 bottom-4 left-4 z-[1200] flex flex-col overflow-hidden rounded-xl border"
     >
-      <div className="flex items-center justify-between p-2">
+      <div className="flex items-center justify-between gap-1 p-2">
         {!colapsado && <MarcaPanel />}
         <IconButton
           icon={colapsado ? ChevronRight : ChevronLeft}

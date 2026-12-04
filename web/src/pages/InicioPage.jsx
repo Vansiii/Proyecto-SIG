@@ -171,7 +171,7 @@ function Directorio({ organos, isPending, isError, refetch, activo, onActivo, on
               onFocus={() => onActivo(o.idOrgano)}
               onBlur={() => onActivo(null)}
               onClick={(e) => onElegir(o, e)}
-              className={`group flex min-h-16 w-full items-center gap-4 py-3 text-left transition-colors duration-200 focus-visible:outline-offset-[-2px] ${activo && activo !== o.idOrgano ? 'text-white/55' : ''}`}
+              className={`group flex min-h-16 w-full items-center gap-4 py-3 text-left transition-colors duration-200 focus-visible:outline-offset-[-2px] md:min-h-14 ${activo && activo !== o.idOrgano ? 'text-white/55' : ''}`}
             >
               <span
                 className="grid size-10 shrink-0 place-items-center rounded-[10px] text-white transition-transform duration-200 group-hover:scale-110 group-focus-visible:scale-110"
@@ -194,6 +194,27 @@ function Directorio({ organos, isPending, isError, refetch, activo, onActivo, on
         )
       })}
     </ul>
+  )
+}
+
+// Línea de tablero: la fecha de hoy y cuántos órganos atienden en este momento.
+function Pulso({ organos }) {
+  const hoy = new Intl.DateTimeFormat('es-BO', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+  }).format(new Date())
+  const abiertos = organos.filter((o) => estadoHorario(o.horario) === 'abierto').length
+  return (
+    <p className="mb-4 flex flex-wrap items-center gap-x-2 text-xs font-semibold tracking-[0.14em] text-white/70 uppercase">
+      <span>{hoy}</span>
+      {organos.length > 0 && (
+        <span className="flex items-center gap-2 text-white">
+          <span aria-hidden className="bg-rojo-500 size-1.5 rounded-full" />
+          {abiertos} de {organos.length} atienden ahora
+        </span>
+      )}
+    </p>
   )
 }
 
@@ -226,7 +247,7 @@ export default function InicioPage() {
   const elegir = (o, e) => ir(`/organo/${o.idOrgano}`, e)
 
   return (
-    <main className="bg-niebla-100 text-azul-950 flex min-h-dvh flex-col md:flex-row">
+    <main className="bg-niebla-100 text-azul-950 flex min-h-dvh flex-col md:h-dvh md:flex-row">
       <section className="relative flex h-[42dvh] flex-col md:h-auto md:flex-1">
         <header className="flex items-center gap-3 p-5 md:p-8">
           <LogoUagrm className="px-2.5 py-1 [&>img]:h-8" />
@@ -253,12 +274,14 @@ export default function InicioPage() {
         </p>
       </section>
 
-      <section className="bg-azul-800 relative flex flex-col px-6 pt-8 pb-6 text-white md:w-[440px] md:px-10 md:pt-24 lg:w-[480px]">
+      {/* En escritorio la columna ocupa el alto de la ventana: el botón principal nunca queda bajo el pliegue. */}
+      <section className="bg-azul-800 relative flex flex-col px-6 pt-8 pb-6 text-white md:w-[440px] md:overflow-y-auto md:px-10 md:pt-14 lg:w-[480px]">
         <span aria-hidden className="bg-rojo-600 absolute inset-x-0 top-0 h-1.5" />
+        <Pulso organos={organos} />
         <h1 className="font-display text-[44px] leading-[1.05] font-semibold md:text-[56px]">
           ¿A qué órgano vas?
         </h1>
-        <p className="mt-3 mb-8 max-w-sm text-white/75">
+        <p className="mt-3 mb-6 max-w-sm text-white/75">
           Elige uno para ver dónde atiende, a qué hora y cómo llegar a pie.
         </p>
         <Directorio
@@ -270,7 +293,7 @@ export default function InicioPage() {
           onActivo={setActivo}
           onElegir={elegir}
         />
-        <div className="mt-auto flex flex-col gap-2 pt-8">
+        <div className="mt-auto flex flex-col gap-2 pt-6">
           <Button size="lg" className="w-full" onClick={(e) => ir('/', e)}>
             Abrir el mapa del campus
           </Button>

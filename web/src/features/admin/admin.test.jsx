@@ -63,11 +63,13 @@ describe('shell de administración', () => {
     )
   })
 
-  it('navega a una sección pendiente con migas de pan', async () => {
+  it('«Digitalizar» abre el selector de órganos con migas de pan', async () => {
     montar()
     const nav = within(await screen.findByRole('navigation', { name: 'Administración' }))
     await userEvent.click(nav.getByRole('link', { name: 'Digitalizar' }))
-    expect(await screen.findByText('Esta sección llegará pronto.')).toBeInTheDocument()
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Digitalizar' }),
+    ).toBeInTheDocument()
     expect(
       within(screen.getByRole('navigation', { name: 'Migas de pan' })).getByText('Digitalizar'),
     ).toHaveAttribute('aria-current', 'page')

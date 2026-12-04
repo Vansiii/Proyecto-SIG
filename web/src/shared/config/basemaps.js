@@ -2,7 +2,8 @@ const OSM = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreet
 const URL_OSM = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png'
 
 // CARTO exige API key desde 2025 (devolvía "API KEY REQUIRED"): se usa OSM estándar.
-// El modo noche aplica un filtro CSS sobre las mismas teselas (clase en index.css).
+// Claro y noche son las mismas teselas OSM con un filtro CSS de marca (index.css). Sin clave no hay
+// alternativa con detalle a zoom 17+: CARTO pide API key y Esri Canvas no pasa del zoom 16 aquí.
 export const BASEMAPS = {
   claro: { nombre: 'Claro', url: URL_OSM, attribution: OSM, className: 'tiles-claro' },
   noche: { nombre: 'Noche', url: URL_OSM, attribution: OSM, className: 'tiles-noche' },
