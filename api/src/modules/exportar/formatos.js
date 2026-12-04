@@ -6,6 +6,7 @@ export const CAPAS_PROPIAS = {
   ambientes: { etiqueta: 'Ambientes de los órganos', color: '#1D327B' },
   senderos: { etiqueta: 'Senderos', color: '#959DB2' },
   puntos: { etiqueta: 'Puntos de interés y seguridad', color: '#398CCB' },
+  modulos: { etiqueta: 'Módulos (edificios)', color: '#7C5CBF' },
 }
 
 const sinTildes = (t) => t.normalize('NFD').replace(/[̀-ͯ]/g, '')

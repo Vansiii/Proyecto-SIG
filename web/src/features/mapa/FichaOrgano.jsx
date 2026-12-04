@@ -1,4 +1,17 @@
-import { ArrowLeft, Crosshair, Navigation, Phone, RefreshCw, Share2 } from 'lucide-react'
+import {
+  ArrowLeft,
+  Building2,
+  Clock,
+  Crosshair,
+  Info,
+  Mail,
+  Navigation,
+  Phone,
+  RefreshCw,
+  Share2,
+  Sparkles,
+  UserRound,
+} from 'lucide-react'
 import { toast } from 'sonner'
 import Badge from '@/shared/components/ui/Badge.jsx'
 import Button from '@/shared/components/ui/Button.jsx'
@@ -19,10 +32,19 @@ async function compartir({ nombre }) {
   toast.success('Enlace copiado')
 }
 
-const Dato = ({ titulo, children }) => (
-  <div>
-    <dt className="text-text-muted text-xs font-semibold tracking-wide uppercase">{titulo}</dt>
-    <dd className="text-sm">{children || <span className="text-text-muted">{SIN_DATO}</span>}</dd>
+const Dato = ({ titulo, icon: Icono, children }) => (
+  <div className="entra flex gap-3" style={{ '--i': 6 }}>
+    {Icono && (
+      <span className="bg-surface-2 text-text-muted mt-0.5 grid size-8 shrink-0 place-items-center rounded-lg">
+        <Icono aria-hidden className="size-4" strokeWidth={1.75} />
+      </span>
+    )}
+    <div className="min-w-0">
+      <dt className="text-text-muted text-xs font-semibold tracking-wide uppercase">{titulo}</dt>
+      <dd className="text-sm break-words">
+        {children || <span className="text-text-muted">{SIN_DATO}</span>}
+      </dd>
+    </div>
   </div>
 )
 
@@ -43,21 +65,41 @@ export function FichaContenido({ o, volver = null, queHayAqui = null, onComoLleg
   return (
     <article aria-labelledby="ficha-titulo">
       {volver}
-      {o.fotoUrl ? (
-        <img src={o.fotoUrl} alt="" className="mb-3 h-28 w-full rounded-lg object-cover" />
-      ) : (
-        <div
-          aria-hidden
-          className="mb-3 grid h-28 place-items-center rounded-lg text-white"
-          style={{ background: color }}
-        >
-          <Glifo className="size-12 opacity-90" strokeWidth={1.5} />
-        </div>
-      )}
-      <h2 id="ficha-titulo" className="font-display text-xl font-semibold">
+      {/* Cabecera con el color de la categoría: degradado, trama y el glifo grande de fondo. */}
+      <div
+        className="shadow-2 relative mb-4 h-32 overflow-hidden rounded-xl text-white"
+        style={{
+          background: `linear-gradient(135deg, ${color}, color-mix(in oklab, ${color} 45%, #0f1838))`,
+        }}
+      >
+        {o.fotoUrl ? (
+          <>
+            <img src={o.fotoUrl} alt="" className="absolute inset-0 size-full object-cover" />
+            <div className="absolute inset-0 bg-gradient-to-t from-black/55 to-transparent" />
+          </>
+        ) : (
+          <>
+            <div aria-hidden className="trama-puntos absolute inset-0 opacity-60" />
+            <Glifo
+              aria-hidden
+              className="absolute -right-4 -bottom-6 size-36 rotate-[-12deg] opacity-20"
+              strokeWidth={1.25}
+            />
+            <span
+              aria-hidden
+              className="absolute top-4 left-4 grid size-12 place-items-center rounded-2xl bg-white/20 ring-1 ring-white/30 backdrop-blur-sm"
+            >
+              <Glifo className="size-6" strokeWidth={1.75} />
+            </span>
+          </>
+        )}
+        <span className="absolute bottom-3 left-4 rounded-full bg-black/25 px-2.5 py-0.5 text-xs font-semibold backdrop-blur-sm">
+          {etiqueta}
+        </span>
+      </div>
+      <h2 id="ficha-titulo" className="font-display mb-2 text-2xl leading-tight font-semibold">
         {o.nombre}
       </h2>
-      <p className="text-text-muted mb-2 text-sm">{etiqueta}</p>
       {estado && <Badge variant={estado} className="mb-3" />}
 
       <div className="mb-4 grid grid-cols-2 gap-2">
@@ -91,14 +133,28 @@ export function FichaContenido({ o, volver = null, queHayAqui = null, onComoLleg
         )}
       </div>
 
-      <dl className="flex flex-col gap-3">
-        <Dato titulo="Función">{o.descripcion}</Dato>
-        <Dato titulo="Responsable">{o.responsable}</Dato>
-        <Dato titulo="Horario de atención">{o.horario}</Dato>
-        <Dato titulo="Teléfono">{o.telefono}</Dato>
-        <Dato titulo="Correo">{o.correo}</Dato>
-        <Dato titulo="Servicios">{o.servicios}</Dato>
-        <Dato titulo="Bloque">{o.bloque}</Dato>
+      <dl className="border-border flex flex-col gap-3 border-t pt-4">
+        <Dato titulo="Función" icon={Info}>
+          {o.descripcion}
+        </Dato>
+        <Dato titulo="Responsable" icon={UserRound}>
+          {o.responsable}
+        </Dato>
+        <Dato titulo="Horario de atención" icon={Clock}>
+          {o.horario}
+        </Dato>
+        <Dato titulo="Teléfono" icon={Phone}>
+          {o.telefono}
+        </Dato>
+        <Dato titulo="Correo" icon={Mail}>
+          {o.correo}
+        </Dato>
+        <Dato titulo="Servicios" icon={Sparkles}>
+          {o.servicios}
+        </Dato>
+        <Dato titulo="Bloque" icon={Building2}>
+          {o.bloque}
+        </Dato>
       </dl>
       <div className="mt-4">
         {o.superficieTotalM2 > 0 ? (

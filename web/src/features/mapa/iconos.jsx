@@ -36,7 +36,7 @@ export const iconoMarcador = (tipo, { indice = 0 } = {}) => {
         className: 'marcador',
         iconSize: [36, 36],
         iconAnchor: [18, 18],
-        html: `<span style="background:${tipo.color};--i:${indice}">${svgs.get(tipo.Glifo)}</span>`,
+        html: `<span style="background-color:${tipo.color};--i:${indice}">${svgs.get(tipo.Glifo)}</span>`,
       }),
     )
   }

@@ -5,6 +5,7 @@ export const CAPAS_PROPIAS = [
   ['ambientes', 'Ambientes de los órganos'],
   ['senderos', 'Senderos'],
   ['puntos', 'Puntos de interés y seguridad'],
+  ['modulos', 'Módulos (edificios)'],
 ]
 
 export const FORMATOS = [
