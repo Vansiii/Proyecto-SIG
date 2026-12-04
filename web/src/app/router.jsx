@@ -1,7 +1,7 @@
 import { createBrowserRouter } from 'react-router'
 import { ProtectedRoute } from '@/features/auth'
 import InicioPage from '@/pages/InicioPage.jsx'
-import NoEncontradoPage from '@/pages/NoEncontradoPage.jsx'
+import NoEncontradoPage, { ErrorRuta } from '@/pages/NoEncontradoPage.jsx'
 
 // El mapa (Leaflet) va en su propio chunk: la portada y el login no lo descargan.
 const mapa = { lazy: async () => ({ Component: (await import('@/pages/MapaPage.jsx')).default }) }
@@ -43,6 +43,12 @@ export const rutas = [
             path: 'organos/:id/atributos',
             lazy: async () => ({
               Component: (await import('@/features/admin/AtributosPage.jsx')).default,
+            }),
+          },
+          {
+            path: 'digitalizar',
+            lazy: async () => ({
+              Component: (await import('@/features/admin/DigitalizarPage.jsx')).default,
             }),
           },
           {
@@ -90,4 +96,6 @@ export const rutas = [
   { path: '*', element: <NoEncontradoPage /> },
 ]
 
-export const crearRouter = () => createBrowserRouter(rutas)
+// Un fallo al renderizar o al bajar un chunk muestra una pantalla propia, no la del router.
+export const crearRouter = () =>
+  createBrowserRouter([{ errorElement: <ErrorRuta />, children: rutas }])

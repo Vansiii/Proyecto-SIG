@@ -1,10 +1,10 @@
-import { ArrowLeft, RefreshCw, Route, X } from 'lucide-react'
+import { RefreshCw, Route, X } from 'lucide-react'
 import { useEffect } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
 import { useMapa, useOrgano } from '@/features/mapa'
 import Button from '@/shared/components/ui/Button.jsx'
-import EmptyState from '@/shared/components/ui/EmptyState.jsx'
 import Skeleton from '@/shared/components/ui/Skeleton.jsx'
+import ElegirDestino from './ElegirDestino.jsx'
 import ListaPasos from './ListaPasos.jsx'
 import ResumenRuta from './ResumenRuta.jsx'
 import SelectorOrigen from './SelectorOrigen.jsx'
@@ -37,19 +37,7 @@ export default function PanelRuta() {
     if (lista) navigator.vibrate?.(40)
   }, [lista])
 
-  if (!hasta)
-    return (
-      <EmptyState
-        title="Elige un órgano"
-        action={
-          <Button variant="glass" icon={ArrowLeft} onClick={() => navigate('/')}>
-            Ver los órganos
-          </Button>
-        }
-      >
-        Abre la ficha de un órgano y toca «Cómo llegar» para trazar tu ruta a pie.
-      </EmptyState>
-    )
+  if (!hasta) return <ElegirDestino />
 
   const nombre = organo.data?.nombre
   const elegirOrigen = (d) => navigate(urlRuta(hasta, d), { replace: !!desde })

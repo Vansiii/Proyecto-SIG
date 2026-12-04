@@ -109,14 +109,13 @@ describe('shell público', () => {
     expect(screen.queryByText('Para empezar')).not.toBeInTheDocument()
   })
 
-  it('S8: lista los órganos de la API con chips de filtro y conteo', async () => {
+  it('S8: lista los órganos de la API y abre su ficha', async () => {
     montar()
-    expect(await screen.findByText('Guardería Universitaria')).toBeInTheDocument()
     const lista = within(screen.getByRole('region', { name: 'Órganos especiales' }))
-    const chips = within(screen.getByRole('group', { name: 'Filtrar por tipo' }))
-    await userEvent.click(chips.getByRole('button', { name: 'Corte Electoral Universitaria' }))
-    // En la lista: el mapa abre en zoom 17 y ahí el nombre también está como etiqueta fija (§9.2).
-    expect(lista.queryByText('Guardería Universitaria')).not.toBeInTheDocument()
+    await userEvent.click(await lista.findByRole('button', { name: /Guardería Universitaria/ }))
+    expect(
+      await screen.findByRole('heading', { name: 'Guardería Universitaria' }),
+    ).toBeInTheDocument()
   })
 
   it('S7 (A2): si la API falla muestra el mensaje y Reintentar vuelve a pedir', async () => {

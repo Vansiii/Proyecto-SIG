@@ -9,18 +9,24 @@ export default function MarcaPanel() {
   const { tema, alternar } = useTema()
   const navigate = useNavigate()
   return (
-    <div className="flex items-center gap-2">
+    <div className="flex min-w-0 flex-1 items-center gap-2">
       <LogoUagrm />
-      <div className="border-rojo-600 border-l-2 pl-2 leading-tight">
-        <p className="font-display text-sm font-semibold">Órganos Especiales</p>
-        <p className="text-text-muted text-xs">UAGRM</p>
+      <div className="border-rojo-600 mr-auto min-w-0 border-l-2 pl-2 leading-tight">
+        <p className="font-display truncate text-sm font-semibold">Órganos Especiales</p>
+        <p className="text-text-muted truncate text-xs">Ciudad Universitaria</p>
       </div>
       <IconButton
         icon={tema === 'oscuro' ? Sun : Moon}
         label="Cambiar tema"
+        className="size-9!"
         onClick={(e) => alternar(e.currentTarget)}
       />
-      <IconButton icon={Home} label="Inicio" onClick={() => navigate('/inicio')} />
+      <IconButton
+        icon={Home}
+        label="Inicio"
+        className="size-9!"
+        onClick={() => navigate('/inicio')}
+      />
     </div>
   )
 }

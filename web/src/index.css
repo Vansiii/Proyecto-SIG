@@ -352,9 +352,25 @@
   background: var(--color-bg);
 }
 
-/* Mapa noche: invierte las teselas claras y las vuelve azuladas (paleta azul-950) */
+/* Mapa noche, «plano azul»: OSM en gris (fuera el oliva de las avenidas y los parches de color),
+   invertido y teñido de azul UAGRM; el contraste alto deja las calles como trazos de luz. */
 .tiles-noche {
-  filter: invert(1) hue-rotate(200deg) brightness(0.85) contrast(0.9) saturate(0.7);
+  filter: grayscale(1) invert(1) contrast(1.6) brightness(0.95) sepia(0.55) hue-rotate(178deg)
+    saturate(2.4) brightness(1.05);
+}
+
+/* Viñeta: los bordes se hunden y el campus queda al centro de la escena. Encima de teselas y
+   polígonos (400), debajo de marcadores (600) y controles; no intercepta el puntero. */
+.mapa-vineta::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 450;
+  pointer-events: none;
+  background: radial-gradient(120% 90% at 55% 45%, transparent 60%, rgb(29 50 123 / 0.16));
+}
+.dark .mapa-vineta::after {
+  background: radial-gradient(120% 90% at 55% 45%, transparent 55%, rgb(6 12 36 / 0.55));
 }
 
 /* Móvil: el zoom queda sobre la hoja inferior (anclaje de 96 px) */
@@ -505,6 +521,11 @@
   }
 }
 
+/* «Mi ubicación»: punto celeste con halo, sin animación (no compite con los marcadores). */
+.mi-ubicacion {
+  filter: drop-shadow(0 0 6px rgb(57 140 203 / 0.9));
+}
+
 /* M7 (§7.2, CU-09): la ruta se dibuja sola (stroke-dashoffset; --len lo pone CapaRuta) y los puntos de
    seguridad laten con un anillo escalonado. Con movimiento reducido aparece todo ya dibujado. */
 @keyframes ruta-trazar {
@@ -559,8 +580,9 @@
 }
 
 /* ---- Campus (módulos, límite, velo) ---- */
+/* Mapa claro, «papel azul»: gris frío con un toque de azul para que los módulos y órganos resalten. */
 .tiles-claro {
-  filter: grayscale(0.6) saturate(0.85) contrast(0.92) brightness(1.06);
+  filter: grayscale(1) contrast(1.08) brightness(1.03) sepia(0.3) hue-rotate(180deg) saturate(1.6);
 }
 .modulo-poligono {
   cursor: pointer;
@@ -578,7 +600,7 @@
 }
 .dark .velo-campus {
   fill: #0a1230;
-  fill-opacity: 0.55;
+  fill-opacity: 0.42;
 }
 .resplandor-campus {
   stroke: var(--color-azul-600);
