@@ -3,7 +3,7 @@ import { MapContainer, TileLayer, ZoomControl } from 'react-leaflet'
 import { BASEMAPS } from '@/shared/config/basemaps.js'
 import {
   CENTRO_CAMPUS,
-  LIMITES_CAMPUS,
+  LIMITES_DEPARTAMENTO,
   ZOOM_INICIAL,
   ZOOM_MAX,
   ZOOM_MIN,
@@ -36,7 +36,7 @@ export default function MapaBase({ children, mapaRef }) {
         zoom={ZOOM_INICIAL}
         minZoom={ZOOM_MIN}
         maxZoom={ZOOM_MAX}
-        maxBounds={LIMITES_CAMPUS}
+        maxBounds={LIMITES_DEPARTAMENTO}
         maxBoundsViscosity={0.8}
         zoomControl={false}
         className="size-full"

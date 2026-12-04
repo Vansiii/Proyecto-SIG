@@ -3,10 +3,14 @@ import { GeoJSON, Marker, Pane, Polygon, useMap, useMapEvents } from 'react-leaf
 import L from 'leaflet'
 import { useNavigate, useParams, useLocation } from 'react-router'
 import { tipoModulo } from '@/shared/config/modulos.js'
+import { TIPO_SEDE } from '@/shared/config/tiposOrgano.js'
+import { iconoMarcador } from './iconos.jsx'
 import { useCampus } from './useCampus.js'
 import { useMapa } from './useMapa.js'
 
 const ZOOM_ETIQUETAS_MODULO = 18
+// T-085: por debajo de este zoom se ve el departamento; el velo del campus taparía el resto del mapa.
+const ZOOM_DEPARTAMENTO = 13
 const MUNDO = [
   [-90, -180],
   [-90, 180],
@@ -45,6 +49,17 @@ export default function CapaCampus() {
   const [zoom, setZoom] = useState(() => map.getZoom())
   useMapEvents({ zoomend: () => setZoom(map.getZoom()) })
   const seleccionado = pathname.startsWith('/modulo/') ? Number(id) : null
+  const sede = pathname.startsWith('/sede/')
+    ? data?.sedes?.features.find((f) => f.properties.sigla === id)
+    : null
+
+  // T-085: al abrir una sede, el mapa vuela hasta ella (está a decenas o cientos de km del campus).
+  useEffect(() => {
+    if (!sede) return
+    const [lng, lat] = sede.geometry.coordinates
+    const reducido = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    map.flyTo([lat, lng], 15, { animate: !reducido, duration: 1.4 })
+  }, [sede, map])
 
   // Resalta el módulo abierto sin recrear la capa (recrearla repetiría la animación de entrada).
   useEffect(() => {
@@ -95,7 +110,7 @@ export default function CapaCampus() {
   return (
     <>
       <Pane name="campus" style={{ zIndex: 380 }}>
-        {anillos.length > 0 && (
+        {anillos.length > 0 && zoom >= ZOOM_DEPARTAMENTO && (
           <>
             <Polygon
               pathOptions={{ stroke: false, interactive: false, className: 'velo-campus' }}
@@ -121,6 +136,17 @@ export default function CapaCampus() {
         )}
       </Pane>
       <Pane name="etiquetasModulo" style={{ zIndex: 395 }} />
+      {!ocultos.has('sedes') &&
+        (data.sedes?.features ?? []).map((f, i) => (
+          <Marker
+            key={f.properties.sigla}
+            // GeoJSON [lng, lat] → Leaflet [lat, lng].
+            position={[f.geometry.coordinates[1], f.geometry.coordinates[0]]}
+            icon={iconoMarcador(TIPO_SEDE, { indice: i })}
+            title={`${f.properties.nombre} · ${f.properties.municipio}`}
+            eventHandlers={{ click: () => navigate(`/sede/${f.properties.sigla}`) }}
+          />
+        ))}
       {centro && zoom <= 16 && (
         <Marker
           position={centro}
