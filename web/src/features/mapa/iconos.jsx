@@ -1,7 +1,7 @@
 import L from 'leaflet'
 import { flushSync } from 'react-dom'
 import { createRoot } from 'react-dom/client'
-import { TIPOS_ORGANO, TIPOS_PUNTO } from '@/shared/config/tiposOrgano.js'
+import { TIPO_SEDE, TIPOS_ORGANO, TIPOS_PUNTO } from '@/shared/config/tiposOrgano.js'
 
 // SVG del glifo como texto. Se evita react-dom/server: sumaba ~65 kB gzip al chunk del mapa.
 const svgDe = (Glifo) => {
@@ -14,7 +14,7 @@ const svgDe = (Glifo) => {
 }
 // Se calcula al cargar el módulo: flushSync no puede ejecutarse durante un render de React.
 const svgs = new Map(
-  [...Object.values(TIPOS_ORGANO), ...Object.values(TIPOS_PUNTO)].map(({ Glifo }) => [
+  [...Object.values(TIPOS_ORGANO), ...Object.values(TIPOS_PUNTO), TIPO_SEDE].map(({ Glifo }) => [
     Glifo,
     svgDe(Glifo),
   ]),

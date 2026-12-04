@@ -13,6 +13,7 @@ export const rutas = [
   { path: '/', ...mapa },
   { path: '/organo/:id', ...mapa },
   { path: '/modulo/:id', ...mapa },
+  { path: '/sede/:id', ...mapa },
   { path: '/ruta', ...mapa },
   {
     path: '/admin/login',

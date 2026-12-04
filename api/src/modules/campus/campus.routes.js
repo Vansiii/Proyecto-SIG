@@ -21,12 +21,25 @@ const MODULOS = `
 const LIMITE = `SELECT 1 AS id, 'Predios universitarios UAGRM' AS nombre,
   ST_AsGeoJSON(ST_Multi(ST_Buffer(ST_Buffer(ST_Union(geom)::geography, 14), -14)::geometry), 7)::json AS geom FROM limite_campus HAVING count(*) > 0`
 
-// Pública. Módulos (edificios) con su facultad y los órganos que alojan, y el límite de la Ciudad Universitaria.
+// T-085: sedes provinciales (facultades integrales); solo su ubicación.
+const SEDES = `SELECT sigla, nombre, municipio, ST_AsGeoJSON(ubicacion)::json AS geom
+  FROM facultad WHERE ubicacion IS NOT NULL ORDER BY nombre`
+
+// Pública. Módulos (edificios) con su facultad y los órganos que alojan, el límite de la Ciudad Universitaria
+// y las sedes provinciales.
 export const crearCampusRouter = ({ pool }) =>
   Router().get(
     '/',
     asyncHandler(async (req, res) => {
-      const [m, l] = await Promise.all([pool.query(MODULOS), pool.query(LIMITE)])
-      res.json({ modulos: featureCollection(m.rows), limite: featureCollection(l.rows) })
+      const [m, l, s] = await Promise.all([
+        pool.query(MODULOS),
+        pool.query(LIMITE),
+        pool.query(SEDES),
+      ])
+      res.json({
+        modulos: featureCollection(m.rows),
+        limite: featureCollection(l.rows),
+        sedes: featureCollection(s.rows),
+      })
     }),
   )
