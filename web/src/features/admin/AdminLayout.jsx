@@ -20,8 +20,14 @@ function useTemaClaroPorDefecto() {
   }, [])
 }
 
+const SUB = { atributos: 'Atributos', digitalizar: 'Digitalizar' }
+
 function Migas({ pathname }) {
-  const actual = SECCIONES.find((s) => s.ruta === pathname)
+  // La sección más larga que contiene la ruta: /admin/organos/3/atributos sigue bajo «Órganos».
+  const actual = SECCIONES.filter(
+    (s) => s.ruta === pathname || pathname.startsWith(`${s.ruta}/`),
+  ).sort((a, b) => b.ruta.length - a.ruta.length)[0]
+  const sub = pathname.match(/\/(atributos|digitalizar)$/)?.[1]
   return (
     <nav aria-label="Migas de pan" className="text-sm">
       <ol className="flex items-center gap-2">
@@ -31,11 +37,28 @@ function Migas({ pathname }) {
           </Link>
         </li>
         {actual && actual.ruta !== '/admin' && (
+          <li
+            aria-current={sub && actual.ruta !== pathname ? undefined : 'page'}
+            className="font-semibold"
+          >
+            <span aria-hidden className="text-text-muted mr-2">
+              /
+            </span>
+            {sub && actual.ruta !== pathname ? (
+              <Link to={actual.ruta} className="text-text-muted hover:text-text font-normal">
+                {actual.etiqueta}
+              </Link>
+            ) : (
+              actual.etiqueta
+            )}
+          </li>
+        )}
+        {sub && actual?.ruta !== pathname && (
           <li aria-current="page" className="font-semibold">
             <span aria-hidden className="text-text-muted mr-2">
               /
             </span>
-            {actual.etiqueta}
+            {SUB[sub]}
           </li>
         )}
       </ol>

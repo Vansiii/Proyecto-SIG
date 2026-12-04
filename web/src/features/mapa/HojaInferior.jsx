@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import { useLocation, useParams } from 'react-router'
 import { springs } from '@/shared/config/motion.js'
 import ContenidoPanel from './ContenidoPanel.jsx'
+import { useCapas } from './useCapas.js'
 
 // Anclajes: 96 px (asomada), 50 % y 92 % de la altura de la ventana.
 const anclas = (alto) => [96, alto * 0.5, alto * 0.92]
@@ -18,6 +19,7 @@ export default function HojaInferior() {
   const [indice, setIndice] = useState(abierta ? 1 : 0)
   const [idPrevio, setIdPrevio] = useState(abierta)
   const puntos = anclas(alto)
+  const cantidad = useCapas().data?.organos.features.length
   const total = puntos[2]
 
   useEffect(() => {
@@ -66,7 +68,12 @@ export default function HojaInferior() {
         className="bg-border mx-auto my-2 h-1.5 w-10 shrink-0 cursor-grab rounded-full"
         onDoubleClick={() => setIndice((i) => (i + 1) % 3)}
       />
-      <h2 className="px-4 text-sm font-semibold">6 órganos especiales</h2>
+      {/* Título solo sobre la lista: con una ficha o una ruta abiertas, el contenido trae el suyo. */}
+      {!abierta && (
+        <h2 className="px-4 text-sm font-semibold">
+          {cantidad ? `${cantidad} órganos especiales` : 'Órganos especiales'}
+        </h2>
+      )}
       <div className="flex-1 overflow-y-auto p-3">
         <ContenidoPanel />
       </div>

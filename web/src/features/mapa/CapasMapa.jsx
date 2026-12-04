@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { GeoJSON, Marker, Tooltip, useMap, useMapEvents } from 'react-leaflet'
 import { useNavigate, useParams } from 'react-router'
 import { TIPOS_ORGANO, TIPOS_PUNTO } from '@/shared/config/tiposOrgano.js'
+import { useMediaQuery } from '@/shared/hooks/useMediaQuery.js'
 import { iconoMarcador } from './iconos.jsx'
 import { useCapas } from './useCapas.js'
 import { useMapa } from './useMapa.js'
@@ -108,16 +109,39 @@ function CamaraOrgano({ organos }) {
   return null
 }
 
+// Al entrar sin ficha abierta, los 6 órganos quedan a la vista, descontando el panel (escritorio)
+// o el buscador y la hoja (móvil). Antes el centro fijo dejaba 5 de 6 fuera de la pantalla en un celular.
+function EncuadreInicial({ organos }) {
+  const { id } = useParams()
+  const map = useMap()
+  const hecho = useRef(false)
+  useEffect(() => {
+    if (hecho.current || id || !organos?.features.length) return
+    hecho.current = true
+    const escritorio = window.matchMedia('(min-width: 768px)').matches
+    map.fitBounds(organos.features.map(posicion), {
+      paddingTopLeft: escritorio ? [400, 80] : [24, 96],
+      paddingBottomRight: escritorio ? [80, 48] : [72, 128],
+      maxZoom: 18,
+      animate: false,
+    })
+  }, [id, organos, map])
+  return null
+}
+
 // `key` por dataUpdatedAt: al refrescar datos, GeoJSON se vuelve a dibujar (no es reactivo a `data`).
 export default function CapasMapa() {
   const { data, dataUpdatedAt } = useCapas()
   const { ocultos } = useMapa()
   const navigate = useNavigate()
   const zoom = useZoom()
+  // En un celular los 6 nombres a zoom 17 se encimaban: ahí las etiquetas fijas esperan un nivel más.
+  const escritorio = useMediaQuery('(min-width: 768px)')
   if (!data) return null
   return (
     <>
       <CamaraOrgano organos={data.organos} />
+      <EncuadreInicial organos={data.organos} />
       {!ocultos.has('ambientes') && (
         <GeoJSON
           key={`a${dataUpdatedAt}`}
@@ -145,7 +169,7 @@ export default function CapasMapa() {
         claveTipo={(f) => f.properties.tipoOrgano}
         etiqueta={(f) => f.properties.nombre}
         alElegir={(idOrgano) => navigate(`/organo/${idOrgano}`)}
-        etiquetasFijas={zoom >= ZOOM_ETIQUETAS}
+        etiquetasFijas={zoom >= ZOOM_ETIQUETAS + (escritorio ? 0 : 1)}
       />
       <Marcadores
         fc={data.puntos}
