@@ -5,7 +5,8 @@ import { requireAuth } from '../../middlewares/auth.js'
 import * as repo from './senderos.repository.js'
 
 const TIPOS_VIA = ['peatonal', 'vehicular', 'escalera', 'rampa']
-const TIPOS_PUNTO = ['extintor', 'centro_medico']
+// T-088: también las entradas del campus (D7: sin órgano), para revisar las que vinieron de OSM.
+const TIPOS_PUNTO = ['extintor', 'centro_medico', 'entrada']
 const esId = (id) => /^\d{1,9}$/.test(id)
 const numero = (n) => typeof n === 'number' && Number.isFinite(n)
 const esPosicion = (c) => Array.isArray(c) && c.length >= 2 && numero(c[0]) && numero(c[1])
@@ -35,9 +36,12 @@ function leer(cuerpo, tipoGeom) {
       ? Array.isArray(g.coordinates) && g.coordinates.length >= 2 && g.coordinates.every(esPosicion)
       : esPosicion(g.coordinates))
   )
-    campos.geometry = linea ? 'Dibuja una línea de al menos dos vértices' : 'Marca el punto en el mapa'
+    campos.geometry = linea
+      ? 'Dibuja una línea de al menos dos vértices'
+      : 'Marca el punto en el mapa'
   if (linea && !TIPOS_VIA.includes(cuerpo?.tipoVia)) campos.tipoVia = 'Elige el tipo de vía'
-  if (!linea && !TIPOS_PUNTO.includes(cuerpo?.tipo)) campos.tipo = 'Elige extintor o centro médico'
+  if (!linea && !TIPOS_PUNTO.includes(cuerpo?.tipo))
+    campos.tipo = 'Elige extintor, centro médico o entrada'
   if (!linea && !texto(nombre)) campos.nombre = 'Escribe el nombre o una referencia'
   if (Object.keys(campos).length)
     throw new HttpError(422, 'DATOS_INVALIDOS', 'Revisa los datos marcados', campos)
@@ -105,8 +109,14 @@ export const crearSenderosRouter = ({ pool, jwtSecret }) => {
         res.json(f)
       }),
     )
-    .post('/', escribir(() => null))
-    .put('/:id', escribir((req) => esId(req.params.id) && Number(req.params.id)))
+    .post(
+      '/',
+      escribir(() => null),
+    )
+    .put(
+      '/:id',
+      escribir((req) => esId(req.params.id) && Number(req.params.id)),
+    )
     .delete(
       '/:id',
       asyncHandler(async (req, res) => {
@@ -121,7 +131,7 @@ export const crearSenderosRouter = ({ pool, jwtSecret }) => {
     )
 }
 
-// CU-11 paso 4 y A2: extintores y centros médicos generales del campus.
+// CU-11 paso 4 y A2: extintores, centros médicos y entradas generales del campus (T-088).
 export const crearPuntosRouter = ({ pool, jwtSecret }) => {
   const escribir = (id) =>
     asyncHandler(async (req, res) => {
@@ -142,8 +152,14 @@ export const crearPuntosRouter = ({ pool, jwtSecret }) => {
       '/',
       asyncHandler(async (req, res) => res.json(await repo.listarPuntos(pool))),
     )
-    .post('/', escribir(() => null))
-    .put('/:id', escribir((req) => esId(req.params.id) && Number(req.params.id)))
+    .post(
+      '/',
+      escribir(() => null),
+    )
+    .put(
+      '/:id',
+      escribir((req) => esId(req.params.id) && Number(req.params.id)),
+    )
     .delete(
       '/:id',
       asyncHandler(async (req, res) => {
