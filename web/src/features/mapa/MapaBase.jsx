@@ -50,6 +50,7 @@ export default function MapaBase({ children, mapaRef }) {
           url={base.url}
           attribution={base.attribution}
           className={base.className}
+          crossOrigin={base.crossOrigin}
           maxZoom={ZOOM_MAX}
         />
         <ZoomControl position="bottomright" />
