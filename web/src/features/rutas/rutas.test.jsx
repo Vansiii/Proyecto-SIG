@@ -168,7 +168,7 @@ describe('Cómo llegar (CU-09, T-041)', () => {
       )
     montar('/ruta?hasta=1&desde=-63.195,-17.775')
     expect(await screen.findByRole('alert')).toHaveTextContent('No hay un camino')
-    fireEvent.click(screen.getByRole('button', { name: 'Elegir otro inicio' }))
+    fireEvent.click(screen.getByRole('button', { name: /elegir otro inicio/ }))
     expect(router.state.location.search).toBe('?hasta=1')
     expect(await miUbicacion()).toBeInTheDocument()
   })

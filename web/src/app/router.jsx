@@ -54,12 +54,16 @@ export const rutas = [
           },
           {
             path: 'organos/:id/digitalizar',
+            // Mapa a pantalla completa: AdminLayout quita el relleno y el scroll de la página.
+            handle: { pantallaCompleta: true },
             lazy: async () => ({
               Component: (await import('@/features/digitalizacion/EditorMapa.jsx')).default,
             }),
           },
           {
             path: 'senderos',
+            // Mapa a pantalla completa: AdminLayout quita el relleno y el scroll de la página.
+            handle: { pantallaCompleta: true },
             lazy: async () => ({
               Component: (await import('@/features/senderos/EditorSenderos.jsx')).default,
             }),

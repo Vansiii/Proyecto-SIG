@@ -82,8 +82,13 @@ export default function PanelRuta() {
               : 'No pudimos calcular la ruta. Revisa tu conexión e inténtalo de nuevo.'}
           </p>
           {error.status === 404 || error.status === 422 ? (
-            <Button variant="glass" icon={Route} onClick={sinInicio}>
-              Elegir otro inicio
+            <Button
+              variant="glass"
+              icon={Route}
+              onClick={sinInicio}
+              aria-label="Cambiar: elegir otro inicio"
+            >
+              Cambiar
             </Button>
           ) : (
             <Button variant="glass" icon={RefreshCw} onClick={() => ruta.refetch()}>
@@ -115,8 +120,13 @@ export default function PanelRuta() {
               setPasoRuta({ coordenada: p.coordenada, n: p.indice, clave })
             }}
           />
-          <Button variant="ghost" size="sm" onClick={sinInicio}>
-            Cambiar punto de inicio
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={sinInicio}
+            aria-label="Cambiar punto de inicio"
+          >
+            Cambiar
           </Button>
         </>
       )}

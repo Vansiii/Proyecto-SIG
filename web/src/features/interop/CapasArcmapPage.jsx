@@ -231,8 +231,14 @@ export default function CapasArcmapPage() {
         </p>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <Stepper paso={paso} />
-          <Button variant="glass" size="sm" icon={Upload} onClick={() => setExportando(true)}>
-            Exportar para ArcMap
+          <Button
+            variant="glass"
+            size="sm"
+            icon={Upload}
+            onClick={() => setExportando(true)}
+            aria-label="Exportar para ArcMap"
+          >
+            Exportar
           </Button>
         </div>
         <ExportarDialog open={exportando} onOpenChange={setExportando} />
@@ -262,8 +268,14 @@ export default function CapasArcmapPage() {
                   <strong>{archivo?.name}</strong>: {analisis.capas.length}{' '}
                   {analisis.capas.length === 1 ? 'capa con geometría' : 'capas con geometría'}.
                 </p>
-                <Button variant="ghost" size="sm" onClick={otro} disabled={ocupado}>
-                  Elegir otro archivo
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={otro}
+                  disabled={ocupado}
+                  aria-label="Cambiar de archivo"
+                >
+                  Cambiar
                 </Button>
               </div>
               {analisis.omitidas.length > 0 && (

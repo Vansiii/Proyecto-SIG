@@ -1,3 +1,4 @@
+import L from 'leaflet'
 import { useEffect, useRef, useState } from 'react'
 import { GeoJSON, Marker, Tooltip, useMap, useMapEvents } from 'react-leaflet'
 import { useNavigate, useParams } from 'react-router'
@@ -103,8 +104,15 @@ function CamaraOrgano({ organos }) {
     const f = organos?.features.find((x) => String(x.properties.idOrgano) === id)
     if (!f) return
     const reducido = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    if (reducido) map.setView(posicion(f), 19)
-    else map.flyTo(posicion(f), 19)
+    // El órgano queda en el centro de lo VISIBLE: a la derecha del panel (escritorio) o sobre la hoja
+    // a media altura (móvil). Con flyTo al centro geométrico quedaba tapado por la ficha en el celular.
+    const escritorio = window.matchMedia('(min-width: 768px)').matches
+    map.flyToBounds(L.latLng(posicion(f)).toBounds(20), {
+      paddingTopLeft: escritorio ? [400, 80] : [24, 80],
+      paddingBottomRight: escritorio ? [80, 48] : [72, Math.round(window.innerHeight * 0.5)],
+      maxZoom: 19,
+      animate: !reducido,
+    })
   }, [id, organos, map])
   return null
 }

@@ -10,6 +10,7 @@ import { ConfirmDialog } from '@/shared/components/ui/Dialog.jsx'
 import Field from '@/shared/components/ui/Field.jsx'
 import Skeleton from '@/shared/components/ui/Skeleton.jsx'
 import CapaBase from '@/shared/components/CapaBase.jsx'
+import VistaMapa from '@/shared/components/VistaMapa.jsx'
 import { CENTRO_CAMPUS, ZOOM_MAX } from '@/shared/config/constants.js'
 import { TIPOS_PUNTO, TIPOS_VIA } from '@/shared/config/tiposOrgano.js'
 import { cx } from '@/shared/lib/cx.js'
@@ -17,7 +18,7 @@ import * as api from './api.js'
 import { nodoCercano, pegarExtremos } from './snap.js'
 import 'leaflet/dist/leaflet.css'
 
-const ROJO = '#D20A18'
+const ROJO = '#C8102E'
 // T-088: las entradas del campus (sin órgano) se revisan aquí, junto a los puntos de seguridad.
 const TIPOS_SEGURIDAD = {
   extintor: 'Extintor',
@@ -97,7 +98,7 @@ function useRed(mapa, datos, alElegir) {
         radius: 4,
         color: '#fff',
         weight: 1.5,
-        fillColor: f.properties.aislado ? ROJO : '#1D327B',
+        fillColor: f.properties.aislado ? ROJO : '#1B2E74',
         fillOpacity: 1,
         interactive: false,
       }).addTo(grupo)
@@ -280,8 +281,8 @@ function FormElemento({ sel, setSel, error, guardando, onGuardar, onEliminar, on
           : 'Arrastra el punto para moverlo.'}
       </p>
       <div className="flex flex-wrap gap-2">
-        <Button type="submit" icon={Save} loading={guardando}>
-          Guardar cambios
+        <Button type="submit" icon={Save} loading={guardando} aria-label="Guardar cambios">
+          Guardar
         </Button>
         {id && (
           <Button variant="ghost" icon={Trash2} onClick={onEliminar}>
@@ -297,7 +298,7 @@ function FormElemento({ sel, setSel, error, guardando, onGuardar, onEliminar, on
 function PanelSalud({ salud, onIr }) {
   return (
     <section aria-labelledby="salud-titulo" className="flex flex-col gap-3">
-      <h2 id="salud-titulo" className="text-lg font-semibold">
+      <h2 id="salud-titulo" className="text-base font-semibold">
         Salud de la red
       </h2>
       <dl className="grid grid-cols-2 gap-2 text-sm">
@@ -334,8 +335,13 @@ function PanelSalud({ salud, onIr }) {
                   {a.nombre || `Tramo ${a.idSendero}`}{' '}
                   <span className="text-text-muted">· {Math.round(a.longitudM)} m</span>
                 </span>
-                <Button size="sm" variant="ghost" onClick={() => onIr(a.idSendero)}>
-                  Ir al tramo
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  aria-label={`Ver el tramo ${a.nombre || a.idSendero} (ir al tramo)`}
+                  onClick={() => onIr(a.idSendero)}
+                >
+                  Ver
                 </Button>
               </li>
             ))}
@@ -497,8 +503,9 @@ function Editor({ senderos, salud, puntos }) {
     : CENTRO_CAMPUS
 
   return (
-    <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_360px]">
-      <div className="border-border relative h-[55dvh] overflow-hidden rounded-xl border lg:h-[75dvh]">
+    <VistaMapa
+      titulo="Red de senderos y seguridad"
+      mapa={
         <MapContainer
           ref={setMapa}
           center={centro}
@@ -509,96 +516,96 @@ function Editor({ senderos, salud, puntos }) {
           {/* Satélite obligatorio en los editores (DESIGN_SYSTEM §9.1). */}
           <CapaBase clave="satelite" />
         </MapContainer>
+      }
+    >
+      <div className="grid grid-cols-2 gap-2">
+        <Button
+          variant="secondary"
+          icon={Route}
+          onClick={() => nuevo('sendero')}
+          disabled={!mapa}
+          aria-label="Dibujar sendero"
+        >
+          Dibujar
+        </Button>
+        <Button
+          variant="secondary"
+          icon={MapPinPlus}
+          onClick={() => nuevo('punto')}
+          title="Marcar un extintor, un centro médico o una entrada del campus"
+          disabled={!mapa}
+          aria-label="Marcar punto"
+        >
+          Marcar
+        </Button>
       </div>
-
-      <aside className="flex flex-col gap-4" aria-label="Red de senderos y seguridad">
-        <div className="grid grid-cols-2 gap-2">
-          <Button
-            variant="secondary"
-            icon={Route}
-            onClick={() => nuevo('sendero')}
-            disabled={!mapa}
-          >
-            Dibujar sendero
-          </Button>
-          <Button
-            variant="secondary"
-            icon={MapPinPlus}
-            onClick={() => nuevo('punto')}
-            title="Marcar un extintor, un centro médico o una entrada del campus"
-            disabled={!mapa}
-          >
-            Marcar punto
-          </Button>
-        </div>
-        <label className="flex flex-col gap-1.5 text-sm font-medium">
-          Elegir un elemento existente
-          <select
-            className="bg-surface border-border min-h-11 rounded-md border px-3 text-base font-normal"
-            // Muestra lo elegido: así las flechas avanzan por la lista en vez de volver siempre al inicio.
-            value={
-              sel?.f
-                ? `${sel.clase}-${sel.f.properties[sel.clase === 'sendero' ? 'idSendero' : 'idPunto']}`
-                : ''
-            }
-            onChange={(e) => {
-              const capa = capasRef.current.get(e.target.value)
-              if (!capa) return
-              encuadrar(mapa, capa)
-              elegir({ clase: e.target.value.split('-')[0], f: capa.feature, capa })
-            }}
-          >
-            <option value="">— Elige —</option>
-            <optgroup label="Senderos">
-              {senderos.features.map(({ properties: p }) => (
-                <option key={p.idSendero} value={`sendero-${p.idSendero}`}>
-                  {p.nombre || `Tramo ${p.idSendero}`} · {TIPOS_VIA[p.tipoVia]?.etiqueta}
-                  {p.aislado ? ' · aislado' : ''}
-                </option>
-              ))}
-            </optgroup>
-            <optgroup label="Puntos de seguridad">
-              {puntos.features.map(({ properties: p }) => (
-                <option key={p.idPunto} value={`punto-${p.idPunto}`}>
-                  {p.nombre} · {TIPOS_SEGURIDAD[p.tipo]}
-                </option>
-              ))}
-            </optgroup>
-          </select>
-        </label>
-        {salud.limite.features.length === 0 && (
-          <p role="note" className="bg-aviso/15 text-aviso-fg rounded-md p-3 text-sm">
-            Aún no hay límite del campus cargado: no se puede comprobar que el dibujo quede dentro.
-          </p>
-        )}
-        {sel ? (
-          <FormElemento
-            sel={sel}
-            setSel={setSel}
-            error={error}
-            guardando={guardar.isPending}
-            onGuardar={() => guardar.mutate()}
-            onEliminar={() => setConfirmar(true)}
-            onCancelar={() => {
-              soltar()
-              setSel(null)
-              setError(null)
-            }}
-          />
-        ) : (
-          <p className="text-text-muted flex gap-2 text-sm">
-            <Move aria-hidden className="size-5 shrink-0" />
-            Toca un sendero o un punto en el mapa para editarlo, o dibuja uno nuevo. Al guardar, la
-            red se reconstruye y las rutas usan los cambios.
-          </p>
-        )}
-        {error && !sel && (
-          <p role="alert" className="text-error border-error rounded-md border p-3 text-sm">
-            {error.mensaje}
-          </p>
-        )}
-        <PanelSalud salud={salud} onIr={irA} />
-      </aside>
+      <label className="flex flex-col gap-1.5 text-sm font-medium">
+        Elegir un elemento existente
+        <select
+          className="bg-surface border-border min-h-11 rounded-md border px-3 text-base font-normal"
+          // Muestra lo elegido: así las flechas avanzan por la lista en vez de volver siempre al inicio.
+          value={
+            sel?.f
+              ? `${sel.clase}-${sel.f.properties[sel.clase === 'sendero' ? 'idSendero' : 'idPunto']}`
+              : ''
+          }
+          onChange={(e) => {
+            const capa = capasRef.current.get(e.target.value)
+            if (!capa) return
+            encuadrar(mapa, capa)
+            elegir({ clase: e.target.value.split('-')[0], f: capa.feature, capa })
+          }}
+        >
+          <option value="">— Elige —</option>
+          <optgroup label="Senderos">
+            {senderos.features.map(({ properties: p }) => (
+              <option key={p.idSendero} value={`sendero-${p.idSendero}`}>
+                {p.nombre || `Tramo ${p.idSendero}`} · {TIPOS_VIA[p.tipoVia]?.etiqueta}
+                {p.aislado ? ' · aislado' : ''}
+              </option>
+            ))}
+          </optgroup>
+          <optgroup label="Puntos de seguridad">
+            {puntos.features.map(({ properties: p }) => (
+              <option key={p.idPunto} value={`punto-${p.idPunto}`}>
+                {p.nombre} · {TIPOS_SEGURIDAD[p.tipo]}
+              </option>
+            ))}
+          </optgroup>
+        </select>
+      </label>
+      {salud.limite.features.length === 0 && (
+        <p role="note" className="bg-aviso/15 text-aviso-fg rounded-md p-3 text-sm">
+          Aún no hay límite del campus cargado: no se puede comprobar que el dibujo quede dentro.
+        </p>
+      )}
+      {sel ? (
+        <FormElemento
+          sel={sel}
+          setSel={setSel}
+          error={error}
+          guardando={guardar.isPending}
+          onGuardar={() => guardar.mutate()}
+          onEliminar={() => setConfirmar(true)}
+          onCancelar={() => {
+            soltar()
+            setSel(null)
+            setError(null)
+          }}
+        />
+      ) : (
+        <p className="text-text-muted flex gap-2 text-sm">
+          <Move aria-hidden className="size-5 shrink-0" />
+          Toca un sendero o un punto en el mapa para editarlo, o dibuja uno nuevo. Al guardar, la
+          red se reconstruye y las rutas usan los cambios.
+        </p>
+      )}
+      {error && !sel && (
+        <p role="alert" className="text-error border-error rounded-md border p-3 text-sm">
+          {error.mensaje}
+        </p>
+      )}
+      <PanelSalud salud={salud} onIr={irA} />
 
       <ConfirmDialog
         open={confirmar}
@@ -614,7 +621,7 @@ function Editor({ senderos, salud, puntos }) {
         loading={eliminar.isPending}
         onConfirm={() => eliminar.mutate()}
       />
-    </div>
+    </VistaMapa>
   )
 }
 
@@ -627,8 +634,10 @@ export default function EditorSenderosPage() {
     ],
   })
   const todas = [senderos, salud, puntos]
+  if (todas.every((q) => q.data))
+    return <Editor senderos={senderos.data} salud={salud.data} puntos={puntos.data} />
   return (
-    <>
+    <div className="p-4 md:p-6">
       <h1 className="font-display mb-4 text-[28px] font-semibold">Red de senderos y seguridad</h1>
       {todas.some((q) => q.isError) ? (
         <div role="alert" className="flex flex-col items-center gap-3 p-6 text-center">
@@ -641,11 +650,9 @@ export default function EditorSenderosPage() {
             Reintentar
           </Button>
         </div>
-      ) : todas.some((q) => !q.data) ? (
-        <Skeleton className="h-[60dvh]" />
       ) : (
-        <Editor senderos={senderos.data} salud={salud.data} puntos={puntos.data} />
+        <Skeleton className="h-[60dvh]" />
       )}
-    </>
+    </div>
   )
 }

@@ -56,8 +56,9 @@ export default function ListaOrganos() {
         className="mb-4 w-full text-sm"
         disabled={organos.length === 0}
         onClick={empezarRecorrido}
+        aria-label="Recorrido por los Órganos Especiales"
       >
-        Recorrido por los Órganos Especiales
+        Recorrido
       </Button>
       {organos.length === 0 ? (
         <EmptyState title="Aún no hay órganos para mostrar" />

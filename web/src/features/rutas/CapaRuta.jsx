@@ -8,7 +8,7 @@ import { useMediaQuery } from '@/shared/hooks/useMediaQuery.js'
 import { leerDesde, puntoEn, urlRuta } from './ruta.js'
 import { useRuta } from './useRuta.js'
 
-const AZUL = '#1d327b' // --color-azul-800
+const AZUL = '#1b2e74' // --color-azul-800
 const CELESTE = '#398ccb' // --color-celeste-500
 const TRAZADO_MS = 1400
 const reducido = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -155,7 +155,7 @@ export default function CapaRuta() {
         center={origen}
         radius={6}
         interactive={false}
-        pathOptions={{ color: '#fff', weight: 2, fillColor: '#d20a18', fillOpacity: 0, opacity: 0 }}
+        pathOptions={{ color: '#fff', weight: 2, fillColor: '#c8102e', fillOpacity: 0, opacity: 0 }}
       />
     </>
   )

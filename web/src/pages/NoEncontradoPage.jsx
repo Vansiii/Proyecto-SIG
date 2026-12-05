@@ -25,7 +25,9 @@ function Extravio({ codigo, titulo, texto, recargar = false }) {
         <path d="M40 40h80v50H40zM260 200h70v60h-70zM150 220h50v40h-50z" strokeWidth="1.5" />
       </svg>
       <div className="relative max-w-md">
-        <LogoUagrm className="mb-10 px-2.5 py-1 [&>img]:h-7" />
+        <div className="mb-10">
+          <LogoUagrm fondo="oscuro" tamano="lg" />
+        </div>
         <p className="text-rojo-300 font-mono text-sm font-semibold tracking-[0.2em]">{codigo}</p>
         <h1 className="font-display mt-2 text-[44px] leading-[1.05] font-semibold md:text-[56px]">
           {titulo}
@@ -34,19 +36,21 @@ function Extravio({ codigo, titulo, texto, recargar = false }) {
         <div className="mt-8 flex flex-wrap gap-2">
           <Link
             to="/"
+            aria-label="Abrir el mapa"
             reloadDocument={recargar}
             className="relleno-primario inline-flex min-h-13 items-center gap-2 rounded-md px-6 text-lg font-semibold transition motion-safe:hover:-translate-y-px"
           >
             <IconoMapa aria-hidden className="size-5" strokeWidth={1.75} />
-            Abrir el mapa
+            Mapa
           </Link>
           <Link
             to="/inicio"
+            aria-label="Ir a la portada"
             reloadDocument={recargar}
             className="inline-flex min-h-13 items-center gap-2 rounded-md px-6 text-lg font-semibold text-white transition hover:bg-white/10"
           >
             <Undo2 aria-hidden className="size-5" strokeWidth={1.75} />
-            Ir a la portada
+            Portada
           </Link>
         </div>
       </div>

@@ -121,7 +121,7 @@ describe('red de senderos y seguridad (CU-11)', () => {
 
   it('S7/A1: «Ir al tramo» abre el sendero aislado con su aviso', async () => {
     montar()
-    await userEvent.click(await screen.findByRole('button', { name: 'Ir al tramo' }))
+    await userEvent.click(await screen.findByRole('button', { name: /ir al tramo/ }))
     const form = screen.getByRole('form', { name: 'Datos del sendero' })
     expect(within(form).getByRole('status')).toHaveTextContent('no podrá usarse en las rutas')
     expect(within(form).getByRole('radio', { name: 'Rampa' })).toBeChecked()
@@ -182,7 +182,7 @@ describe('red de senderos y seguridad (CU-11)', () => {
   it('A2: eliminar pide confirmación y borra', async () => {
     escritura = () => json(null, 204)
     montar()
-    await userEvent.click(await screen.findByRole('button', { name: 'Ir al tramo' }))
+    await userEvent.click(await screen.findByRole('button', { name: /ir al tramo/ }))
     await userEvent.click(screen.getByRole('button', { name: 'Eliminar' }))
     await screen.findByRole('dialog', { name: '¿Eliminar este sendero?' })
     expect(llamadas.some((l) => l.method === 'DELETE')).toBe(false)

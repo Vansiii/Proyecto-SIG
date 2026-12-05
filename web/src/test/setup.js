@@ -18,5 +18,17 @@ globalThis.matchMedia ??= (q) => ({
   removeEventListener() {},
 })
 
+// jsdom no trae IntersectionObserver (motion: whileInView / useInView): todo cuenta como visible
+globalThis.IntersectionObserver ??= class {
+  constructor(cb) {
+    this.cb = cb
+  }
+  observe(el) {
+    this.cb([{ isIntersecting: true, intersectionRatio: 1, target: el }], this)
+  }
+  unobserve() {}
+  disconnect() {}
+}
+
 // jsdom no implementa scrollIntoView (cmdk lo usa al seleccionar)
 Element.prototype.scrollIntoView ??= () => {}

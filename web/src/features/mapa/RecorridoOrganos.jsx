@@ -123,8 +123,9 @@ export default function RecorridoOrganos() {
             navigate(`/organo/${parada.idOrgano}`)
             salir()
           }}
+          aria-label="Ver ficha"
         >
-          Ver ficha
+          Ficha
         </Button>
       </div>
     </section>

@@ -72,7 +72,7 @@ export default function BuscadorFlotante({ ref, onAbrirPaleta }) {
   return (
     <div
       onBlur={(e) => !e.currentTarget.contains(e.relatedTarget) && setAbierto(false)}
-      className="absolute top-4 right-4 left-4 z-[1300] md:left-[392px] md:max-w-md"
+      className="absolute top-4 right-4 left-4 z-[1300] md:right-20 md:left-[392px] md:mx-auto md:max-w-md xl:inset-x-0"
     >
       <div className="glass border-border shadow-2 flex min-h-12 items-center gap-2 rounded-full border px-4">
         <Search aria-hidden className="text-text-muted size-5" />
