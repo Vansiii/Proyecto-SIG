@@ -1,5 +1,5 @@
 import { motion } from 'motion/react'
-import { ArrowLeft, ShieldCheck } from 'lucide-react'
+import { ArrowLeft } from 'lucide-react'
 import { Suspense } from 'react'
 import { Link } from 'react-router'
 import { LoginForm } from '@/features/auth'
@@ -84,14 +84,6 @@ export default function LoginPage() {
           className="bg-celeste-500/10 absolute -bottom-40 -left-24 -z-10 size-96 rounded-full blur-3xl"
         />
 
-        <Link
-          to="/"
-          aria-label="Volver al mapa"
-          title="Volver al mapa"
-          className="border-border bg-surface text-text hover:bg-surface-2 shadow-1 absolute top-4 left-4 z-10 grid size-11 place-items-center rounded-full border transition-colors sm:top-6 sm:left-6"
-        >
-          <ArrowLeft aria-hidden className="size-5" />
-        </Link>
         <div className="flex flex-1 items-center justify-center">
           <motion.div
             initial="oculto"
@@ -106,13 +98,21 @@ export default function LoginPage() {
               variants={entra}
               className="border-border bg-surface shadow-3 rounded-2xl border p-6 sm:p-7"
             >
-              <span className="bg-azul-100 text-azul-800 dark:bg-azul-900 dark:text-azul-200 grid size-12 place-items-center rounded-xl">
-                <ShieldCheck aria-hidden className="size-6" strokeWidth={1.75} />
-              </span>
-              <p className="text-text-muted mt-5 text-xs font-semibold tracking-[0.18em] uppercase">
-                UAGRM · SIG
-              </p>
-              <h1 className="font-display mt-1 text-[30px] leading-[36px] font-semibold">
+              {/* Volver a la izquierda; «UAGRM · SIG» centrado en la misma línea y el título debajo. */}
+              <div className="grid grid-cols-[2.75rem_1fr_2.75rem] items-center">
+                <Link
+                  to="/"
+                  aria-label="Volver al mapa"
+                  title="Volver al mapa"
+                  className="border-border text-text hover:bg-surface-2 grid size-11 place-items-center rounded-full border transition-colors"
+                >
+                  <ArrowLeft aria-hidden className="size-5" />
+                </Link>
+                <p className="text-text-muted text-center text-xs font-semibold tracking-[0.18em] uppercase">
+                  UAGRM · SIG
+                </p>
+              </div>
+              <h1 className="font-display mt-3 text-center text-[30px] leading-[36px] font-semibold">
                 Ingreso administrativo
               </h1>
               <p className="text-text-muted mt-2 text-sm">
