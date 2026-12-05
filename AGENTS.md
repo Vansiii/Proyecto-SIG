@@ -18,7 +18,7 @@ Aplicación web SIG que publica en un mapa interactivo los **Órganos Especiales
 | [STEERING.md](.claude/docs/STEERING.md) | Stack, arquitectura, convenciones, contrato de API | Antes de escribir código |
 | [DESIGN_SYSTEM.md](.claude/docs/DESIGN_SYSTEM.md) | Sistema de diseño "Campus Vivo": colores UAGRM, tipografía, movimiento, componentes, UX | Antes de cualquier trabajo de UI |
 | [MEMORY.md](.claude/docs/MEMORY.md) | Estado actual, decisiones tomadas, trampas conocidas | Siempre; actualízalo al cerrar |
-| [BACKLOG.md](.claude/docs/BACKLOG.md) | Índice de las 38 tareas por iteración, con estado | Para elegir o ubicar trabajo |
+| [BACKLOG.md](.claude/docs/BACKLOG.md) | Índice de las 39 tareas por iteración, con estado | Para elegir o ubicar trabajo |
 | [odd/PROTOCOL.md](odd/PROTOCOL.md) | Flujo de trabajo ODD | Antes de cualquier cambio |
 | `odd/tasks/T-xxx-*.md` | Definición de cada tarea: Specs citadas del PUDS, desglose, evidencia y Log | Antes de empezar o retomar una tarea |
 | `.claude/skills/*/SKILL.md` | Recetas por tipo de tarea | Cuando la tarea coincide con la skill |

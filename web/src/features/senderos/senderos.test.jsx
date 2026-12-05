@@ -226,6 +226,23 @@ describe('red de senderos y seguridad (CU-11)', () => {
     )
   })
 
+  it('T-088: un punto puede ser entrada del campus', async () => {
+    escritura = () => json(PUNTOS.features[0])
+    montar()
+    await elegir('Extintor bloque 1 · Extintor')
+    const form = screen.getByRole('form', { name: 'Datos del punto de seguridad' })
+    await userEvent.click(within(form).getByRole('radio', { name: 'Entrada del campus' }))
+    await userEvent.click(within(form).getByRole('button', { name: 'Guardar cambios' }))
+    await waitFor(() =>
+      expect(llamadas).toContainEqual(
+        expect.objectContaining({
+          url: '/api/puntos/3',
+          body: expect.objectContaining({ tipo: 'entrada' }),
+        }),
+      ),
+    )
+  })
+
   it('teclado: el selector muestra lo elegido para seguir con las flechas', async () => {
     montar()
     await elegir('Av. central · Peatonal')

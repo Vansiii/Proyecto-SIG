@@ -18,7 +18,12 @@ import { nodoCercano, pegarExtremos } from './snap.js'
 import 'leaflet/dist/leaflet.css'
 
 const ROJO = '#D20A18'
-const TIPOS_SEGURIDAD = { extintor: 'Extintor', centro_medico: 'Centro médico' }
+// T-088: las entradas del campus (sin órgano) se revisan aquí, junto a los puntos de seguridad.
+const TIPOS_SEGURIDAD = {
+  extintor: 'Extintor',
+  centro_medico: 'Centro médico',
+  entrada: 'Entrada del campus',
+}
 const ESTILO_LIMITE = {
   color: '#6B7489',
   weight: 2,
@@ -520,7 +525,7 @@ function Editor({ senderos, salud, puntos }) {
             variant="secondary"
             icon={MapPinPlus}
             onClick={() => nuevo('punto')}
-            title="Marcar un extintor o un centro médico"
+            title="Marcar un extintor, un centro médico o una entrada del campus"
             disabled={!mapa}
           >
             Marcar punto

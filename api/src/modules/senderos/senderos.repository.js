@@ -4,8 +4,10 @@ const SENDERO = `SELECT s.id_sendero AS "idSendero", s.nombre, s.tipo_via AS "ti
     s.longitud_m::float AS "longitudM", COALESCE(NOT c.principal, FALSE) AS aislado,
     ST_AsGeoJSON(s.geom)::json AS geom
   FROM sendero s LEFT JOIN fn_componentes_red() c USING (id_sendero)`
+// Puntos que gestiona el editor (CU-11 paso 4); T-088 suma las entradas del campus.
+const TIPOS = `('extintor', 'centro_medico', 'entrada')`
 const PUNTO = `SELECT id_punto AS "idPunto", tipo, nombre, ST_AsGeoJSON(geom)::json AS geom
-  FROM punto_interes WHERE id_organo IS NULL AND tipo IN ('extintor', 'centro_medico')`
+  FROM punto_interes WHERE id_organo IS NULL AND tipo IN ${TIPOS}`
 const g = (geometria) => JSON.stringify(geometria)
 
 export const listarSenderos = async (db) =>
@@ -94,7 +96,7 @@ export async function saludRed(db) {
   }
 }
 
-// CU-11 pasos 4 y A2: extintores y centros médicos generales del campus (sin órgano).
+// CU-11 pasos 4 y A2: extintores, centros médicos y entradas generales del campus (sin órgano).
 export const listarPuntos = async (db) =>
   featureCollection((await db.query(`${PUNTO} ORDER BY id_punto`)).rows)
 
@@ -104,7 +106,7 @@ export async function guardarPunto(db, id, { tipo, nombre, geometry }) {
   const r = id
     ? await db.query(
         `UPDATE punto_interes SET tipo = $2, nombre = $3, geom = ST_SetSRID(ST_GeomFromGeoJSON($4), 4326)
-         WHERE id_punto = $1 AND id_organo IS NULL AND tipo IN ('extintor', 'centro_medico') ${DEVOLVER_PUNTO}`,
+         WHERE id_punto = $1 AND id_organo IS NULL AND tipo IN ${TIPOS} ${DEVOLVER_PUNTO}`,
         [id, tipo, nombre, g(geometry)],
       )
     : await db.query(
@@ -119,7 +121,7 @@ export const borrarPunto = async (db, id) =>
   (
     await db.query(
       `DELETE FROM punto_interes WHERE id_punto = $1 AND id_organo IS NULL
-         AND tipo IN ('extintor', 'centro_medico')`,
+         AND tipo IN ${TIPOS}`,
       [id],
     )
   ).rowCount > 0

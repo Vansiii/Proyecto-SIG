@@ -32,7 +32,9 @@ function crearBD({ aislado = false, existe = true } = {}) {
         rows: existe ? [{ idSendero: p[0], tipoVia: 'peatonal', aislado, geom: linea() }] : [],
       }
     if (/^(INSERT INTO punto_interes|UPDATE punto_interes)/.test(s))
-      return existe ? { rows: [{ idPunto: 3, tipo: 'extintor', nombre: 'E1', geom: punto() }] } : { rows: [] }
+      return existe
+        ? { rows: [{ idPunto: 3, tipo: 'extintor', nombre: 'E1', geom: punto() }] }
+        : { rows: [] }
     return { rows: [], rowCount: 0 }
   }
   return { sentencias, query: consulta, connect: async () => ({ query: consulta, release() {} }) }
@@ -43,7 +45,12 @@ const montar = (opciones) => {
   const con = (r) => r.set('Authorization', `Bearer ${token}`)
   return { bd, api, con }
 }
-const sendero = (extra = {}) => ({ nombre: 'Av. central', tipoVia: 'peatonal', geometry: linea(), ...extra })
+const sendero = (extra = {}) => ({
+  nombre: 'Av. central',
+  tipoVia: 'peatonal',
+  geometry: linea(),
+  ...extra,
+})
 
 describe('/api/senderos (CU-11)', () => {
   it('sin token responde 401 y no toca la BD', async () => {
@@ -57,9 +64,22 @@ describe('/api/senderos (CU-11)', () => {
     const { bd, api, con } = montar()
     const r = await con(api.post('/api/senderos')).send(sendero())
     expect(r.status).toBe(201)
-    expect(r.body).toMatchObject({ type: 'Feature', properties: { idSendero: 9 }, advertencias: [] })
-    const orden = ['BEGIN', 'LOCK TABLE', 'INSERT INTO', 'SELECT fn_conectar_sendero($1)', 'SELECT fn_reconstruir_red()', 'COMMIT']
-    const pos = orden.map((o) => bd.sentencias.findIndex((s) => s.startsWith(o.split(' ').slice(0, 3).join(' '))))
+    expect(r.body).toMatchObject({
+      type: 'Feature',
+      properties: { idSendero: 9 },
+      advertencias: [],
+    })
+    const orden = [
+      'BEGIN',
+      'LOCK TABLE',
+      'INSERT INTO',
+      'SELECT fn_conectar_sendero($1)',
+      'SELECT fn_reconstruir_red()',
+      'COMMIT',
+    ]
+    const pos = orden.map((o) =>
+      bd.sentencias.findIndex((s) => s.startsWith(o.split(' ').slice(0, 3).join(' '))),
+    )
     expect(pos.every((x) => x >= 0)).toBe(true)
     expect([...pos].sort((a, b) => a - b)).toEqual(pos)
   })
@@ -82,7 +102,10 @@ describe('/api/senderos (CU-11)', () => {
 
   it('valida tipo de vía y forma de la línea antes de abrir la transacción', async () => {
     const { bd, api, con } = montar()
-    const r = await con(api.post('/api/senderos')).send({ tipoVia: 'tren', geometry: { type: 'LineString', coordinates: [[1, 2]] } })
+    const r = await con(api.post('/api/senderos')).send({
+      tipoVia: 'tren',
+      geometry: { type: 'LineString', coordinates: [[1, 2]] },
+    })
     expect(r.status).toBe(422)
     expect(Object.keys(r.body.error.campos).sort()).toEqual(['geometry', 'tipoVia'])
     expect(bd.sentencias).toEqual([])
@@ -90,7 +113,14 @@ describe('/api/senderos (CU-11)', () => {
 
   it('línea inválida responde 422 GEOMETRIA_INVALIDA', async () => {
     const { api, con } = montar()
-    const g = { type: 'LineString', coordinates: [[-63.19, -17.77], [-63.18, -17.77], [-63.19, -17.77]] }
+    const g = {
+      type: 'LineString',
+      coordinates: [
+        [-63.19, -17.77],
+        [-63.18, -17.77],
+        [-63.19, -17.77],
+      ],
+    }
     const r = await con(api.post('/api/senderos')).send(sendero({ geometry: g }))
     expect(r.status).toBe(422)
     expect(r.body.error.codigo).toBe('GEOMETRIA_INVALIDA')
@@ -115,23 +145,59 @@ describe('/api/senderos (CU-11)', () => {
 describe('/api/puntos (CU-11 paso 4)', () => {
   it('crea un extintor con nombre', async () => {
     const { api, con } = montar()
-    const r = await con(api.post('/api/puntos')).send({ tipo: 'extintor', nombre: 'E1', geometry: punto() })
+    const r = await con(api.post('/api/puntos')).send({
+      tipo: 'extintor',
+      nombre: 'E1',
+      geometry: punto(),
+    })
     expect(r.status).toBe(201)
     expect(r.body.properties).toMatchObject({ idPunto: 3, tipo: 'extintor' })
   })
 
   it('exige tipo de seguridad y nombre', async () => {
     const { api, con } = montar()
-    const r = await con(api.post('/api/puntos')).send({ tipo: 'entrada', nombre: ' ', geometry: punto() })
+    const r = await con(api.post('/api/puntos')).send({
+      tipo: 'servicio',
+      nombre: ' ',
+      geometry: punto(),
+    })
     expect(r.status).toBe(422)
     expect(Object.keys(r.body.error.campos).sort()).toEqual(['nombre', 'tipo'])
   })
 
+  it('T-088: acepta entradas del campus y las lista junto a extintores y centros médicos', async () => {
+    const { api, con, bd } = montar()
+    const r = await con(api.post('/api/puntos')).send({
+      tipo: 'entrada',
+      nombre: 'Puerta 1',
+      geometry: punto(),
+    })
+    expect(r.status).toBe(201)
+    const sqls = []
+    const espia = { ...bd, query: async (s, p) => (sqls.push(s), bd.query(s, p)) }
+    await con(
+      request(crearApp({ pool: espia, corsOrigin: 'x', jwtSecret: SECRET })).get('/api/puntos'),
+    )
+    expect(sqls.find((s) => /FROM punto_interes/.test(s))).toMatch(/'entrada'/)
+  })
+
   it('fuera del campus responde 422 y un punto ajeno o inexistente 404', async () => {
     const { api, con } = montar({ existe: false })
-    const fueraR = await con(api.post('/api/puntos')).send({ tipo: 'extintor', nombre: 'E', geometry: punto(1) })
+    const fueraR = await con(api.post('/api/puntos')).send({
+      tipo: 'extintor',
+      nombre: 'E',
+      geometry: punto(1),
+    })
     expect(fueraR.body.error.codigo).toBe('FUERA_DEL_CAMPUS')
-    expect((await con(api.put('/api/puntos/3')).send({ tipo: 'extintor', nombre: 'E', geometry: punto() })).status).toBe(404)
+    expect(
+      (
+        await con(api.put('/api/puntos/3')).send({
+          tipo: 'extintor',
+          nombre: 'E',
+          geometry: punto(),
+        })
+      ).status,
+    ).toBe(404)
     expect((await con(api.delete('/api/puntos/3'))).status).toBe(404)
   })
 })
