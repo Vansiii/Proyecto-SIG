@@ -94,7 +94,7 @@ export default function BuscadorFlotante({ ref, onAbrirPaleta }) {
           }}
           onFocus={() => setAbierto(true)}
           onKeyDown={alTeclear}
-          className="min-h-11 flex-1 bg-transparent outline-none"
+          className="min-h-11 flex-1 bg-transparent outline-none [&::-webkit-search-cancel-button]:appearance-none"
         />
         {texto && (
           <button
