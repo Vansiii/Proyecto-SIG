@@ -60,3 +60,17 @@ Hosting «solo estático» (Vercel/Netlify) **no sirve** para la API ni la base;
 - La API no se publica: solo `web` expone 80/443. `TRUST_PROXY=1` hace que el límite de intentos del login use la IP real.
 - Subidas: hasta 100 MB (`client_max_body_size`), lectura 180 s (importación ArcMap).
 - Para probar sin chocar con otro stack: `DB_PORT=5543 HTTP_PORT=8080 HTTPS_PORT=8443 docker compose -p prueba --profile full up -d --build`.
+
+## Railway + Vercel (defensa)
+
+Despliegue temporal sin servidor propio. La base y la API van en Railway; la web, en Vercel.
+
+| Servicio | Dónde | Configuración |
+|---|---|---|
+| `db` | Railway, carpeta raíz `db` (usa `db/Dockerfile`) | Volumen en `/var/lib/postgresql/data`. Variables: `POSTGRES_DB=sig_uagrm`, `POSTGRES_USER=sig`, `POSTGRES_PASSWORD=${{ secret(32) }}`. El primer arranque aplica migraciones y carga el campus (`db/railway/999_migrar_y_cargar.sh`). Sin dominio público. |
+| `api` | Railway, carpeta raíz `api` (usa `api/Dockerfile`) | Dominio público **`sig-uagrm-api.up.railway.app`** (lo usa `web/vercel.json`). Volumen en `/data/uploads` y `RAILWAY_RUN_UID=0`. Variables: `DATABASE_URL=postgresql://${{db.POSTGRES_USER}}:${{db.POSTGRES_PASSWORD}}@${{db.RAILWAY_PRIVATE_DOMAIN}}:5432/${{db.POSTGRES_DB}}`, `JWT_SECRET=${{ secret(48) }}`, `CORS_ORIGIN=https://<proyecto>.vercel.app`, `PORT=3000`, `TRUST_PROXY=2`. |
+| web | Vercel, carpeta raíz `web` (Vite) | `web/vercel.json` reenvía `/api` y `/uploads` a la API: el navegador no sale del dominio de Vercel (sin CORS). |
+
+Primer admin: `railway ssh --service api` y dentro `npm run crear-admin -- --correo … --nombre "…"` (la contraseña la escribe quien despliega).
+Si el dominio de la API cambia, actualiza `web/vercel.json` y vuelve a desplegar la web.
+Al terminar la defensa: borra el proyecto de Railway (con sus volúmenes) y el de Vercel.
