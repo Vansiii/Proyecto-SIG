@@ -112,8 +112,8 @@ export default function CapasImportadas({ onImportar }) {
         <EmptyState
           title="Aún no hay capas de otros grupos"
           action={
-            <Button icon={Upload} onClick={onImportar}>
-              Importar desde ArcMap
+            <Button icon={Upload} onClick={onImportar} aria-label="Importar desde ArcMap">
+              Importar
             </Button>
           }
         >

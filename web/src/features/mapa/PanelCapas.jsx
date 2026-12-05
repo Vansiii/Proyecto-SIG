@@ -60,7 +60,7 @@ export default function PanelCapas() {
       </Grupo>
       <Grupo titulo="Edificios y senderos">
         {lineal('modulos', 'Módulos (edificios)', '#5B7FD1')}
-        {lineal('ambientes', 'Ambientes de los órganos', '#1D327B')}
+        {lineal('ambientes', 'Ambientes de los órganos', '#1B2E74')}
         {lineal('senderos', 'Senderos', '#959DB2')}
       </Grupo>
       {campus?.sedes?.features.length > 0 && (
@@ -113,8 +113,9 @@ export default function PanelCapas() {
             icon={Download}
             onClick={() => setExportando(true)}
             className="w-full"
+            aria-label="Descargar datos"
           >
-            Descargar datos
+            Descargar
           </Button>
         </div>
       </Grupo>

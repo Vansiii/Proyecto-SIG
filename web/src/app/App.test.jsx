@@ -19,7 +19,7 @@ beforeEach(() => sessionStorage.clear())
 test('la raíz sin portada vista redirige a /inicio', async () => {
   renderEn('/')
   expect(
-    await screen.findByRole('button', { name: 'Abrir el mapa del campus' }),
+    await screen.findByRole('button', { name: 'Explorar el mapa del campus' }),
   ).toBeInTheDocument()
 })
 

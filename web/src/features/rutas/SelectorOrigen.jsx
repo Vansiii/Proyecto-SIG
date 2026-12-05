@@ -46,8 +46,9 @@ export default function SelectorOrigen({ onElegir }) {
         aria-pressed={eligiendoOrigen}
         onClick={() => setEligiendoOrigen(!eligiendoOrigen)}
         className="w-full"
+        aria-label={eligiendoOrigen ? 'Cancelar: Toca el mapa para elegir' : 'Elegir en el mapa'}
       >
-        {eligiendoOrigen ? 'Toca el mapa… (cancelar)' : 'Elegir en el mapa'}
+        {eligiendoOrigen ? 'Cancelar' : 'En el mapa'}
       </Button>
       {aviso && (
         <p role="status" className="text-aviso-fg text-sm">

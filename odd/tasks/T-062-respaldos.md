@@ -4,7 +4,7 @@
 - **Clase:** Pequeña · **Riesgo:** 🟠 medio (prevención de pérdida de datos)
 - **Rama:** `feat/T-062-respaldos` · **Pronóstico:** ~80 líneas
 - **Skills:** `postgis-sql`
-- **Estado:** ⬜ Pendiente
+- **Estado:** ✅ Hecha
 
 ## Specs
 - **S1** — "Se recomienda programar respaldos automáticos de la base de datos (pg_dump)" (PUDS §6).
@@ -12,8 +12,8 @@
 - **S2** — Restauración documentada y **probada**: `pg_restore` en una BD vacía → conteos iguales a los de origen.
 
 ## Tasks
-- [ ] **1.1** (S1) Script y programación del respaldo · evidencia: — · commit: —
-- [ ] **1.2** (S2) Prueba de restauración + documentación en `docs/DESPLIEGUE.md` · evidencia: — · commit: —
+- [x] **1.1** (S1) Script y programación del respaldo · evidencia: `deploy/respaldo.sh` + servicio `backup` (ver Log 2026-12-03) · commit: —
+- [x] **1.2** (S2) Prueba de restauración + documentación en `docs/DESPLIEGUE.md` · evidencia: `probar-restauracion.sh`, 8 conteos iguales (Log 2026-12-03); docs/DESPLIEGUE.md §6 · commit: —
 
 ## Log
 - **L1** — Definida en planificación (2026-11-30).

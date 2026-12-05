@@ -109,7 +109,7 @@ export default function TablaInfraestructuraPage() {
   return (
     <>
       <div className="mb-1 hidden items-center gap-3 print:flex">
-        <LogoUagrm />
+        <LogoUagrm fondo="claro" />
         <div className="border-rojo-600 border-l-2 pl-2 leading-tight">
           <p className="font-display font-semibold">UAGRM · Órganos Especiales</p>
           <p className="text-text-muted text-sm">
@@ -218,8 +218,12 @@ export default function TablaInfraestructuraPage() {
               opciones={Object.entries(CLASES).map(([v, c]) => [v, c.etiqueta])}
             />
             {filtrado && (
-              <Button variant="ghost" onClick={() => (setTipo(''), setClase(''))}>
-                Quitar filtros
+              <Button
+                variant="ghost"
+                aria-label="Limpiar filtros"
+                onClick={() => (setTipo(''), setClase(''))}
+              >
+                Limpiar
               </Button>
             )}
           </div>

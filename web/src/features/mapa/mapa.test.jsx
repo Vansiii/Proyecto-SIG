@@ -102,7 +102,7 @@ describe('shell público', () => {
 
   it('S6: "No mostrar de nuevo" recuerda la decisión', async () => {
     const { unmount } = montar()
-    await userEvent.click(screen.getByRole('button', { name: 'No mostrar de nuevo' }))
+    await userEvent.click(screen.getByRole('button', { name: /No mostrar de nuevo/ }))
     expect(screen.queryByText('Para empezar')).not.toBeInTheDocument()
     unmount()
     montar()

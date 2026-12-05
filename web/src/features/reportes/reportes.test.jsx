@@ -134,7 +134,7 @@ describe('Tabla de infraestructura (CU-10)', () => {
     expect(screen.getByRole('rowheader', { name: /filtrados/ })).toHaveTextContent('(2 filtrados)')
     await userEvent.selectOptions(screen.getByLabelText('Tipo de órgano'), 'canal_tv')
     expect(screen.getByText('Ningún órgano coincide con los filtros.')).toBeInTheDocument()
-    await userEvent.click(screen.getByRole('button', { name: 'Quitar filtros' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Limpiar filtros' }))
     expect(nombres()).toHaveLength(5)
   })
 

@@ -117,8 +117,9 @@ function Ambiente({ numero, a, onGuardado }) {
           setError(null)
           guardar.mutate()
         }}
+        aria-label="Guardar clasificación"
       >
-        Guardar clasificación
+        Guardar
       </Button>
     </section>
   )

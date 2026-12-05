@@ -54,8 +54,9 @@ export default function PrimeraVisita() {
             localStorage.setItem(CLAVE, '1')
             setVisible(false)
           }}
+          aria-label="Ocultar: No mostrar de nuevo"
         >
-          No mostrar de nuevo
+          Ocultar
         </Button>
       </div>
     </motion.section>

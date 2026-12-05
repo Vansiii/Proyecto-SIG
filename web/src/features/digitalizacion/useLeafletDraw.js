@@ -7,12 +7,12 @@ import { TIPOS_PUNTO } from '@/shared/config/tiposOrgano.js'
 import { iconoMarcador } from '@/features/mapa'
 
 export const ESTILO_POLIGONO = {
-  color: '#1D327B',
+  color: '#1B2E74',
   weight: 3,
-  fillColor: '#1D327B',
+  fillColor: '#1B2E74',
   fillOpacity: 0.3,
 }
-export const ESTILO_ERROR = { color: '#D20A18', weight: 4, fillColor: '#D20A18', fillOpacity: 0.4 }
+export const ESTILO_ERROR = { color: '#C8102E', weight: 4, fillColor: '#C8102E', fillOpacity: 0.4 }
 
 // Textos de la barra de dibujo en español (D5: leaflet-draw con hook propio).
 const ES = L.drawLocal
