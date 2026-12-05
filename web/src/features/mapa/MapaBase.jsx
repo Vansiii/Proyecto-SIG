@@ -1,6 +1,6 @@
 import { useState } from 'react'
-import { MapContainer, TileLayer, ZoomControl } from 'react-leaflet'
-import { BASEMAPS } from '@/shared/config/basemaps.js'
+import { MapContainer, ZoomControl } from 'react-leaflet'
+import CapaBase from '@/shared/components/CapaBase.jsx'
 import {
   CENTRO_CAMPUS,
   LIMITES_DEPARTAMENTO,
@@ -8,17 +8,13 @@ import {
   ZOOM_MAX,
   ZOOM_MIN,
 } from '@/shared/config/constants.js'
-import { useTema } from '@/shared/hooks/useTema.js'
 import { useMapa } from './useMapa.js'
 import 'leaflet/dist/leaflet.css'
 
 // Mapa base: el elegido en la pestaña Capas o, en «auto», el del tema. Si las teselas fallan
 // (CU-06 A1) quedan las capas propias sobre fondo niebla y un aviso.
 export default function MapaBase({ children, mapaRef }) {
-  const { tema } = useTema()
-  const { base: elegido } = useMapa() ?? {}
-  const clave = !elegido || elegido === 'auto' ? (tema === 'oscuro' ? 'noche' : 'claro') : elegido
-  const base = BASEMAPS[clave]
+  const { base: elegido = 'auto' } = useMapa() ?? {}
   const [sinTeselas, setSinTeselas] = useState(false)
   return (
     <div className={`mapa-vineta absolute inset-0${sinTeselas ? ' mapa-sin-teselas' : ''}`}>
@@ -41,17 +37,12 @@ export default function MapaBase({ children, mapaRef }) {
         zoomControl={false}
         className="size-full"
       >
-        <TileLayer
-          key={clave}
+        <CapaBase
+          clave={elegido}
           eventHandlers={{
             tileerror: () => setSinTeselas(true),
             tileload: () => setSinTeselas(false),
           }}
-          url={base.url}
-          attribution={base.attribution}
-          className={base.className}
-          crossOrigin={base.crossOrigin}
-          maxZoom={ZOOM_MAX}
         />
         <ZoomControl position="bottomright" />
         {children}

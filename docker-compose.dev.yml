@@ -1,0 +1,9 @@
+# Desarrollo local: la API en su contenedor (trae GDAL y p7zip para CU-12/CU-13) publicada en 127.0.0.1:3000
+# para el proxy de Vite. Sin esto, `npm run dev` en Windows no encuentra ogr2ogr («revisa GDAL_BIN_DIR»).
+#   docker compose -f docker-compose.yml -f docker-compose.dev.yml --profile full up --build api
+services:
+  api:
+    ports:
+      - "127.0.0.1:3000:3000"
+    environment:
+      TRUST_PROXY: "" # sin Nginx delante: el límite del login cuenta la IP real

@@ -1,7 +1,7 @@
 import { useMutation, useQueries, useQueryClient } from '@tanstack/react-query'
 import { MapPinPlus, Move, RefreshCw, Route, Save, Trash2, TriangleAlert, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
-import { MapContainer, TileLayer } from 'react-leaflet'
+import { MapContainer } from 'react-leaflet'
 import { toast } from 'sonner'
 import { iconoPunto } from '@/features/digitalizacion/useLeafletDraw.js'
 import L from '@/features/digitalizacion/leafletDraw.js'
@@ -9,7 +9,7 @@ import Button from '@/shared/components/ui/Button.jsx'
 import { ConfirmDialog } from '@/shared/components/ui/Dialog.jsx'
 import Field from '@/shared/components/ui/Field.jsx'
 import Skeleton from '@/shared/components/ui/Skeleton.jsx'
-import { BASEMAPS } from '@/shared/config/basemaps.js'
+import CapaBase from '@/shared/components/CapaBase.jsx'
 import { CENTRO_CAMPUS, ZOOM_MAX } from '@/shared/config/constants.js'
 import { TIPOS_PUNTO, TIPOS_VIA } from '@/shared/config/tiposOrgano.js'
 import { cx } from '@/shared/lib/cx.js'
@@ -502,11 +502,7 @@ function Editor({ senderos, salud, puntos }) {
           className="size-full"
         >
           {/* Satélite obligatorio en los editores (DESIGN_SYSTEM §9.1). */}
-          <TileLayer
-            url={BASEMAPS.satelite.url}
-            attribution={BASEMAPS.satelite.attribution}
-            maxZoom={ZOOM_MAX}
-          />
+          <CapaBase clave="satelite" />
         </MapContainer>
       </div>
 
