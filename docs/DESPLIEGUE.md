@@ -68,9 +68,9 @@ Despliegue temporal sin servidor propio. La base y la API van en Railway; la web
 | Servicio | Dónde | Configuración |
 |---|---|---|
 | `db` | Railway, carpeta raíz `db` (usa `db/Dockerfile`) | Volumen en `/var/lib/postgresql/data`. Variables: `POSTGRES_DB=sig_uagrm`, `POSTGRES_USER=sig`, `POSTGRES_PASSWORD=${{ secret(32) }}`. El primer arranque aplica migraciones y carga el campus (`db/railway/999_migrar_y_cargar.sh`). Sin dominio público. |
-| `api` | Railway, carpeta raíz `api` (usa `api/Dockerfile`) | Dominio público **`sig-uagrm-api.up.railway.app`** (lo usa `web/vercel.json`). Volumen en `/data/uploads` y `RAILWAY_RUN_UID=0`. Variables: `DATABASE_URL=postgresql://${{db.POSTGRES_USER}}:${{db.POSTGRES_PASSWORD}}@${{db.RAILWAY_PRIVATE_DOMAIN}}:5432/${{db.POSTGRES_DB}}`, `JWT_SECRET=${{ secret(48) }}`, `CORS_ORIGIN=https://<proyecto>.vercel.app`, `PORT=3000`, `TRUST_PROXY=2`. |
+| `api` | Railway, carpeta raíz `api` (usa `api/Dockerfile`) | Dominio público **`sig-uagrm-api.up.railway.app`** (lo usa `web/vercel.json`). Volumen en `/data/uploads` y `RAILWAY_RUN_UID=0`. Variables: `DATABASE_URL=postgresql://${{db.POSTGRES_USER}}:${{db.POSTGRES_PASSWORD}}@${{db.RAILWAY_PRIVATE_DOMAIN}}:5432/${{db.POSTGRES_DB}}`, `JWT_SECRET=${{ secret(48) }}`, `CORS_ORIGIN=https://<proyecto>.vercel.app`, `PORT=3000`, `TRUST_PROXY=2`, y para el primer admin `ADMIN_CORREO`, `ADMIN_NOMBRE`, `ADMIN_CLAVE` (≥ 10 caracteres; solo se usa si no hay usuarios). |
 | web | Vercel, carpeta raíz `web` (Vite) | `web/vercel.json` reenvía `/api` y `/uploads` a la API: el navegador no sale del dominio de Vercel (sin CORS). |
 
-Primer admin: `railway ssh --service api` y dentro `npm run crear-admin -- --correo … --nombre "…"` (la contraseña la escribe quien despliega).
+Primer admin: lo crea la API al arrancar con `ADMIN_CORREO` / `ADMIN_NOMBRE` / `ADMIN_CLAVE` si la tabla `usuario` está vacía (sin consola). Después puedes borrar `ADMIN_CLAVE` de las variables.
 Si el dominio de la API cambia, actualiza `web/vercel.json` y vuelve a desplegar la web.
 Al terminar la defensa: borra el proyecto de Railway (con sus volúmenes) y el de Vercel.
