@@ -5,8 +5,21 @@ const URL_OSM = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png'
 // Claro y noche son las mismas teselas OSM con un filtro CSS de marca (index.css). Sin clave no hay
 // alternativa con detalle a zoom 17+: CARTO pide API key y Esri Canvas no pasa del zoom 16 aquí.
 export const BASEMAPS = {
-  claro: { nombre: 'Claro', url: URL_OSM, attribution: OSM, className: 'tiles-claro' },
-  noche: { nombre: 'Noche', url: URL_OSM, attribution: OSM, className: 'tiles-noche' },
+  // crossOrigin (T-086): respuesta CORS para que el Service Worker pueda guardarla (una opaca no se guarda).
+  claro: {
+    nombre: 'Claro',
+    url: URL_OSM,
+    attribution: OSM,
+    className: 'tiles-claro',
+    crossOrigin: true,
+  },
+  noche: {
+    nombre: 'Noche',
+    url: URL_OSM,
+    attribution: OSM,
+    className: 'tiles-noche',
+    crossOrigin: true,
+  },
   satelite: {
     nombre: 'Satélite',
     url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
