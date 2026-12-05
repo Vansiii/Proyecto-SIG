@@ -2,10 +2,10 @@ import { useMutation, useQueries } from '@tanstack/react-query'
 import L from 'leaflet'
 import { CircleCheck, CircleX, Globe, Map as IconoMapa, RotateCcw, Upload } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
-import { GeoJSON, MapContainer, TileLayer, useMap } from 'react-leaflet'
+import { GeoJSON, MapContainer, useMap } from 'react-leaflet'
 import { toast } from 'sonner'
 import Button from '@/shared/components/ui/Button.jsx'
-import { BASEMAPS } from '@/shared/config/basemaps.js'
+import CapaBase from '@/shared/components/CapaBase.jsx'
 import { CENTRO_CAMPUS, ZOOM_MAX } from '@/shared/config/constants.js'
 import { obtenerGeojsonCapa, publicarCapa } from './api.js'
 import { textoResumen } from './revision.js'
@@ -46,11 +46,7 @@ function MapaImportadas({ capas }) {
   return (
     <div className="border-border isolate h-80 overflow-hidden rounded-lg border md:h-96">
       <MapContainer center={CENTRO_CAMPUS} zoom={16} maxZoom={ZOOM_MAX} className="size-full">
-        <TileLayer
-          url={BASEMAPS.claro.url}
-          attribution={BASEMAPS.claro.attribution}
-          maxZoom={ZOOM_MAX}
-        />
+        <CapaBase />
         {capas.map((c, i) =>
           colecciones[i] ? (
             <GeoJSON

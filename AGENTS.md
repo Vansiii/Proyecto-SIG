@@ -18,7 +18,7 @@ Aplicación web SIG que publica en un mapa interactivo los **Órganos Especiales
 | [STEERING.md](.claude/docs/STEERING.md) | Stack, arquitectura, convenciones, contrato de API | Antes de escribir código |
 | [DESIGN_SYSTEM.md](.claude/docs/DESIGN_SYSTEM.md) | Sistema de diseño "Campus Vivo": colores UAGRM, tipografía, movimiento, componentes, UX | Antes de cualquier trabajo de UI |
 | [MEMORY.md](.claude/docs/MEMORY.md) | Estado actual, decisiones tomadas, trampas conocidas | Siempre; actualízalo al cerrar |
-| [BACKLOG.md](.claude/docs/BACKLOG.md) | Índice de las 37 tareas por iteración, con estado | Para elegir o ubicar trabajo |
+| [BACKLOG.md](.claude/docs/BACKLOG.md) | Índice de las 38 tareas por iteración, con estado | Para elegir o ubicar trabajo |
 | [odd/PROTOCOL.md](odd/PROTOCOL.md) | Flujo de trabajo ODD | Antes de cualquier cambio |
 | `odd/tasks/T-xxx-*.md` | Definición de cada tarea: Specs citadas del PUDS, desglose, evidencia y Log | Antes de empezar o retomar una tarea |
 | `.claude/skills/*/SKILL.md` | Recetas por tipo de tarea | Cuando la tarea coincide con la skill |
@@ -64,8 +64,9 @@ La estructura interna de `web/`, `api/` y `db/` está definida en [STEERING.md �
 # Cliente
 cd web && npm install && npm run dev        # http://localhost:5173
 cd web && npm run lint && npm test && npm run build
-# API
-cd api && npm install && npm run dev        # http://localhost:3000
+# API en Docker (trae GDAL y 7z para importar/exportar ArcMap) → http://localhost:3000
+docker compose -f docker-compose.yml -f docker-compose.dev.yml --profile full up --build api
+# (cd api && npm run dev funciona en Windows, pero sin GDAL: CU-12/CU-13 fallan con «revisa GDAL_BIN_DIR»)
 cd api && npm test
 # Base de datos
 docker compose up -d db                     # PostGIS + pgRouting en :5432

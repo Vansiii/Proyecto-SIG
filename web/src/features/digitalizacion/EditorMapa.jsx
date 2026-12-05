@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ArrowLeft, RefreshCw, Save } from 'lucide-react'
 import { useCallback, useRef, useState } from 'react'
-import { GeoJSON, MapContainer, TileLayer } from 'react-leaflet'
+import { GeoJSON, MapContainer } from 'react-leaflet'
 import { Link, useParams } from 'react-router'
 import { toast } from 'sonner'
 import { useOrgano } from '@/features/mapa'
@@ -9,7 +9,7 @@ import Button from '@/shared/components/ui/Button.jsx'
 import { Dialog } from '@/shared/components/ui/Dialog.jsx'
 import EmptyState from '@/shared/components/ui/EmptyState.jsx'
 import Skeleton from '@/shared/components/ui/Skeleton.jsx'
-import { BASEMAPS } from '@/shared/config/basemaps.js'
+import CapaBase from '@/shared/components/CapaBase.jsx'
 import { CENTRO_CAMPUS, ZOOM_MAX } from '@/shared/config/constants.js'
 import { TIPOS_PUNTO } from '@/shared/config/tiposOrgano.js'
 import { guardarGeometria, obtenerGeometria } from './api.js'
@@ -127,11 +127,7 @@ function Editor({ id, geometria, organo }) {
           className="size-full"
         >
           {/* Satélite obligatorio en el editor (DESIGN_SYSTEM §9.1): se dibuja sobre la imagen. */}
-          <TileLayer
-            url={BASEMAPS.satelite.url}
-            attribution={BASEMAPS.satelite.attribution}
-            maxZoom={ZOOM_MAX}
-          />
+          <CapaBase clave="satelite" />
           {geometria.limite.features.length > 0 && (
             <GeoJSON data={geometria.limite} style={ESTILO_LIMITE} interactive={false} />
           )}
