@@ -734,8 +734,8 @@
   filter: drop-shadow(0 10px 24px rgb(29 50 123 / 0.12));
 }
 .plano-modulo {
-  fill: var(--color-azul-100);
-  stroke: var(--color-azul-300);
+  fill: var(--color-azul-200);
+  stroke: var(--color-azul-400);
   stroke-width: 1px;
   vector-effect: non-scaling-stroke;
   animation: aparecer 500ms ease-out backwards;
@@ -783,12 +783,86 @@
     animation: none;
   }
 }
+/* Volumen de los módulos: la sombra es el mismo polígono desplazado; el techo sube al pasar. */
+.plano-edificio {
+  animation: aparecer 500ms ease-out backwards;
+  animation-delay: calc(500ms + var(--i, 0) * 14ms);
+}
+.plano-modulo-sombra {
+  fill: var(--color-azul-800);
+  opacity: 0.28;
+}
+.plano-edificio .plano-modulo {
+  animation: none;
+  transition:
+    translate 220ms var(--ease-standard),
+    fill 200ms;
+}
+.plano-edificio:hover .plano-modulo {
+  translate: 0 var(--alza);
+  fill: var(--color-azul-300);
+}
+/* Senderos: trazo fino y una luz que fluye (dash corto que avanza a lo largo de toda la red). */
+.plano-senderos {
+  animation: aparecer 800ms ease-out 900ms backwards;
+  pointer-events: none;
+}
+.plano-sendero {
+  fill: none;
+  stroke: var(--color-azul-300);
+  stroke-width: 1px;
+  vector-effect: non-scaling-stroke;
+  opacity: 0.7;
+}
+.plano-sendero-luz {
+  fill: none;
+  stroke: var(--color-celeste-500);
+  stroke-width: 2px;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+  stroke-dasharray: 0.003 0.047;
+  animation: sendero-fluir 6s linear infinite;
+}
+@keyframes sendero-fluir {
+  to {
+    stroke-dashoffset: -0.05;
+  }
+}
+/* Ruta de ejemplo: se traza desde el órgano anterior hasta el que se presenta. */
+.plano-ruta {
+  pointer-events: none;
+}
+.plano-ruta path {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: ruta-trazar 1300ms var(--ease-emphasized) forwards;
+}
+.plano-ruta-borde {
+  stroke: #fff;
+  stroke-width: 7px;
+}
+.plano-ruta-linea {
+  stroke: var(--color-rojo-600);
+  stroke-width: 3.5px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .plano-edificio,
+  .plano-senderos,
+  .plano-sendero-luz {
+    animation: none !important;
+  }
+  .plano-ruta path {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+}
 /* Los módulos se encienden al pasar el puntero: invita a recorrer el plano. */
 .plano-modulo {
   transition: fill 200ms;
-}
-.plano-modulo:hover {
-  fill: var(--color-azul-300);
 }
 .plano-halo {
   opacity: 0;

@@ -1,6 +1,6 @@
 import { ArrowRight, ChevronRight, Lock, MousePointerClick, RefreshCw } from 'lucide-react'
 import { AnimatePresence, motion } from 'motion/react'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { useNavigate } from 'react-router'
 import Button from '@/shared/components/ui/Button.jsx'
@@ -13,6 +13,7 @@ import { revelarDesde } from '@/shared/lib/revelado.js'
 import { useCampus } from '@/features/mapa/useCampus.js'
 import { useCapas } from '@/features/mapa/useCapas.js'
 import { useBuscar } from '@/features/mapa/useOrganos.js'
+import { useRuta } from '@/features/rutas/useRuta.js'
 
 // Portada como directorio del campus (P-01): a un lado el plano real (módulos y límite de /api/campus),
 // al otro el tablero con los 6 órganos. Pasar por una fila enciende su órgano en el plano.
@@ -31,11 +32,23 @@ const trazo = (anillo) =>
     })
     .join('') + 'Z'
 
+// Líneas (senderos, ruta): como `trazo` pero sin cerrar.
+const linea = (coords) =>
+  coords
+    .map((c, i) => {
+      const [x, y] = aPlano(c)
+      return `${i ? 'L' : 'M'}${x.toFixed(1)} ${y.toFixed(1)}`
+    })
+    .join('')
+const lineas = (g) =>
+  g.type === 'LineString' ? linea(g.coordinates) : g.coordinates.map(linea).join('')
+
 const ESTADO = { abierto: 'Abierto ahora', pronto: 'Pronto cierra', cerrado: 'Cerrado' }
 
-function usePlano(campus) {
+function usePlano(campus, senderos) {
   return useMemo(() => {
     if (!campus) return null
+    const caminos = (senderos?.features ?? []).map((f) => lineas(f.geometry)).join('')
     const limite = campus.limite.features.flatMap((f) => anillos(f.geometry).map(trazo)).join('')
     const modulos = campus.modulos.features.map((f) => anillos(f.geometry).map(trazo).join(''))
     const pts = campus.limite.features.flatMap((f) => anillos(f.geometry).flat().map(aPlano))
@@ -47,11 +60,11 @@ function usePlano(campus) {
     // Barra de 100 m: a la latitud del campus 1 m real = 1/cos(φ) unidades de Mercator.
     const lat = -17.777
     const cien = 100 / Math.cos((lat * Math.PI) / 180)
-    return { limite, modulos, caja, cien }
-  }, [campus])
+    return { limite, modulos, caminos, caja, cien }
+  }, [campus, senderos])
 }
 
-function Plano({ plano, organos, activo, onActivo, onElegir }) {
+function Plano({ plano, organos, activo, onActivo, onElegir, ruta }) {
   const [x, y, w, h] = plano.caja
   // Pines y rótulos con tamaño fijo en pantalla: unidades del plano por píxel (preserveAspectRatio meet).
   const ref = useRef(null)
@@ -66,6 +79,7 @@ function Plano({ plano, organos, activo, onActivo, onElegir }) {
     return () => obs.disconnect()
   }, [w, h])
   const r = 13 * porPx
+  const recorte = 'limite' + useId().replace(/[^a-zA-Z0-9]/g, '')
   return (
     <svg
       ref={ref}
@@ -76,46 +90,76 @@ function Plano({ plano, organos, activo, onActivo, onElegir }) {
       aria-label="Plano de la Ciudad Universitaria con los órganos especiales"
     >
       <path d={plano.limite} className="plano-limite" pathLength="1" />
+      {/* Senderos: la red por la que se calculan las rutas, con luz que fluye por ella. */}
+      {plano.caminos && (
+        <g className="plano-senderos" clipPath={`url(#${recorte})`}>
+          <clipPath id={recorte}>
+            <path d={plano.limite} />
+          </clipPath>
+          <path d={plano.caminos} className="plano-sendero" />
+          <path d={plano.caminos} className="plano-sendero-luz" pathLength="1" />
+        </g>
+      )}
+      {/* Módulos con volumen: sombra desplazada abajo a la derecha y techo que se eleva al pasar. */}
       {plano.modulos.map((d, i) => (
-        <path key={i} d={d} className="plano-modulo" style={{ '--i': i }} />
+        <g key={i} className="plano-edificio" style={{ '--i': i, '--alza': `${-2.5 * porPx}px` }}>
+          <path
+            d={d}
+            className="plano-modulo-sombra"
+            transform={`translate(${1.5 * porPx} ${2.5 * porPx})`}
+          />
+          <path d={d} className="plano-modulo" />
+        </g>
       ))}
-      {/* El encendido se dibuja al final: su rótulo queda encima de los pines vecinos. */}
-      {[...organos.map((o, i) => ({ ...o, i }))]
-        .sort((a, b) => (a.idOrgano === activo) - (b.idOrgano === activo))
-        .map(({ i, ...o }) => {
-          const [cx, cy] = aPlano(o.coordenadas)
-          const { color, Glifo } = TIPOS_ORGANO[o.tipoOrgano]
-          const encendido = activo === o.idOrgano
-          return (
-            // Solo puntero: el teclado usa las filas del directorio, que hacen lo mismo.
+      {/* Ruta a pie real (API de rutas, pgRouting) hasta el órgano que se presenta. */}
+      {ruta && (
+        <g key={ruta} className="plano-ruta">
+          <path d={ruta} className="plano-ruta-borde" pathLength="1" />
+          <path d={ruta} className="plano-ruta-linea" pathLength="1" />
+        </g>
+      )}
+      {/* Orden fijo: reordenar los pines reiniciaba su animación de entrada (el pin desaparecía). */}
+      {organos.map((o, i) => {
+        const [cx, cy] = aPlano(o.coordenadas)
+        const { color, Glifo } = TIPOS_ORGANO[o.tipoOrgano]
+        return (
+          // Solo puntero: el teclado usa las filas del directorio, que hacen lo mismo.
+          <g
+            key={o.idOrgano}
+            transform={`translate(${cx} ${cy})`}
+            className="cursor-pointer"
+            onMouseEnter={() => onActivo(o.idOrgano)}
+            onMouseLeave={() => onActivo(null)}
+            onClick={(e) => onElegir(o, e)}
+          >
             <g
-              key={o.idOrgano}
-              transform={`translate(${cx} ${cy})`}
-              className="cursor-pointer"
-              onMouseEnter={() => onActivo(o.idOrgano)}
-              onMouseLeave={() => onActivo(null)}
-              onClick={(e) => onElegir(o, e)}
+              className={`plano-pin ${activo === o.idOrgano ? 'plano-pin-on' : ''}`}
+              style={{ '--i': i, '--c': color }}
             >
-              <g
-                className={`plano-pin ${encendido ? 'plano-pin-on' : ''}`}
-                style={{ '--i': i, '--c': color }}
-              >
-                <circle r={r} className="plano-onda" fill={color} />
-                <circle r={r * 2.2} className="plano-halo" fill={color} />
-                <circle r={r} fill={color} stroke="#fff" strokeWidth={r * 0.22} />
-                <Glifo x={-r * 0.55} y={-r * 0.55} width={r * 1.1} height={r * 1.1} color="#fff" />
-              </g>
-              {encendido && (
-                <text
-                  y={-r * 1.9}
-                  textAnchor="middle"
-                  className="plano-rotulo"
-                  style={{ fontSize: 14 * porPx }}
-                >
-                  {o.nombre}
-                </text>
-              )}
+              <circle r={r} className="plano-onda" fill={color} />
+              <circle r={r * 2.2} className="plano-halo" fill={color} />
+              <circle r={r} fill={color} stroke="#fff" strokeWidth={r * 0.22} />
+              <Glifo x={-r * 0.55} y={-r * 0.55} width={r * 1.1} height={r * 1.1} color="#fff" />
             </g>
+          </g>
+        )
+      })}
+      {/* El rótulo va aparte y al final: queda encima de los pines vecinos. */}
+      {organos
+        .filter((o) => o.idOrgano === activo)
+        .map((o) => {
+          const [cx, cy] = aPlano(o.coordenadas)
+          return (
+            <text
+              key={o.idOrgano}
+              x={cx}
+              y={cy - r * 1.9}
+              textAnchor="middle"
+              className="plano-rotulo pointer-events-none"
+              style={{ fontSize: 14 * porPx }}
+            >
+              {o.nombre}
+            </text>
           )
         })}
       {/* Escala y norte: el plano es un mapa de verdad, con medida. */}
@@ -225,7 +269,7 @@ export default function InicioPage() {
   const capas = useCapas()
   const campus = useCampus()
   const lista = useBuscar()
-  const plano = usePlano(campus.data)
+  const plano = usePlano(campus.data, capas.data?.senderos)
   const [activo, setActivo] = useState(null)
   const [auto, setAuto] = useState(-1)
   const [quieto, setQuieto] = useState(true)
@@ -254,6 +298,26 @@ export default function InicioPage() {
   }, [quieto, conPin.length])
   const enPlano = activo ?? (quieto ? conPin[auto]?.idOrgano : null) ?? null
   const destacado = conPin.find((o) => o.idOrgano === enPlano)
+  // Origen de la ruta de ejemplo: el órgano que se presentó antes (el primero espera al segundo).
+  const [origen, setOrigen] = useState(null)
+  const ultimo = useRef(null)
+  useEffect(() => {
+    if (!destacado) return
+    const previo = ultimo.current
+    if (previo && previo.idOrgano !== destacado.idOrgano)
+      setOrigen({
+        lng: previo.coordenadas[0],
+        lat: previo.coordenadas[1],
+        hacia: destacado.idOrgano,
+      })
+    ultimo.current = destacado
+  }, [destacado])
+  const camino = useRuta(
+    origen?.hacia === destacado?.idOrgano ? origen : null,
+    origen?.hacia === destacado?.idOrgano ? destacado?.idOrgano : null,
+  )
+  const ruta =
+    camino.data && origen?.hacia === destacado?.idOrgano ? lineas(camino.data.ruta.geometry) : null
   const marcar = (id) => {
     setQuieto(false)
     setActivo(id)
@@ -296,6 +360,7 @@ export default function InicioPage() {
               activo={enPlano}
               onActivo={marcar}
               onElegir={elegir}
+              ruta={ruta}
             />
           ) : (
             <div className="size-full animate-pulse rounded-2xl bg-white/60" />
@@ -360,7 +425,7 @@ export default function InicioPage() {
       <section className="bg-azul-800 relative flex flex-col px-6 pt-8 pb-6 text-white md:w-[400px] md:overflow-y-auto md:px-8 md:pt-8 md:pb-5 lg:w-[420px] [@media(max-height:700px)]:md:pt-5 [@media(max-height:700px)]:md:pb-3">
         <span aria-hidden className="bg-rojo-600 absolute inset-x-0 top-0 h-1.5" />
         <Pulso organos={organos} />
-        <h1 className="font-display text-[40px] leading-[1.05] font-semibold md:text-[44px] [@media(max-height:700px)]:md:text-[32px] [@media(max-height:640px)]:mb-3">
+        <h1 className="font-display text-[40px] leading-[1.05] font-semibold md:text-[44px] [@media(max-height:640px)]:mb-3 [@media(max-height:700px)]:md:text-[32px]">
           ¿A qué órgano vas?
         </h1>
         <p className="mt-2 mb-4 max-w-sm text-white/75 [@media(max-height:640px)]:hidden">
