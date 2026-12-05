@@ -1,0 +1,272 @@
+{
+ "type": "FeatureCollection",
+ "attribution": "© OpenStreetMap contributors (ODbL), https://www.openstreetmap.org/copyright",
+ "features": [
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -63.1925175,
+     -17.7762369
+    ]
+   },
+   "properties": {
+    "nombre": "Entrada por confirmar · Facultad Contaduría Pública (1)",
+    "osm": "node/4123941795"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -63.1930774,
+     -17.7762381
+    ]
+   },
+   "properties": {
+    "nombre": "Entrada por confirmar · Facultad Contaduría Pública (2)",
+    "osm": "node/3882291426"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -63.1925954,
+     -17.7764977
+    ]
+   },
+   "properties": {
+    "nombre": "Entrada por confirmar · Facultad Contaduría Pública (3)",
+    "osm": "node/5526337162"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -63.1927119,
+     -17.7768901
+    ]
+   },
+   "properties": {
+    "nombre": "Entrada por confirmar · Facultad Contaduría Pública (4)",
+    "osm": "node/4138749231"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -63.1934473,
+     -17.7776493
+    ]
+   },
+   "properties": {
+    "nombre": "Entrada por confirmar · Facultad Contaduría Pública (5)",
+    "osm": "node/11081404981 node/3882291423 node/3882291424"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -63.1901315,
+     -17.7778186
+    ]
+   },
+   "properties": {
+    "nombre": "Entrada por confirmar · Facultad Contaduría Pública (6)",
+    "osm": "node/4123941816"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -63.1930738,
+     -17.7780971
+    ]
+   },
+   "properties": {
+    "nombre": "Entrada por confirmar · Facultad Contaduría Pública (7)",
+    "osm": "node/5796668028"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -63.1914761,
+     -17.7796312
+    ]
+   },
+   "properties": {
+    "nombre": "Entrada por confirmar · Facultad Contaduría Pública (8)",
+    "osm": "node/3155745910"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -63.1949354,
+     -17.7789808
+    ]
+   },
+   "properties": {
+    "nombre": "Entrada por confirmar · Facultad Veterinaria (1)",
+    "osm": "node/5526337164"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -63.1946868,
+     -17.7790248
+    ]
+   },
+   "properties": {
+    "nombre": "Entrada por confirmar · Facultad Veterinaria (2)",
+    "osm": "node/5526337163"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -63.1945008,
+     -17.7734466
+    ]
+   },
+   "properties": {
+    "nombre": "Entrada por confirmar · Módulo 210 (1)",
+    "osm": "node/2571129285"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -63.1926091,
+     -17.7737174
+    ]
+   },
+   "properties": {
+    "nombre": "Entrada por confirmar · Módulo 210 (2)",
+    "osm": "node/2571129325 node/2571129329 node/2571129333 node/2571129340"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -63.1951947,
+     -17.7733674
+    ]
+   },
+   "properties": {
+    "nombre": "Entrada por confirmar · Módulo 230",
+    "osm": "node/2571129279"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -63.1958037,
+     -17.773298
+    ]
+   },
+   "properties": {
+    "nombre": "Entrada por confirmar · Módulo 240",
+    "osm": "node/2571129267 node/2571129269"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -63.1962107,
+     -17.7744588
+    ]
+   },
+   "properties": {
+    "nombre": "Entrada por confirmar · Módulo 243",
+    "osm": "node/3220197825"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -63.1960955,
+     -17.7788581
+    ]
+   },
+   "properties": {
+    "nombre": "Entrada por confirmar · Módulo 246",
+    "osm": "node/11218462705"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -63.1970746,
+     -17.7782275
+    ]
+   },
+   "properties": {
+    "nombre": "Entrada por confirmar · Módulo 255",
+    "osm": "node/997617363"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -63.1970876,
+     -17.7731246
+    ]
+   },
+   "properties": {
+    "nombre": "Entrada por confirmar · Módulo 261",
+    "osm": "node/2570826058 node/2570826063 node/2570826067 node/5526337165"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -63.1983423,
+     -17.7729773
+    ]
+   },
+   "properties": {
+    "nombre": "Entrada por confirmar · Módulo 290",
+    "osm": "node/2570825992 node/2570825995"
+   }
+  }
+ ]
+}
