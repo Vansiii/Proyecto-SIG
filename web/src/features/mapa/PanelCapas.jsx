@@ -113,8 +113,9 @@ export default function PanelCapas() {
             icon={Download}
             onClick={() => setExportando(true)}
             className="w-full"
+            aria-label="Descargar datos"
           >
-            Descargar datos
+            Descargar
           </Button>
         </div>
       </Grupo>

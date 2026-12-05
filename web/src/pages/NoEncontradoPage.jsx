@@ -34,19 +34,21 @@ function Extravio({ codigo, titulo, texto, recargar = false }) {
         <div className="mt-8 flex flex-wrap gap-2">
           <Link
             to="/"
+            aria-label="Abrir el mapa"
             reloadDocument={recargar}
             className="relleno-primario inline-flex min-h-13 items-center gap-2 rounded-md px-6 text-lg font-semibold transition motion-safe:hover:-translate-y-px"
           >
             <IconoMapa aria-hidden className="size-5" strokeWidth={1.75} />
-            Abrir el mapa
+            Mapa
           </Link>
           <Link
             to="/inicio"
+            aria-label="Ir a la portada"
             reloadDocument={recargar}
             className="inline-flex min-h-13 items-center gap-2 rounded-md px-6 text-lg font-semibold text-white transition hover:bg-white/10"
           >
             <Undo2 aria-hidden className="size-5" strokeWidth={1.75} />
-            Ir a la portada
+            Portada
           </Link>
         </div>
       </div>

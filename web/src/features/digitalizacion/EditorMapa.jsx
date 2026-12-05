@@ -10,6 +10,7 @@ import { Dialog } from '@/shared/components/ui/Dialog.jsx'
 import EmptyState from '@/shared/components/ui/EmptyState.jsx'
 import Skeleton from '@/shared/components/ui/Skeleton.jsx'
 import CapaBase from '@/shared/components/CapaBase.jsx'
+import VistaMapa from '@/shared/components/VistaMapa.jsx'
 import { CENTRO_CAMPUS, ZOOM_MAX } from '@/shared/config/constants.js'
 import { TIPOS_PUNTO } from '@/shared/config/tiposOrgano.js'
 import { guardarGeometria, obtenerGeometria } from './api.js'
@@ -118,8 +119,11 @@ function Editor({ id, geometria, organo }) {
     : CENTRO_CAMPUS
 
   return (
-    <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">
-      <div className="border-border relative h-[65dvh] overflow-hidden rounded-xl border lg:h-[75dvh]">
+    <VistaMapa
+      titulo={`Digitalizar: ${organo.nombre}`}
+      etiquetaPanel="Resumen de la geometría"
+      volver={{ to: '/admin/organos', etiqueta: 'Órganos' }}
+      mapa={
         <MapContainer
           center={centro}
           zoom={organo.ubicacion ? 19 : 17}
@@ -138,51 +142,53 @@ function Editor({ id, geometria, organo }) {
             alCambiar={alCambiar}
           />
         </MapContainer>
-      </div>
-
-      <aside className="flex flex-col gap-4" aria-label="Resumen de la geometría">
-        <p className="text-text-muted text-sm">
-          Usa la barra del mapa: dibuja el contorno del edificio siguiendo la imagen satelital y
-          marca sus entradas, extintores y servicios. Con el lápiz mueves vértices y puntos.
+      }
+    >
+      <p className="text-text-muted text-sm">
+        Usa la barra del mapa: dibuja el contorno del edificio siguiendo la imagen satelital y marca
+        sus entradas, extintores y servicios. Con el lápiz mueves vértices y puntos.
+      </p>
+      {geometria.limite.features.length === 0 && (
+        <p role="note" className="bg-aviso/15 text-aviso-fg rounded-md p-3 text-sm">
+          Aún no hay límite del campus cargado: no se puede comprobar que el dibujo quede dentro.
         </p>
-        {geometria.limite.features.length === 0 && (
-          <p role="note" className="bg-aviso/15 text-aviso-fg rounded-md p-3 text-sm">
-            Aún no hay límite del campus cargado: no se puede comprobar que el dibujo quede dentro.
-          </p>
-        )}
-        <dl className="grid grid-cols-2 gap-2 text-sm">
-          <div className="border-border rounded-lg border p-3">
-            <dt className="text-text-muted">Contornos</dt>
-            <dd className="text-2xl font-bold">{conteos.contornos}</dd>
-          </div>
-          <div className="border-border rounded-lg border p-3">
-            <dt className="text-text-muted">Puntos</dt>
-            <dd className="text-2xl font-bold">{conteos.puntos}</dd>
-          </div>
-        </dl>
-        {error && (
-          <p role="alert" className="text-error border-error rounded-md border p-3 text-sm">
-            {error}
-          </p>
-        )}
-        <Button icon={Save} loading={guardar.isPending} onClick={() => guardar.mutate()}>
-          Guardar geometría
-        </Button>
-        <h2 className="text-lg font-semibold">Superficie y clasificación</h2>
-        <PanelSuperficie
-          ambientes={guardados}
-          onActualizado={(n) =>
-            setGuardados((lista) => lista.map((x) => (x.idAmbiente === n.idAmbiente ? n : x)))
-          }
-        />
-      </aside>
-
+      )}
+      <dl className="grid grid-cols-2 gap-2 text-sm">
+        <div className="border-border rounded-lg border p-3">
+          <dt className="text-text-muted">Contornos</dt>
+          <dd className="text-2xl font-bold tabular-nums">{conteos.contornos}</dd>
+        </div>
+        <div className="border-border rounded-lg border p-3">
+          <dt className="text-text-muted">Puntos</dt>
+          <dd className="text-2xl font-bold tabular-nums">{conteos.puntos}</dd>
+        </div>
+      </dl>
+      {error && (
+        <p role="alert" className="text-error border-error rounded-md border p-3 text-sm">
+          {error}
+        </p>
+      )}
+      <Button
+        icon={Save}
+        aria-label="Guardar geometría"
+        loading={guardar.isPending}
+        onClick={() => guardar.mutate()}
+      >
+        Guardar
+      </Button>
+      <h2 className="text-base font-semibold">Superficie y clasificación</h2>
+      <PanelSuperficie
+        ambientes={guardados}
+        onActualizado={(n) =>
+          setGuardados((lista) => lista.map((x) => (x.idAmbiente === n.idAmbiente ? n : x)))
+        }
+      />
       <ElegirTipoPunto
         abierto={!!pendiente}
         onElegir={elegirTipo}
         onCancelar={() => setPendiente(null)}
       />
-    </div>
+    </VistaMapa>
   )
 }
 
@@ -195,8 +201,9 @@ export default function EditorMapaPage() {
     refetchOnMount: 'always',
     gcTime: 0,
   })
+  if (geo.data && organo) return <Editor key={id} id={id} geometria={geo.data} organo={organo} />
   return (
-    <>
+    <div className="p-4 md:p-6">
       <Link
         to="/admin/organos"
         className="text-text-muted hover:text-text mb-3 inline-flex items-center gap-1 text-sm"
@@ -215,8 +222,7 @@ export default function EditorMapaPage() {
           </Button>
         </div>
       )}
-      {geo.data && organo && <Editor key={id} id={id} geometria={geo.data} organo={organo} />}
       {geo.data && !organo && organoError && <EmptyState title="Ese órgano no existe" />}
-    </>
+    </div>
   )
 }

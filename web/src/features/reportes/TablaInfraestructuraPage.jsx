@@ -218,8 +218,12 @@ export default function TablaInfraestructuraPage() {
               opciones={Object.entries(CLASES).map(([v, c]) => [v, c.etiqueta])}
             />
             {filtrado && (
-              <Button variant="ghost" onClick={() => (setTipo(''), setClase(''))}>
-                Quitar filtros
+              <Button
+                variant="ghost"
+                aria-label="Limpiar filtros"
+                onClick={() => (setTipo(''), setClase(''))}
+              >
+                Limpiar
               </Button>
             )}
           </div>

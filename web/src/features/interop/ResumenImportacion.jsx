@@ -131,8 +131,9 @@ export default function ResumenImportacion({ resultados, onReintentar, onOtro })
             icon={RotateCcw}
             className="self-start"
             onClick={onReintentar}
+            aria-label="Reintentar: revisar y volver a importar las que fallaron"
           >
-            Revisar y reintentar
+            Reintentar
           </Button>
         </div>
       )}
@@ -153,13 +154,16 @@ export default function ResumenImportacion({ resultados, onReintentar, onOtro })
               loading={publicar.isPending}
               disabled={publicadas}
               onClick={() => publicar.mutate()}
+              aria-label={
+                publicadas ? 'Publicadas en el mapa público' : 'Publicar en el mapa público'
+              }
             >
-              {publicadas ? 'Publicadas en el mapa público' : 'Publicar en el mapa público'}
+              {publicadas ? 'Publicadas' : 'Publicar'}
             </Button>
           </>
         )}
-        <Button icon={Upload} variant="ghost" onClick={onOtro}>
-          Importar otro archivo
+        <Button icon={Upload} variant="ghost" onClick={onOtro} aria-label="Importar otro archivo">
+          Importar
         </Button>
       </div>
       {verMapa && <MapaImportadas capas={capas} />}

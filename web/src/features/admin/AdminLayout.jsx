@@ -1,9 +1,10 @@
 import { LogOut, Menu, Moon, Sun } from 'lucide-react'
 import { motion } from 'motion/react'
 import { useEffect, useState } from 'react'
-import { Link, Outlet, useLocation } from 'react-router'
+import { Link, Outlet, useLocation, useMatches } from 'react-router'
 import { useAuth } from '@/features/auth'
 import IconButton from '@/shared/components/ui/IconButton.jsx'
+import { cx } from '@/shared/lib/cx.js'
 import { fadeUp } from '@/shared/config/motion.js'
 import { useTema } from '@/shared/hooks/useTema.js'
 import SidebarAdmin from './SidebarAdmin.jsx'
@@ -30,7 +31,8 @@ function Migas({ pathname }) {
   const sub = pathname.match(/\/(atributos|digitalizar)$/)?.[1]
   return (
     <nav aria-label="Migas de pan" className="text-sm">
-      <ol className="flex items-center gap-2">
+      {/* Celular: solo la página actual (las migas completas partían la cabecera y empujaban «Cerrar sesión»). */}
+      <ol className="flex items-center gap-2 max-sm:[&>li:last-child>span[aria-hidden]]:hidden max-sm:[&>li:not(:last-child)]:hidden">
         <li>
           <Link to="/admin" className="text-text-muted hover:text-text">
             Administración
@@ -73,9 +75,10 @@ export default function AdminLayout() {
   const { tema, alternar } = useTema()
   const [colapsada, setColapsada] = useState(false)
   const [abierta, setAbierta] = useState(false)
+  const pantallaCompleta = useMatches().some((m) => m.handle?.pantallaCompleta)
 
   return (
-    <div className="bg-bg flex min-h-dvh">
+    <div className={cx('bg-bg flex', pantallaCompleta ? 'h-dvh overflow-hidden' : 'min-h-dvh')}>
       <SidebarAdmin
         colapsada={colapsada}
         onColapsar={() => setColapsada((c) => !c)}
@@ -109,7 +112,11 @@ export default function AdminLayout() {
             <IconButton icon={LogOut} label="Cerrar sesión" onClick={logout} />
           </div>
         </header>
-        <motion.main key={pathname} {...fadeUp} className="flex-1 p-4 md:p-6">
+        <motion.main
+          key={pathname}
+          {...fadeUp}
+          className={pantallaCompleta ? 'relative min-h-0 flex-1' : 'flex-1 p-4 md:p-6'}
+        >
           <Outlet />
         </motion.main>
       </div>

@@ -57,7 +57,7 @@ describe('shell de administración', () => {
 
   it('S4: sin senderos ofrece dibujar el primero', async () => {
     montar()
-    expect(await screen.findByRole('link', { name: 'Dibujar el primero' })).toHaveAttribute(
+    expect(await screen.findByRole('link', { name: 'Dibujar el primer sendero' })).toHaveAttribute(
       'href',
       '/admin/senderos',
     )

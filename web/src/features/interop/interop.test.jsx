@@ -319,7 +319,7 @@ describe('Capas ArcMap: importar y resumen (T-071 S3, S4)', () => {
       'OrganoEspecial: GDAL no pudo convertir la capa',
     )
     expect(screen.getByText(/Importamos 1 capa \(38 elementos\)/)).toBeInTheDocument()
-    await user.click(screen.getByRole('button', { name: 'Revisar y reintentar' }))
+    await user.click(screen.getByRole('button', { name: /^Reintentar/ }))
     expect(screen.getByText('1 de 3 capas elegidas')).toBeInTheDocument()
     expect(within(tarjeta('OrganoEspecial')).getByLabelText('Importar esta capa')).toBeChecked()
   })

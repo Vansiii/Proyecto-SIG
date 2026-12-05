@@ -56,9 +56,10 @@ export default function Dropzone({ onArchivo, error, deshabilitada }) {
           disabled={deshabilitada}
           onClick={() => input.current?.click()}
           aria-describedby={idAyuda}
+          aria-label="Elegir archivo"
           className="bg-primary text-on-primary hover:bg-primary-hover min-h-11 rounded-md px-4 font-semibold disabled:opacity-50"
         >
-          Elegir archivo
+          Elegir
         </button>
         <input
           ref={input}

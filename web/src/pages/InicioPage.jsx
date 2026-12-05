@@ -294,8 +294,13 @@ export default function InicioPage() {
           onElegir={elegir}
         />
         <div className="mt-auto flex flex-col gap-2 pt-6">
-          <Button size="lg" className="w-full" onClick={(e) => ir('/', e)}>
-            Abrir el mapa del campus
+          <Button
+            size="lg"
+            className="w-full"
+            aria-label="Explorar el mapa del campus"
+            onClick={(e) => ir('/', e)}
+          >
+            Explorar
           </Button>
           <span className="dark">
             <Button
@@ -303,8 +308,9 @@ export default function InicioPage() {
               icon={Lock}
               className="w-full text-sm"
               onClick={() => navigate('/admin/login')}
+              aria-label="Ingresar a la administración"
             >
-              Ingreso administrativo
+              Ingresar
             </Button>
           </span>
         </div>

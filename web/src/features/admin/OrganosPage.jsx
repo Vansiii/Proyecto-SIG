@@ -146,7 +146,7 @@ export default function OrganosPage() {
                             aria-label={`Dar de baja ${o.nombre}`}
                             onClick={() => setABajar(o)}
                           >
-                            Dar de baja
+                            Baja
                           </Button>
                         ) : (
                           <Button

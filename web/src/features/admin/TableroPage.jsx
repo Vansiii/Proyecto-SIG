@@ -58,9 +58,9 @@ export default function TableroPage() {
         <EmptyState
           title="Aún no hay senderos"
           action={
-            <Link to="/admin/senderos">
-              <Button variant="secondary" icon={MapPinned}>
-                Dibujar el primero
+            <Link to="/admin/senderos" aria-label="Dibujar el primer sendero">
+              <Button variant="secondary" icon={MapPinned} tabIndex={-1}>
+                Dibujar
               </Button>
             </Link>
           }

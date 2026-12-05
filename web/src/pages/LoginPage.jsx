@@ -33,10 +33,11 @@ export default function LoginPage() {
           </Suspense>
           <Link
             to="/"
+            aria-label="Volver al mapa"
             className="text-text-muted hover:text-text mt-5 inline-flex min-h-11 items-center gap-1.5 py-2 text-sm transition-colors"
           >
             <ArrowLeft aria-hidden className="size-4" />
-            Volver al mapa
+            Volver
           </Link>
         </div>
       </motion.div>

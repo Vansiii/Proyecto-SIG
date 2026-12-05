@@ -12,7 +12,11 @@ const router = crearRouter()
 // T-065 S4: título por ruta (ponytail: por prefijo; el nombre del órgano en la pestaña exigiría datos aquí).
 const TITULO = 'SIG UAGRM · Órganos Especiales'
 const tituloDe = (ruta) =>
-  ruta.startsWith('/admin') ? `Administración · ${TITULO}` : ruta === '/ruta' ? `Cómo llegar · ${TITULO}` : TITULO
+  ruta.startsWith('/admin')
+    ? `Administración · ${TITULO}`
+    : ruta === '/ruta'
+      ? `Cómo llegar · ${TITULO}`
+      : TITULO
 router.subscribe(({ location }) => {
   document.title = tituloDe(location.pathname)
 })
