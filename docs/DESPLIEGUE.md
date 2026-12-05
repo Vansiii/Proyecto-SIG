@@ -74,3 +74,12 @@ Despliegue temporal sin servidor propio. La base y la API van en Railway; la web
 Primer admin: lo crea la API al arrancar con `ADMIN_CORREO` / `ADMIN_NOMBRE` / `ADMIN_CLAVE` si la tabla `usuario` está vacía (sin consola). Después puedes borrar `ADMIN_CLAVE` de las variables.
 Si el dominio de la API cambia, actualiza `web/vercel.json` y vuelve a desplegar la web.
 Al terminar la defensa: borra el proyecto de Railway (con sus volúmenes) y el de Vercel.
+
+## VPS de Cambadel (defensa, aislado)
+
+`deploy/vps/`: proyecto Docker `sig` sin puertos publicados (no toca el Caddy ni el 80/443 de Cambadel), salida por túnel de Cloudflare (`https://….trycloudflare.com`) y topes de memoria (≈ 2 GB).
+
+    git clone -b main https://github.com/Vansiii/Proyecto-SIG.git ~/sig && sh ~/sig/deploy/vps/instalar.sh
+
+El instalador genera los secretos en el servidor (`deploy/vps/.env`, permisos 600), crea el admin inicial e imprime su clave y la URL.
+Al terminar: `sh ~/sig/deploy/vps/desinstalar.sh` (pide escribir `sig`; borra solo el proyecto `sig`, sus imágenes base y la carpeta; nunca `prune`).
