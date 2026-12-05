@@ -250,7 +250,7 @@ export default function InicioPage() {
     <main className="bg-niebla-100 text-azul-950 flex min-h-dvh flex-col md:h-dvh md:flex-row">
       <section className="relative flex h-[42dvh] flex-col md:h-auto md:flex-1">
         <header className="flex items-center gap-3 p-5 md:p-8">
-          <LogoUagrm className="px-2.5 py-1 [&>img]:h-8" />
+          <LogoUagrm fondo="claro" tamano="lg" />
           <span className="text-sm leading-tight font-semibold">
             Órganos Especiales
             <span className="text-niebla-600 block font-normal">Ciudad Universitaria</span>

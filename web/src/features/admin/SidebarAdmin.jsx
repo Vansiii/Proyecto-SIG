@@ -28,7 +28,7 @@ export default function SidebarAdmin({ colapsada, onColapsar, abierta, onCerrar 
       )}
     >
       <div className="mb-4 flex items-center gap-2 px-1">
-        <LogoUagrm />
+        <LogoUagrm fondo="oscuro" />
         <p
           className={cx('font-display text-sm font-semibold text-white', colapsada && 'md:hidden')}
         >

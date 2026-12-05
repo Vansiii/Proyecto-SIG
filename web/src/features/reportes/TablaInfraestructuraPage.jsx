@@ -109,7 +109,7 @@ export default function TablaInfraestructuraPage() {
   return (
     <>
       <div className="mb-1 hidden items-center gap-3 print:flex">
-        <LogoUagrm />
+        <LogoUagrm fondo="claro" />
         <div className="border-rojo-600 border-l-2 pl-2 leading-tight">
           <p className="font-display font-semibold">UAGRM · Órganos Especiales</p>
           <p className="text-text-muted text-sm">

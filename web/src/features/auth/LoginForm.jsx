@@ -1,10 +1,10 @@
 import { useAnimate, useReducedMotion } from 'motion/react'
-import { CircleX } from 'lucide-react'
+import { CircleX, Eye, EyeOff, LockKeyhole, Mail } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router'
 import Button from '@/shared/components/ui/Button.jsx'
 import Field from '@/shared/components/ui/Field.jsx'
-import Switch from '@/shared/components/ui/Switch.jsx'
+import IconButton from '@/shared/components/ui/IconButton.jsx'
 import { useAuth } from './useAuth.js'
 
 export default function LoginForm() {
@@ -58,6 +58,8 @@ export default function LoginForm() {
         value={campos.correo}
         onChange={cambiar}
         error={errores.correo}
+        icono={Mail}
+        placeholder="nombre@uagrm.edu.bo"
       />
       <Field
         ref={clave}
@@ -68,8 +70,17 @@ export default function LoginForm() {
         value={campos.contrasena}
         onChange={cambiar}
         error={errores.contrasena}
+        icono={LockKeyhole}
+        accion={
+          <IconButton
+            icon={ver ? EyeOff : Eye}
+            label={ver ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+            aria-pressed={ver}
+            className="size-10!"
+            onClick={() => setVer((v) => !v)}
+          />
+        }
       />
-      <Switch label="Mostrar contraseña" checked={ver} onCheckedChange={setVer} />
       {fallo && (
         <p role="alert" className="text-error flex items-center gap-2 text-sm font-medium">
           <CircleX aria-hidden className="size-4 shrink-0" /> {fallo}
