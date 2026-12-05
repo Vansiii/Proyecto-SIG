@@ -65,8 +65,9 @@ Orden: primero lo de **riesgo alto**, porque fija la arquitectura y los datos (P
 | [T-063](../../odd/tasks/T-063-pruebas-campo.md) | Pruebas de campo en la Ciudad Universitaria | 08, 09 | P | 🟠 | T-061 | ⬜ |
 | [T-064](../../odd/tasks/T-064-actualizar-puds.md) | Actualizar documento PUDS y manual | — | P | 🟢 | T-063 | ⬜ |
 | [T-085](../../odd/tasks/T-085-sedes-provinciales.md) | Sedes provinciales en el mapa (18 facultades) | 06 ext. | P | 🔴 | T-010 | ✅ |
+| [T-086](../../odd/tasks/T-086-carga-rapida-offline.md) | Carga rápida y mapa sin conexión (Service Worker) | 06 nf | P | 🟡 | T-010 | ✅ |
 
-**Total:** 36 tareas (15 G · 21 P).
+**Total:** 37 tareas (15 G · 22 P).
 
 ## Ideas fuera de alcance (no implementar sin pedirlo)
 
