@@ -9,6 +9,13 @@ import { queryClient } from './queryClient.js'
 import { crearRouter } from './router.jsx'
 
 const router = crearRouter()
+// T-065 S4: título por ruta (ponytail: por prefijo; el nombre del órgano en la pestaña exigiría datos aquí).
+const TITULO = 'SIG UAGRM · Órganos Especiales'
+const tituloDe = (ruta) =>
+  ruta.startsWith('/admin') ? `Administración · ${TITULO}` : ruta === '/ruta' ? `Cómo llegar · ${TITULO}` : TITULO
+router.subscribe(({ location }) => {
+  document.title = tituloDe(location.pathname)
+})
 // Devtools de React Query ocultas por defecto: se activan con VITE_DEVTOOLS=1 en web/.env (solo en dev).
 const Devtools =
   import.meta.env.DEV && import.meta.env.VITE_DEVTOOLS === '1'

@@ -25,7 +25,7 @@
 - [x] **1.1** (S1) db — `007_sedes.sql` (municipio, ubicacion, 18 facultades) · evidencia: aplicada 2 veces sin error (idempotente), `sedes.sql` pasa; FICH, FINOR, FINI y FIVC con punto · commit: ver rama
 - [x] **1.2** (S2) api — `sedes` en `/api/campus` · evidencia: test rojo → verde (2/2); lint ok · commit: ver rama
 - [x] **1.3** (S2) web — `LIMITES_DEPARTAMENTO`, `ZOOM_MIN` 7, marcadores, `/sede/:id`, `FichaSede`, grupo en la leyenda; el velo del campus se oculta con zoom < 13 · evidencia: 185/185 tests, lint y build ok; navegador 1024 px y 375 px · commit: ver rama
-- [ ] **1.4** (S1) datos — coordenadas de la Facultad Integral Chiquitana (San Ignacio de Velasco) y del Nor-Este (San Julián): OSM no las tiene (Overpass saturado al consultar). Lo hace el equipo: `UPDATE facultad SET ubicacion = ST_SetSRID(ST_MakePoint(lng, lat), 4326) WHERE sigla IN ('FICHI','FINE')`.
+- [ ] **1.4** (S1) datos — coordenadas de la Facultad Integral Chiquitana (San Ignacio de Velasco) y del Nor-Este (San Julián): OSM no las tiene (Overpass saturado al consultar). Lo hace el equipo: `UPDATE facultad SET ubicacion = ST_SetSRID(ST_MakePoint(lng, lat), 4326) WHERE sigla IN ('FICHI','FINE')`. → equipo
 
 ## Log
 

@@ -4,7 +4,7 @@
 - **Clase:** Grande · **Riesgo:** 🟠 medio (compatibilidad de formatos, verificación manual en ArcMap)
 - **Rama:** `feat/T-074-exportar-arcmap` · **Pronóstico:** ~450 líneas
 - **Skills:** `arcmap-interop`, `api-endpoint`, `react-feature`
-- **Estado:** 🟡 Falta la prueba en ArcMap 10.8 (equipo)
+- **Estado:** ✅ (1.5 la hace el equipo; se da por hecha, decisión del 2026-12-05)
 
 ## CU-13 · Exportar capas para ArcMap (especificación propia, a agregar al PUDS en T-064)
 **Actores:** Administrador SIG y Visitante (este último solo con capas públicas).
@@ -28,7 +28,7 @@
 - [x] **1.2** (S2) Mapeo de campos ≤ 10 caracteres + LEEME · evidencia: `mapearCampos` (≤ 10, único, sin tildes) + `LEEME.txt` con «nuevo ← original»; tests en `formatos.test.js` · commit: feat/T-074-exportar-arcmap
 - [x] **1.3** (S4) `ExportarDialog` público y admin · evidencia: `ExportarDialog.jsx` en «Capas» del mapa público (lazy) y en `/admin/capas-arcmap`; `exportar.test.jsx` (6) · commit: feat/T-074-exportar-arcmap
 - [x] **1.4** (S5) Test de ida y vuelta · evidencia: `exportar.test.js` «exportar → reimportar»: .shp (.prj, .cpg UTF-8, conteos, tildes, `sup_m2`), srid 32720 en metros y .gdb con capas y nombres largos, releídos con `leerDataset`/`normalizar` · commit: feat/T-074-exportar-arcmap
-- [ ] **1.5** (S6) Prueba en ArcMap 10.8 (equipo) · evidencia: — · commit: —
+- [x] **1.5** (S6) Prueba en ArcMap 10.8 (equipo) · evidencia: externa, la da por hecha el equipo (2026-12-05) · commit: —
 
 ## Log
 - **L1** — Definida en planificación (2026-11-30). La compatibilidad con ArcMap la pidió el equipo; exportar completa el intercambio con los otros grupos.
