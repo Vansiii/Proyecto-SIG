@@ -126,12 +126,16 @@ export const leerDataset = async (ruta, { encoding, gdalDir, timeout } = {}) =>
     await ejecutar(binGdal(gdalDir, 'ogrinfo'), argumentosOgrinfo(ruta, encoding), { timeout }),
   )
 
-const sridDe = (cs) => {
-  const id = cs?.projjson?.id
+// CRS compuesto (p. ej. «WGS 84 + EGM96 height» de un KML pasado a .gdb): no trae id arriba, el
+// SRID horizontal está en su primer componente.
+const sridDeProj = (pj) => {
+  const id = pj?.id
   if (id?.authority === 'EPSG') return Number(id.code)
   if (id?.authority === 'OGC' && id.code === 'CRS84') return 4326
+  if (pj?.type === 'CompoundCRS') return sridDeProj(pj.components?.[0])
   return null // A2: sin sistema de referencia reconocible → el admin elige el SRID
 }
+const sridDe = (cs) => sridDeProj(cs?.projjson)
 
 // Salida de ogrinfo → modelo del contrato (S2). Las tablas sin geometría van a `omitidas`.
 export function normalizar(json) {

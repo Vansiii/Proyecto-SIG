@@ -51,6 +51,19 @@ describe('normalizar (T-070 S2, S4)', () => {
     expect(capas[2].srid).toBeNull()
     expect(capas[2].muestra).toEqual([])
   })
+
+  it('CRS compuesto (WGS 84 + EGM96 de un KML→gdb) toma el SRID horizontal', () => {
+    const compuesto = {
+      projjson: {
+        type: 'CompoundCRS',
+        components: [{ type: 'GeographicCRS', id: { authority: 'EPSG', code: 4326 } }, { type: 'VerticalCRS' }],
+      },
+    }
+    const { capas: [c] } = normalizar({
+      layers: [{ name: 'Points', geometryFields: [{ type: 'Point', coordinateSystem: compuesto }] }],
+    })
+    expect(c.srid).toBe(4326)
+  })
 })
 
 describe('argumentosOgrinfo (S4: codificación)', () => {
