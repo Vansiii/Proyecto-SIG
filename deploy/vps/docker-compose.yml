@@ -1,0 +1,72 @@
+# SIG en el VPS de Cambadel, SOLO para la defensa (T-065). Aislado de Cambadel:
+#  - proyecto `sig`: contenedores, red y volúmenes llevan el prefijo sig_ y no comparten nada con `cambadel`;
+#  - ningún `ports:`: no ocupa el 80/443 de su Caddy ni abre nada en el firewall;
+#  - sale a internet por un túnel de Cloudflare (conexión saliente) con URL https://….trycloudflare.com;
+#  - topes de memoria (≈ 2 GB en total) para no quitarle RAM a Cambadel.
+# Instalar: deploy/vps/instalar.sh · Borrar todo: deploy/vps/desinstalar.sh
+name: sig
+
+x-logging: &logging
+  driver: json-file
+  options: { max-size: "10m", max-file: "3" }
+
+services:
+  db:
+    # Imagen con esquema, migraciones y campus dentro: el primer arranque lo carga todo.
+    build: ../../db
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:?}
+      POSTGRES_USER: ${POSTGRES_USER:?}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 60s
+    mem_limit: 1g
+    restart: unless-stopped
+    logging: *logging
+
+  api:
+    build: ../../api
+    environment:
+      DATABASE_URL: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
+      JWT_SECRET: ${JWT_SECRET:?}
+      CORS_ORIGIN: https://localhost
+      PORT: "3000"
+      TRUST_PROXY: "2" # túnel → Nginx de `web` → api
+      ADMIN_CORREO: ${ADMIN_CORREO:-}
+      ADMIN_NOMBRE: ${ADMIN_NOMBRE:-}
+      ADMIN_CLAVE: ${ADMIN_CLAVE:-}
+    volumes:
+      - uploads:/data/uploads
+    depends_on:
+      db: { condition: service_healthy }
+    mem_limit: 768m
+    restart: unless-stopped
+    logging: *logging
+
+  web:
+    build: ../../web
+    volumes:
+      - certs:/etc/nginx/certs
+    depends_on: [api]
+    mem_limit: 128m
+    restart: unless-stopped
+    logging: *logging
+
+  tunel:
+    image: cloudflare/cloudflared:latest
+    command: tunnel --no-autoupdate --url https://web:443 --no-tls-verify
+    depends_on: [web]
+    mem_limit: 128m
+    restart: unless-stopped
+    logging: *logging
+
+volumes:
+  db_data:
+  uploads:
+  certs:
