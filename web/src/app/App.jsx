@@ -9,11 +9,13 @@ import { queryClient } from './queryClient.js'
 import { crearRouter } from './router.jsx'
 
 const router = crearRouter()
-const Devtools = import.meta.env.DEV
-  ? lazy(() =>
-      import('@tanstack/react-query-devtools').then((m) => ({ default: m.ReactQueryDevtools })),
-    )
-  : () => null
+// Devtools de React Query ocultas por defecto: se activan con VITE_DEVTOOLS=1 en web/.env (solo en dev).
+const Devtools =
+  import.meta.env.DEV && import.meta.env.VITE_DEVTOOLS === '1'
+    ? lazy(() =>
+        import('@tanstack/react-query-devtools').then((m) => ({ default: m.ReactQueryDevtools })),
+      )
+    : () => null
 
 export default function App() {
   const { tema } = useTema()

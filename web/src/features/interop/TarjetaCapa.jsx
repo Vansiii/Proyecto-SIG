@@ -1,8 +1,8 @@
 import { Hexagon, MapPin, Spline, TriangleAlert } from 'lucide-react'
 import { useId } from 'react'
-import { MapContainer, Rectangle, TileLayer } from 'react-leaflet'
+import { MapContainer, Rectangle } from 'react-leaflet'
 import Field from '@/shared/components/ui/Field.jsx'
-import { BASEMAPS } from '@/shared/config/basemaps.js'
+import CapaBase from '@/shared/components/CapaBase.jsx'
 import { cx } from '@/shared/lib/cx.js'
 import { ENCODINGS, lejosDeSantaCruz, SRIDS } from './revision.js'
 import 'leaflet/dist/leaflet.css'
@@ -42,7 +42,7 @@ function MiniMapa({ extension, color = '#0369A1' }) {
         attributionControl={false}
         className="size-full"
       >
-        <TileLayer url={BASEMAPS.claro.url} />
+        <CapaBase />
         <Rectangle
           bounds={limites(extension)}
           pathOptions={{ color, weight: 2, dashArray: '6 4' }}

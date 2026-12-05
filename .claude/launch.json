@@ -15,8 +15,8 @@
     },
     {
       "name": "api",
-      "runtimeExecutable": "npm",
-      "runtimeArgs": ["--prefix", "api", "run", "dev"],
+      "runtimeExecutable": "docker",
+      "runtimeArgs": ["compose", "-f", "docker-compose.yml", "-f", "docker-compose.dev.yml", "--profile", "full", "up", "--build", "api"],
       "port": 3000
     }
   ]

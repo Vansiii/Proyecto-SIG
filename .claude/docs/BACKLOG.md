@@ -66,8 +66,9 @@ Orden: primero lo de **riesgo alto**, porque fija la arquitectura y los datos (P
 | [T-064](../../odd/tasks/T-064-actualizar-puds.md) | Actualizar documento PUDS y manual | — | P | 🟢 | T-063 | ⬜ |
 | [T-085](../../odd/tasks/T-085-sedes-provinciales.md) | Sedes provinciales en el mapa (18 facultades) | 06 ext. | P | 🔴 | T-010 | ✅ |
 | [T-086](../../odd/tasks/T-086-carga-rapida-offline.md) | Carga rápida y mapa sin conexión (Service Worker) | 06 nf | P | 🟡 | T-010 | ✅ |
+| [T-087](../../odd/tasks/T-087-mapa-base-unico.md) | Un solo mapa base (`CapaBase`); satélite sin «Map data not yet available» | 03/06 | P | 🟢 | T-031 | ✅ |
 
-**Total:** 37 tareas (15 G · 22 P).
+**Total:** 38 tareas (15 G · 23 P).
 
 ## Ideas fuera de alcance (no implementar sin pedirlo)
 
