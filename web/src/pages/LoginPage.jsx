@@ -98,24 +98,13 @@ export default function LoginPage() {
               variants={entra}
               className="border-border bg-surface shadow-3 rounded-2xl border p-6 sm:p-7"
             >
-              {/* Volver a la izquierda; «UAGRM · SIG» centrado en la misma línea y el título debajo. */}
-              <div className="grid grid-cols-[2.75rem_1fr_2.75rem] items-center">
-                <Link
-                  to="/"
-                  aria-label="Volver al mapa"
-                  title="Volver al mapa"
-                  className="border-border text-text hover:bg-surface-2 grid size-11 place-items-center rounded-full border transition-colors"
-                >
-                  <ArrowLeft aria-hidden className="size-5" />
-                </Link>
-                <p className="text-text-muted text-center text-xs font-semibold tracking-[0.18em] uppercase">
-                  UAGRM · SIG
-                </p>
-              </div>
-              <h1 className="font-display mt-3 text-center text-[30px] leading-[36px] font-semibold">
+              <p className="text-text-muted text-center text-xs font-semibold tracking-[0.18em] uppercase">
+                UAGRM · SIG
+              </p>
+              <h1 className="font-display mt-1 text-center text-[30px] leading-[36px] font-semibold">
                 Ingreso administrativo
               </h1>
-              <p className="text-text-muted mt-2 text-sm">
+              <p className="text-text-muted mt-2 text-center text-sm text-balance">
                 Para el personal que mantiene el mapa de los Órganos Especiales.
               </p>
               <div className="mt-5">
@@ -123,6 +112,14 @@ export default function LoginPage() {
                   <LoginForm />
                 </Suspense>
               </div>
+              <Link
+                to="/"
+                aria-label="Volver al mapa"
+                className="border-border text-text hover:bg-surface-2 mt-3 flex min-h-13 w-full items-center justify-center gap-2 rounded-md border text-lg font-semibold transition-colors"
+              >
+                <ArrowLeft aria-hidden className="size-4" />
+                Volver
+              </Link>
             </motion.div>
           </motion.div>
         </div>
