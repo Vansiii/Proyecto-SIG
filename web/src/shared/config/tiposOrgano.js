@@ -32,8 +32,8 @@ export const TIPOS_ORGANO = {
 
 // Puntos de interés y seguridad (DESIGN_SYSTEM §6): color único, glifo propio.
 export const TIPOS_PUNTO = {
-  entrada: { etiqueta: 'Entradas', color: '#1D327B', Glifo: DoorOpen },
-  extintor: { etiqueta: 'Extintores', color: '#D20A18', Glifo: FireExtinguisher },
+  entrada: { etiqueta: 'Entradas', color: '#1B2E74', Glifo: DoorOpen },
+  extintor: { etiqueta: 'Extintores', color: '#C8102E', Glifo: FireExtinguisher },
   centro_medico: { etiqueta: 'Centros médicos', color: '#0E9F6E', Glifo: HeartPulse },
   servicio: { etiqueta: 'Servicios', color: '#6B7489', Glifo: Info },
 }

@@ -16,7 +16,7 @@
   --color-rojo-300: #faa3a8;
   --color-rojo-400: #f46b73;
   --color-rojo-500: #e83a44;
-  --color-rojo-600: #d20a18;
+  --color-rojo-600: #c8102e;
   --color-rojo-700: #b0081a;
   --color-rojo-800: #91091a;
   --color-rojo-900: #780d1c;
@@ -29,7 +29,7 @@
   --color-azul-500: #4767ce;
   --color-azul-600: #3450be;
   --color-azul-700: #2b419f;
-  --color-azul-800: #1d327b;
+  --color-azul-800: #1b2e74;
   --color-azul-900: #1a2a63;
   --color-azul-950: #0f1838;
   --color-celeste-50: #f0f7fc;
@@ -37,7 +37,7 @@
   --color-celeste-200: #c2dff2;
   --color-celeste-300: #97caea;
   --color-celeste-400: #66aedd;
-  --color-celeste-500: #398ccb;
+  --color-celeste-500: #3a8dd0;
   --color-celeste-600: #2c73b3;
   --color-celeste-700: #265c91;
   --color-celeste-800: #244f78;
@@ -86,7 +86,7 @@
   --shadow-1: 0 1px 2px rgb(15 24 56 / 0.06), 0 1px 3px rgb(15 24 56 / 0.08);
   --shadow-2: 0 4px 12px rgb(15 24 56 / 0.1), 0 2px 4px rgb(15 24 56 / 0.06);
   --shadow-3: 0 12px 32px rgb(15 24 56 / 0.16), 0 4px 8px rgb(15 24 56 / 0.08);
-  --shadow-glow: 0 0 0 4px rgb(210 10 24 / 0.18), 0 8px 24px rgb(176 8 26 / 0.35);
+  --shadow-glow: 0 0 0 4px rgb(200 16 46 / 0.18), 0 8px 24px rgb(176 8 26 / 0.35);
 
   --ease-standard: cubic-bezier(0.2, 0, 0, 1);
   --ease-emphasized: cubic-bezier(0.3, 0, 0, 1);
@@ -711,7 +711,8 @@
   .aurora::before,
   .plano-modulo,
   .plano-pin,
-  .plano-halo {
+  .plano-halo,
+  .plano-onda {
     animation: none !important;
   }
   .relleno-primario::after {
@@ -748,6 +749,46 @@
     opacity 220ms;
   animation: brotar 520ms cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
   animation-delay: calc(1100ms + var(--i, 0) * 90ms);
+}
+/* Onda que sale de cada órgano, escalonada: el plano «respira» sin que nadie lo toque. */
+.plano-onda {
+  transform-box: fill-box;
+  transform-origin: center;
+  opacity: 0;
+  animation: onda 3.2s ease-out infinite;
+  animation-delay: calc(1.8s + var(--i, 0) * 0.5s);
+}
+@keyframes onda {
+  0% {
+    scale: 1;
+    opacity: 0.45;
+  }
+  70%,
+  100% {
+    scale: 2.8;
+    opacity: 0;
+  }
+}
+/* Manchas de luz que derivan lento detrás del plano de la portada. */
+.animate-deriva {
+  animation: deriva-suave 18s ease-in-out infinite alternate;
+}
+@keyframes deriva-suave {
+  to {
+    transform: translate3d(12%, 10%, 0) scale(1.15);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .animate-deriva {
+    animation: none;
+  }
+}
+/* Los módulos se encienden al pasar el puntero: invita a recorrer el plano. */
+.plano-modulo {
+  transition: fill 200ms;
+}
+.plano-modulo:hover {
+  fill: var(--color-azul-300);
 }
 .plano-halo {
   opacity: 0;

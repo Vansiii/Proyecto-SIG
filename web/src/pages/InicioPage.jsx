@@ -1,4 +1,5 @@
-import { ChevronRight, Lock, RefreshCw } from 'lucide-react'
+import { ArrowRight, ChevronRight, Lock, MousePointerClick, RefreshCw } from 'lucide-react'
+import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { useNavigate } from 'react-router'
@@ -99,6 +100,7 @@ function Plano({ plano, organos, activo, onActivo, onElegir }) {
                 className={`plano-pin ${encendido ? 'plano-pin-on' : ''}`}
                 style={{ '--i': i, '--c': color }}
               >
+                <circle r={r} className="plano-onda" fill={color} />
                 <circle r={r * 2.2} className="plano-halo" fill={color} />
                 <circle r={r} fill={color} stroke="#fff" strokeWidth={r * 0.22} />
                 <Glifo x={-r * 0.55} y={-r * 0.55} width={r * 1.1} height={r * 1.1} color="#fff" />
@@ -171,17 +173,17 @@ function Directorio({ organos, isPending, isError, refetch, activo, onActivo, on
               onFocus={() => onActivo(o.idOrgano)}
               onBlur={() => onActivo(null)}
               onClick={(e) => onElegir(o, e)}
-              className={`group flex min-h-16 w-full items-center gap-4 py-3 text-left transition-colors duration-200 focus-visible:outline-offset-[-2px] md:min-h-14 ${activo && activo !== o.idOrgano ? 'text-white/55' : ''}`}
+              className={`group flex min-h-14 w-full items-center gap-3 py-2 text-left transition-[color,padding] duration-200 hover:pl-1.5 focus-visible:outline-offset-[-2px] md:min-h-12 [@media(max-height:700px)]:md:min-h-10 [@media(max-height:700px)]:md:py-1 ${activo && activo !== o.idOrgano ? 'text-white/55' : ''}`}
             >
               <span
-                className="grid size-10 shrink-0 place-items-center rounded-[10px] text-white transition-transform duration-200 group-hover:scale-110 group-focus-visible:scale-110"
+                className="grid size-9 shrink-0 place-items-center rounded-[10px] text-white transition-transform duration-200 group-hover:scale-110 group-focus-visible:scale-110"
                 style={{ background: color }}
               >
                 <Glifo aria-hidden className="size-5" strokeWidth={1.75} />
               </span>
               <span className="min-w-0 flex-1">
-                <span className="block text-[17px] leading-6 font-semibold">{o.nombre}</span>
-                <span className="block text-sm text-white/65">
+                <span className="block text-[15px] leading-5 font-semibold">{o.nombre}</span>
+                <span className="block text-[13px] text-white/65">
                   {estado ? ESTADO[estado] : 'Horario sin publicar'}
                 </span>
               </span>
@@ -206,7 +208,7 @@ function Pulso({ organos }) {
   }).format(new Date())
   const abiertos = organos.filter((o) => estadoHorario(o.horario) === 'abierto').length
   return (
-    <p className="mb-4 flex flex-wrap items-center gap-x-2 text-xs font-semibold tracking-[0.14em] text-white/70 uppercase">
+    <p className="mb-3 flex flex-wrap items-center gap-x-2 text-xs font-semibold tracking-[0.14em] text-white/70 uppercase [@media(max-height:700px)]:mb-1.5">
       <span>{hoy}</span>
       {organos.length > 0 && (
         <span className="flex items-center gap-2 text-white">
@@ -225,6 +227,8 @@ export default function InicioPage() {
   const lista = useBuscar()
   const plano = usePlano(campus.data)
   const [activo, setActivo] = useState(null)
+  const [auto, setAuto] = useState(-1)
+  const [quieto, setQuieto] = useState(true)
 
   // Posición de /api/capas + horario de /api/organos/buscar, en el orden alfabético del buscador.
   const organos = useMemo(() => {
@@ -239,6 +243,22 @@ export default function InicioPage() {
       .map((o) => ({ ...o, coordenadas: pos.get(o.idOrgano) }))
   }, [capas.data, lista.data])
 
+  // Mientras nadie toca nada, el plano presenta un órgano tras otro (con su rótulo). Se detiene al
+  // interactuar y con movimiento reducido.
+  const conPin = organos.filter((o) => o.coordenadas)
+  useEffect(() => {
+    if (!quieto || !conPin.length) return
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const t = setInterval(() => setAuto((i) => (i + 1) % conPin.length), 2600)
+    return () => clearInterval(t)
+  }, [quieto, conPin.length])
+  const enPlano = activo ?? (quieto ? conPin[auto]?.idOrgano : null) ?? null
+  const destacado = conPin.find((o) => o.idOrgano === enPlano)
+  const marcar = (id) => {
+    setQuieto(false)
+    setActivo(id)
+  }
+
   const ir = (destino, e) => {
     sessionStorage.setItem(CLAVE_PORTADA, '1')
     // M1: barrido circular desde lo pulsado (se omite con movimiento reducido)
@@ -247,8 +267,20 @@ export default function InicioPage() {
   const elegir = (o, e) => ir(`/organo/${o.idOrgano}`, e)
 
   return (
-    <main className="bg-niebla-100 text-azul-950 flex min-h-dvh flex-col md:h-dvh md:flex-row">
-      <section className="relative flex h-[42dvh] flex-col md:h-auto md:flex-1">
+    <main className="bg-niebla-100 text-azul-950 flex min-h-dvh flex-col md:h-dvh md:flex-row md:overflow-hidden">
+      <section className="relative isolate flex h-[42dvh] flex-col overflow-hidden md:h-auto md:flex-1">
+        <div
+          aria-hidden
+          className="text-azul-800/15 absolute inset-0 -z-10 [background-image:radial-gradient(currentColor_1px,transparent_1px)] [mask-image:radial-gradient(ellipse_at_center,#000_35%,transparent_80%)] [background-size:22px_22px]"
+        />
+        <div
+          aria-hidden
+          className="bg-celeste-400/25 animate-deriva absolute -top-24 -left-24 -z-10 size-[28rem] rounded-full blur-3xl"
+        />
+        <div
+          aria-hidden
+          className="bg-rojo-500/15 animate-deriva absolute -right-20 -bottom-32 -z-10 size-[26rem] rounded-full blur-3xl [animation-delay:-9s]"
+        />
         <header className="flex items-center gap-3 p-5 md:p-8">
           <LogoUagrm fondo="claro" tamano="lg" />
           <span className="text-sm leading-tight font-semibold">
@@ -260,14 +292,64 @@ export default function InicioPage() {
           {plano ? (
             <Plano
               plano={plano}
-              organos={organos.filter((o) => o.coordenadas)}
-              activo={activo}
-              onActivo={setActivo}
+              organos={conPin}
+              activo={enPlano}
+              onActivo={marcar}
               onElegir={elegir}
             />
           ) : (
             <div className="size-full animate-pulse rounded-2xl bg-white/60" />
           )}
+        </div>
+        {/* Tarjeta del órgano que se presenta (o que señala el usuario): invita a abrirlo. */}
+        <div className="pointer-events-none absolute bottom-10 left-8 hidden md:block">
+          <AnimatePresence mode="wait">
+            {destacado ? (
+              <motion.button
+                key={destacado.idOrgano}
+                type="button"
+                tabIndex={-1}
+                initial={{ opacity: 0, y: 12, scale: 0.97 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, y: -8, scale: 0.97 }}
+                transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+                onPointerEnter={() => marcar(destacado.idOrgano)}
+                onPointerLeave={() => setActivo(null)}
+                onClick={(e) => elegir(destacado, e)}
+                className="group pointer-events-auto flex w-80 items-center gap-3 rounded-2xl border border-white/70 bg-white/85 p-3 pr-4 text-left shadow-[0_18px_40px_-16px_rgb(27_46_116/0.45)] backdrop-blur-md"
+              >
+                <span
+                  className="grid size-11 shrink-0 place-items-center rounded-xl text-white"
+                  style={{ background: TIPOS_ORGANO[destacado.tipoOrgano].color }}
+                >
+                  {(() => {
+                    const G = TIPOS_ORGANO[destacado.tipoOrgano].Glifo
+                    return <G aria-hidden className="size-5" strokeWidth={1.75} />
+                  })()}
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-sm font-semibold">{destacado.nombre}</span>
+                  <span className="text-niebla-600 block text-xs">
+                    {ESTADO[estadoHorario(destacado.horario)] ?? 'Horario sin publicar'} · Ver ficha
+                  </span>
+                </span>
+                <ArrowRight
+                  aria-hidden
+                  className="text-azul-800 size-5 shrink-0 transition-transform group-hover:translate-x-1"
+                />
+              </motion.button>
+            ) : (
+              <motion.p
+                key="pista"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                className="text-niebla-600 flex items-center gap-2 text-sm"
+              >
+                <MousePointerClick aria-hidden className="size-4" /> Toca un órgano del plano
+              </motion.p>
+            )}
+          </AnimatePresence>
         </div>
         <p className="text-niebla-600 absolute right-5 bottom-3 hidden text-xs md:block">
           Plano: módulos UAGRM y OpenStreetMap
@@ -275,13 +357,13 @@ export default function InicioPage() {
       </section>
 
       {/* En escritorio la columna ocupa el alto de la ventana: el botón principal nunca queda bajo el pliegue. */}
-      <section className="bg-azul-800 relative flex flex-col px-6 pt-8 pb-6 text-white md:w-[440px] md:overflow-y-auto md:px-10 md:pt-14 lg:w-[480px]">
+      <section className="bg-azul-800 relative flex flex-col px-6 pt-8 pb-6 text-white md:w-[400px] md:overflow-y-auto md:px-8 md:pt-8 md:pb-5 lg:w-[420px] [@media(max-height:700px)]:md:pt-5 [@media(max-height:700px)]:md:pb-3">
         <span aria-hidden className="bg-rojo-600 absolute inset-x-0 top-0 h-1.5" />
         <Pulso organos={organos} />
-        <h1 className="font-display text-[44px] leading-[1.05] font-semibold md:text-[56px]">
+        <h1 className="font-display text-[40px] leading-[1.05] font-semibold md:text-[44px] [@media(max-height:700px)]:md:text-[32px] [@media(max-height:640px)]:mb-3">
           ¿A qué órgano vas?
         </h1>
-        <p className="mt-3 mb-6 max-w-sm text-white/75">
+        <p className="mt-2 mb-4 max-w-sm text-white/75 [@media(max-height:640px)]:hidden">
           Elige uno para ver dónde atiende, a qué hora y cómo llegar a pie.
         </p>
         <Directorio
@@ -290,13 +372,13 @@ export default function InicioPage() {
           isError={lista.isError}
           refetch={lista.refetch}
           activo={activo}
-          onActivo={setActivo}
+          onActivo={marcar}
           onElegir={elegir}
         />
-        <div className="mt-auto flex flex-col gap-2 pt-6">
+        <div className="mt-auto flex items-center gap-2 pt-5 [@media(max-height:700px)]:pt-3">
           <Button
             size="lg"
-            className="w-full"
+            className="flex-1"
             aria-label="Explorar el mapa del campus"
             onClick={(e) => ir('/', e)}
           >
@@ -306,7 +388,7 @@ export default function InicioPage() {
             <Button
               variant="ghost"
               icon={Lock}
-              className="w-full text-sm"
+              className="text-sm"
               onClick={() => navigate('/admin/login')}
               aria-label="Ingresar a la administración"
             >

@@ -18,7 +18,7 @@ import * as api from './api.js'
 import { nodoCercano, pegarExtremos } from './snap.js'
 import 'leaflet/dist/leaflet.css'
 
-const ROJO = '#D20A18'
+const ROJO = '#C8102E'
 // T-088: las entradas del campus (sin órgano) se revisan aquí, junto a los puntos de seguridad.
 const TIPOS_SEGURIDAD = {
   extintor: 'Extintor',
@@ -98,7 +98,7 @@ function useRed(mapa, datos, alElegir) {
         radius: 4,
         color: '#fff',
         weight: 1.5,
-        fillColor: f.properties.aislado ? ROJO : '#1D327B',
+        fillColor: f.properties.aislado ? ROJO : '#1B2E74',
         fillOpacity: 1,
         interactive: false,
       }).addTo(grupo)

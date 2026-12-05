@@ -19,7 +19,8 @@ export default function ContenidoPanel() {
   if (pathname === '/ruta') return <PanelRuta />
   if (!id && entidadExterna)
     return <FichaEntidadExterna entidad={entidadExterna} onCerrar={() => setEntidadExterna(null)} />
-  if (id && pathname.startsWith('/sede/')) return <FichaSede id={id} onCerrar={() => navigate('/')} />
+  if (id && pathname.startsWith('/sede/'))
+    return <FichaSede id={id} onCerrar={() => navigate('/')} />
   if (id && pathname.startsWith('/modulo/'))
     return <FichaModulo id={id} onCerrar={() => navigate('/')} />
   if (id)
